@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 560" role="img" aria-labelledby="t d">
+  <title id="t">RAG 與 Skill：取回知識，還是載入做法</title>
+  <desc id="d">RAG 與 Skill 都是在需要時把內容放進 context，差別在取什麼、怎麼取。左邊 RAG：檢索知識。提問或任務進來，依內容到索引檢索，索引可以是向量或關鍵字，取回幾個片段，也就是 top-k，可以再重排，片段放進 context。內容是事實，量大，會變。右邊 Skill：載入做法。任務進來，或你用斜線名稱呼叫，模型依描述比對決定載入哪個 skill，載入整份 SKILL.md，必要時再讀附帶檔，放進 context。內容是流程與慣例，相對固定。兩者放進去的都是 context 裡的內容，模型最後讀到的是文字。RAG 管事實，Skill 管做法。這是依本庫與官方文件摘要整理的概念圖。</desc>
+  <style>
+    svg { --bg:#ffffff; --fg:#1c2330; --muted:#5b6678; --line:#c9cfda; --accent:#2f5fd0; --warn:#b4531a; --good:#1f7a4d; }
+    @media (prefers-color-scheme: dark) {
+      svg { --bg:#161b22; --fg:#e6e9ef; --muted:#9aa4b5; --line:#39414f; --accent:#8fb0ff; --warn:#e5a06a; --good:#5cc796; }
+    }
+    text { font-family: "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif; fill: var(--fg); font-size: 12.5px; }
+    .m { fill: var(--muted); }
+    .s { fill: var(--muted); font-size: 11px; }
+    .n { font-size: 11.5px; }
+    .b { font-weight: 700; }
+    .t { font-size: 15px; font-weight: 700; }
+    .mono { font-variant-ligatures: none; font-family: "JetBrains Mono",ui-monospace,"SF Mono",Consolas,monospace; font-size: 11.5px; }
+    .frame { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+    .box { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+    .acc { fill: var(--accent); fill-opacity: .12; stroke: var(--accent); stroke-width: 1.2; }
+    .bad { fill: var(--warn); fill-opacity: .12; stroke: var(--warn); stroke-width: 1.2; }
+    .good { fill: var(--good); fill-opacity: .12; stroke: var(--good); stroke-width: 1.2; }
+    .zone { fill: var(--accent); fill-opacity: .05; stroke: var(--line); stroke-width: 1.2; stroke-dasharray: 5 4; }
+    .dash { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 5 4; }
+    .hd { fill: var(--accent); fill-opacity: .14; }
+    .ln { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+    .ar { fill: var(--muted); }
+    .rule { stroke: var(--line); stroke-width: 1; }
+    .dotf { fill: var(--accent); } .dote { fill: none; stroke: var(--muted); stroke-width: 1.3; }
+  </style>
+  <defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="ar" d="M0,0 L8,4 L0,8 z"/></marker></defs>
+  <rect class="frame" x="0.6" y="0.6" width="638.8" height="558.8" rx="12"/>
+  <text class="t" x="320" y="28" text-anchor="middle">RAG 與 Skill：取回知識，還是載入做法</text>
+  <rect class="acc" x="12" y="44" width="300" height="330" rx="10"/>
+  <text class="b" x="26" y="70">RAG：檢索知識</text>
+  <text class="n m" x="26" y="88">事實，量大，會更新</text>
+  <rect class="box" x="32.0" y="108.0" width="260" height="40" rx="8"/>
+  <text x="162" y="132" text-anchor="middle">提問或任務</text>
+  <rect class="box" x="32.0" y="180.0" width="260" height="52" rx="8"/>
+  <text x="162" y="202" text-anchor="middle">依內容到索引檢索</text>
+  <text x="162" y="218" text-anchor="middle">（向量、關鍵字，常兩者並用）</text>
+  <rect class="box" x="32.0" y="264.0" width="260" height="52" rx="8"/>
+  <text x="162" y="286" text-anchor="middle">取回幾個片段</text>
+  <text x="162" y="302" text-anchor="middle">（top-k，可再重排）</text>
+  <path class="ln" d="M162.0,148.0 L162.0,180.0" marker-end="url(#a)"/>
+  <path class="ln" d="M162.0,232.0 L162.0,264.0" marker-end="url(#a)"/>
+  <text class="n m" x="26" y="352">誰決定取什麼：查詢的內容與檢索排序</text>
+  <rect class="good" x="328" y="44" width="300" height="330" rx="10"/>
+  <text class="b" x="342" y="70">Skill：載入做法</text>
+  <text class="n m" x="342" y="88">流程與慣例，相對固定</text>
+  <rect class="box" x="348.0" y="108.0" width="260" height="40" rx="8"/>
+  <text x="478" y="132" text-anchor="middle">任務，或你用 /名稱</text>
+  <rect class="box" x="348.0" y="180.0" width="260" height="52" rx="8"/>
+  <text x="478" y="202" text-anchor="middle">依描述比對</text>
+  <text x="478" y="218" text-anchor="middle">決定載入哪個 skill</text>
+  <rect class="box" x="348.0" y="264.0" width="260" height="52" rx="8"/>
+  <text x="478" y="286" text-anchor="middle">載入整份 SKILL.md</text>
+  <text x="478" y="302" text-anchor="middle">（必要時再讀附帶檔）</text>
+  <path class="ln" d="M478.0,148.0 L478.0,180.0" marker-end="url(#a)"/>
+  <path class="ln" d="M478.0,232.0 L478.0,264.0" marker-end="url(#a)"/>
+  <text class="n m" x="342" y="352">誰決定載入什麼：描述比對，或你指定</text>
+  <path class="ln" d="M162.0,374.0 L162.0,410.0" marker-end="url(#a)"/>
+  <path class="ln" d="M478.0,374.0 L478.0,410.0" marker-end="url(#a)"/>
+  <rect class="box" x="12" y="410" width="616" height="78" rx="10"/>
+  <text class="b" x="26" y="434">都進到 context，模型最後讀到的都是文字</text>
+  <text class="n" x="26" y="456">RAG 放進去的是「這次要用的事實」；Skill 放進去的是「這類事怎麼做」。</text>
+  <text class="n m" x="26" y="475">差別在取什麼、誰決定、多久變一次，不在「是不是 context」。</text>
+  <rect class="bad" x="12" y="498" width="616" height="38" rx="8"/>
+  <text class="n" x="26" y="521">別把整本手冊塞進 Skill；也別期待 RAG 取回的片段保證流程完整、順序正確。</text>
+  <text class="s" x="320" y="552" text-anchor="middle">依本庫與官方文件摘要整理的概念圖；沒有實測</text>
+</svg>

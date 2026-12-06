@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 540" role="img" aria-labelledby="t d">
+  <title id="t">RAG、Skill、MCP：不在同一個層次</title>
+  <desc id="d">RAG、Skill、MCP 回答不同的問題，不在同一個層次。最上面是 agent 迴圈。Skill 是載入做法：寫下什麼時候查、怎麼查、怎麼用結果。RAG 是檢索方式：從索引取回知識片段。MCP 是連線協定：連到外部系統與工具。Skill 可以指示什麼時候用 RAG 或 MCP。RAG 的檢索可以包成 MCP 工具，由 MCP 提供連線。最下面是資料來源：文件與 wiki 經過切塊與索引供 RAG 檢索；資料庫、工單與 API 由 MCP 即時查詢或執行動作。這是依本庫整理的關係圖，沒有實測；實際組合依系統而定。</desc>
+  <style>
+    svg { --bg:#ffffff; --fg:#1c2330; --muted:#5b6678; --line:#c9cfda; --accent:#2f5fd0; --warn:#b4531a; --good:#1f7a4d; }
+    @media (prefers-color-scheme: dark) {
+      svg { --bg:#161b22; --fg:#e6e9ef; --muted:#9aa4b5; --line:#39414f; --accent:#8fb0ff; --warn:#e5a06a; --good:#5cc796; }
+    }
+    text { font-family: "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif; fill: var(--fg); font-size: 12.5px; }
+    .m { fill: var(--muted); }
+    .s { fill: var(--muted); font-size: 11px; }
+    .n { font-size: 11.5px; }
+    .b { font-weight: 700; }
+    .t { font-size: 15px; font-weight: 700; }
+    .mono { font-variant-ligatures: none; font-family: "JetBrains Mono",ui-monospace,"SF Mono",Consolas,monospace; font-size: 11.5px; }
+    .frame { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+    .box { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+    .acc { fill: var(--accent); fill-opacity: .12; stroke: var(--accent); stroke-width: 1.2; }
+    .bad { fill: var(--warn); fill-opacity: .12; stroke: var(--warn); stroke-width: 1.2; }
+    .good { fill: var(--good); fill-opacity: .12; stroke: var(--good); stroke-width: 1.2; }
+    .zone { fill: var(--accent); fill-opacity: .05; stroke: var(--line); stroke-width: 1.2; stroke-dasharray: 5 4; }
+    .dash { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 5 4; }
+    .hd { fill: var(--accent); fill-opacity: .14; }
+    .ln { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+    .ar { fill: var(--muted); }
+    .rule { stroke: var(--line); stroke-width: 1; }
+    .dotf { fill: var(--accent); } .dote { fill: none; stroke: var(--muted); stroke-width: 1.3; }
+  </style>
+  <defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="ar" d="M0,0 L8,4 L0,8 z"/></marker></defs>
+  <rect class="frame" x="0.6" y="0.6" width="638.8" height="538.8" rx="12"/>
+  <text class="t" x="320" y="28" text-anchor="middle">RAG、Skill、MCP：不在同一個層次</text>
+  <rect class="box" x="160.0" y="51.0" width="320" height="50" rx="8"/>
+  <text class="b" x="320" y="72" text-anchor="middle">Agent 迴圈</text>
+  <text x="320" y="88" text-anchor="middle">模型＋harness</text>
+  <rect class="good" x="30.0" y="140.0" width="580" height="56" rx="8"/>
+  <text class="b" x="320" y="164" text-anchor="middle">Skill：載入做法</text>
+  <text x="320" y="180" text-anchor="middle">寫下「什麼時候查、怎麼查、怎麼用結果」</text>
+  <path class="ln" d="M320.0,101.0 L320.0,140.0" marker-end="url(#a)"/>
+  <text class="s" x="330" y="124">載入指示</text>
+  <rect class="acc" x="35.0" y="257.0" width="270" height="66" rx="8"/>
+  <text class="b" x="170" y="278" text-anchor="middle">RAG：檢索方式</text>
+  <text x="170" y="294" text-anchor="middle">從索引取回知識片段</text>
+  <text x="170" y="310" text-anchor="middle">（切塊、索引、top-k、重排）</text>
+  <rect class="acc" x="335.0" y="257.0" width="270" height="66" rx="8"/>
+  <text class="b" x="470" y="278" text-anchor="middle">MCP：連線協定</text>
+  <text x="470" y="294" text-anchor="middle">連到外部系統與工具</text>
+  <text x="470" y="310" text-anchor="middle">（工具、資源、提示）</text>
+  <path class="ln" d="M170.0,196.0 L170.0,257.0" marker-end="url(#a)"/>
+  <text class="s" x="180" y="232">指示何時用</text>
+  <path class="ln" d="M470.0,196.0 L470.0,257.0" marker-end="url(#a)"/>
+  <text class="s" x="480" y="232">指示何時用</text>
+  <path class="dash" d="M305.0,290.0 L335.0,290.0"/>
+  <text class="s" x="320" y="336" text-anchor="middle">RAG 的檢索可以包成 MCP 工具</text>
+  <rect class="box" x="35.0" y="380.0" width="270" height="56" rx="8"/>
+  <text x="170" y="404" text-anchor="middle">文件、wiki、手冊</text>
+  <text x="170" y="420" text-anchor="middle">（預先切塊與索引）</text>
+  <rect class="box" x="335.0" y="380.0" width="270" height="56" rx="8"/>
+  <text x="470" y="404" text-anchor="middle">資料庫、工單、API</text>
+  <text x="470" y="420" text-anchor="middle">（即時查詢或執行動作）</text>
+  <path class="ln" d="M170.0,323.0 L170.0,380.0" marker-end="url(#a)"/>
+  <text class="s" x="180" y="358">檢索</text>
+  <path class="ln" d="M470.0,323.0 L470.0,380.0" marker-end="url(#a)"/>
+  <text class="s" x="480" y="358">呼叫</text>
+  <rect class="box" x="12" y="452" width="616" height="56" rx="10"/>
+  <text class="n" x="26" y="475">RAG 回答「怎麼找內容」，MCP 回答「怎麼接系統」，Skill 回答「怎麼做好」。</text>
+  <text class="n m" x="26" y="495">常見組合：Skill 寫查法，RAG 或 MCP 取內容。</text>
+  <text class="s" x="320" y="528" text-anchor="middle">依本庫整理的關係圖；實際組合依系統而定</text>
+</svg>
