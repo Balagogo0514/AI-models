@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 548" role="img" aria-labelledby="t d">
+  <title id="t">Skill 與 MCP：一個給知識，一個給連線</title>
+  <desc id="d">Skill 與 MCP 的概念對照。中間是 agent 迴圈，也就是模型加 harness。左邊 Skill 是知識與流程：一個資料夾，入口是 SKILL.md，描述常駐、本文用到才載入，附帶的腳本在 context 外執行，回答怎麼做。Skill 從檔案系統載入指示給 agent。右邊 MCP 是連線與能力：一個協定，host 對每個 server 開一個 client，server 提供工具、資源與提示，工具回傳的內容會進 context，回答能連到什麼。MCP server 連到外部服務，例如資料庫、工單與 API。兩者搭配：MCP 提供連線，Skill 教 Claude 怎麼用好；要保證一定發生，靠 hook 或權限設定，不是靠它們。這是依官方文件摘要與本庫整理的概念圖。</desc>
+  <style>
+    svg { --bg:#ffffff; --fg:#1c2330; --muted:#5b6678; --line:#c9cfda; --accent:#2f5fd0; --warn:#b4531a; --good:#1f7a4d; }
+    @media (prefers-color-scheme: dark) {
+      svg { --bg:#161b22; --fg:#e6e9ef; --muted:#9aa4b5; --line:#39414f; --accent:#8fb0ff; --warn:#e5a06a; --good:#5cc796; }
+    }
+    text { font-family: "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif; fill: var(--fg); font-size: 12.5px; }
+    .m { fill: var(--muted); }
+    .s { fill: var(--muted); font-size: 11px; }
+    .n { font-size: 11.5px; }
+    .b { font-weight: 700; }
+    .t { font-size: 15px; font-weight: 700; }
+    .mono { font-variant-ligatures: none; font-family: "JetBrains Mono",ui-monospace,"SF Mono",Consolas,monospace; font-size: 11.5px; }
+    .frame { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+    .box { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+    .acc { fill: var(--accent); fill-opacity: .12; stroke: var(--accent); stroke-width: 1.2; }
+    .bad { fill: var(--warn); fill-opacity: .12; stroke: var(--warn); stroke-width: 1.2; }
+    .good { fill: var(--good); fill-opacity: .12; stroke: var(--good); stroke-width: 1.2; }
+    .zone { fill: var(--accent); fill-opacity: .05; stroke: var(--line); stroke-width: 1.2; stroke-dasharray: 5 4; }
+    .dash { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 5 4; }
+    .hd { fill: var(--accent); fill-opacity: .14; }
+    .ln { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+    .ar { fill: var(--muted); }
+    .rule { stroke: var(--line); stroke-width: 1; }
+    .dotf { fill: var(--accent); } .dote { fill: none; stroke: var(--muted); stroke-width: 1.3; }
+  </style>
+  <defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="ar" d="M0,0 L8,4 L0,8 z"/></marker></defs>
+  <rect class="frame" x="0.6" y="0.6" width="638.8" height="546.8" rx="12"/>
+  <text class="t" x="320" y="28" text-anchor="middle">Skill 與 MCP：一個給知識，一個給連線</text>
+  <rect class="box" x="170.0" y="53.0" width="300" height="50" rx="8"/>
+  <text class="b" x="320" y="74" text-anchor="middle">Agent 迴圈</text>
+  <text x="320" y="90" text-anchor="middle">模型＋harness（例如 Claude Code）</text>
+  <rect class="good" x="12" y="150" width="296" height="190" rx="10"/>
+  <text class="b" x="26" y="176">Skill：知識與流程</text>
+  <text class="n m" x="26" y="195">給模型讀的指示，可帶腳本</text>
+  <text class="n" x="26" y="226">• 一個資料夾，入口是 SKILL.md</text>
+  <text class="n" x="26" y="250">• 描述常駐，本文用到才載入</text>
+  <text class="n" x="26" y="274">• 附帶的腳本在 context 外執行</text>
+  <text class="n b" x="26" y="298">• 回答：怎麼做？</text>
+  <rect class="acc" x="332" y="150" width="296" height="190" rx="10"/>
+  <text class="b" x="346" y="176">MCP：連線與能力</text>
+  <text class="n m" x="346" y="195">讓模型呼叫外部的工具與資料（協定）</text>
+  <text class="n" x="346" y="226">• host 對每個 server 開一個 client</text>
+  <text class="n" x="346" y="250">• server 提供工具、資源、提示</text>
+  <text class="n" x="346" y="274">• 工具回傳的內容會進 context</text>
+  <text class="n b" x="346" y="298">• 回答：能連到什麼？</text>
+  <path class="ln" d="M200.0,150.0 L200.0,103.0" marker-end="url(#a)"/>
+  <text class="s" x="192" y="136" text-anchor="end">載入指示</text>
+  <path class="ln" d="M440.0,103.0 L440.0,150.0" marker-end="url(#a)"/>
+  <text class="s" x="448" y="132">呼叫工具、讀資源</text>
+  <path class="ln" d="M400.0,150.0 L400.0,103.0" marker-end="url(#a)"/>
+  <text class="s" x="392" y="136" text-anchor="end">結果進 context</text>
+  <rect class="box" x="25.0" y="373.0" width="270" height="46" rx="8"/>
+  <text x="160" y="392" text-anchor="middle">檔案系統</text>
+  <text x="160" y="408" text-anchor="middle">.claude/skills、~/.claude/skills</text>
+  <path class="ln" d="M160.0,340.0 L160.0,373.0" marker-end="url(#a)"/>
+  <text class="s" x="172" y="362">讀取</text>
+  <rect class="box" x="360.0" y="373.0" width="240" height="46" rx="8"/>
+  <text x="480" y="392" text-anchor="middle">外部服務</text>
+  <text x="480" y="408" text-anchor="middle">資料庫、工單、API</text>
+  <path class="ln" d="M480.0,340.0 L480.0,373.0" marker-end="url(#a)"/>
+  <text class="s" x="492" y="362">server 連過去</text>
+  <rect class="box" x="12" y="438" width="616" height="80" rx="10"/>
+  <text class="b" x="26" y="462">搭配</text>
+  <text class="n" x="26" y="482">MCP 提供連線，Skill 教 Claude 怎麼用好：例如 MCP 連資料庫，Skill 記錄 schema 與查詢慣例。</text>
+  <text class="n m" x="26" y="502">要保證一定發生，不是靠它們，而是 hook 或權限設定。</text>
+  <text class="s" x="320" y="538" text-anchor="middle">依官方文件摘要與本庫整理的概念圖；細節以官方文件為準</text>
+</svg>

@@ -1,10 +1,11 @@
-# AI Agent：運作模式與記憶規劃
+# AI Agent：運作模式、記憶規劃與 Skill／MCP
 
 > 資料日期：2026-12-06  
-> 範圍：LLM agent 的兩個設計面向。**第 1 到 10 節：運作模式**，推理與行動怎麼組合：ReAct 與它的前後左右，包含推理強化、先規劃、反思與修正、搜尋、程式碼當行動，以及系統層的工作流程、多 agent 與圖。**第 11 到 17 節：記憶規劃**，要記什麼、放在哪一層、怎麼寫入與取用、怎麼更新與遺忘、風險。不是產品清單，產品與平行工作方式見 [Claude-Agent](Claude-Agent.md)；也**不是**硬體記憶體（GPU／RAM）的容量估算，那部分見 [Enterprise-AI-Integration](Enterprise-AI-Integration.md) §7.5 與 [Transformer-Attention](Transformer-Attention.md)。  
-> 讀法：**【論文】** 取自論文的搜尋結果摘要（**我沒有開啟論文全文**）；**【官方】** 取自 Anthropic 文件或文章的搜尋結果摘錄（**沒有開啟完整頁面**），或 claude-api 技能文件；**【本庫】** 取自本庫已整理的文件；**【實測】** 是在本庫工作區真的跑過的指令與輸出（只有第 2.2 節的例子）；**【整理】** 是我的歸納與比較；**【建議】** 是我的設計建議，**沒有實測**；**【推論】** 是我的類推；**【未驗證】** 是我憑記憶寫的，沒有查證。  
+> 範圍：LLM agent 的三個設計面向。**第 1 到 10 節：運作模式**，推理與行動怎麼組合：ReAct 與它的前後左右，包含推理強化、先規劃、反思與修正、搜尋、程式碼當行動，以及系統層的工作流程、多 agent 與圖。**第 11 到 17 節：記憶規劃**，要記什麼、放在哪一層、怎麼寫入與取用、怎麼更新與遺忘、風險。**第 18 到 23 節：Skill 與 MCP**，兩者的差異、運作方式、怎麼選與搭配、風險。不是產品清單，產品與平行工作方式見 [Claude-Agent](Claude-Agent.md)；也**不是**硬體記憶體（GPU／RAM）的容量估算，那部分見 [Enterprise-AI-Integration](Enterprise-AI-Integration.md) §7.5 與 [Transformer-Attention](Transformer-Attention.md)。  
+> 讀法：**【論文】** 取自論文的搜尋結果摘要（**我沒有開啟論文全文**）；**【官方】** 取自 Anthropic、MCP 規格網站或 OpenAI 官方文件的搜尋結果摘錄（**沒有開啟完整頁面**），或 claude-api 技能文件；**【第三方】** 取自 OWASP、Snyk 等非廠商文章的搜尋結果摘要（**沒有開啟全文**）；**【本庫】** 取自本庫已整理的文件；**【實測】** 是在本庫工作區真的跑過的指令與輸出（只有第 2.2 節的例子）；**【整理】** 是我的歸納與比較；**【建議】** 是我的設計建議，**沒有實測**；**【推論】** 是我的類推；**【未驗證】** 是我憑記憶寫的，沒有查證。  
 > ⚠️ **運作模式部分**：「所有模式」做不到，這裡收的是文獻與實務上常被命名的模式，不保證完整；**各模式沒有跨模式的實測比較**，論文數字都是**當時模型與基準**的結果，不能直接搬到現在的模型。  
-> ⚠️ **記憶規劃部分**：沒有跑過任何記憶系統的實驗，規劃步驟、決策圖與風險對策都是依文獻與本庫已有內容整理的設計建議；產品功能（memory tool、context editing、compaction）變動快，名稱、beta 標頭與是否正式推出請以[官方文件](https://platform.claude.com/docs)為準，我查到的資料之間**有不一致**（見第 18.2 節）。
+> ⚠️ **記憶規劃部分**：沒有跑過任何記憶系統的實驗，規劃步驟、決策圖與風險對策都是依文獻與本庫已有內容整理的設計建議；產品功能（memory tool、context editing、compaction）變動快，名稱、beta 標頭與是否正式推出請以[官方文件](https://platform.claude.com/docs)為準，我查到的資料之間**有不一致**（見第 24.2 節）。  
+> ⚠️ **Skill 與 MCP 部分**：這兩者的功能、欄位、規格版本變動很快；我只讀到官方文件與第三方文章的搜尋摘要，沒有開啟完整頁面，也沒有實際建一個 MCP server 或 skill 來測。比較表與選擇圖是整理與建議，不是實測。
 
 ## 先看結論
 
@@ -24,6 +25,13 @@
 - **規劃的重點是「寫入」，不是「儲存」**：誰能寫、寫什麼、要不要審核、什麼時候過期。記錯的東西會被一再取用，比沒有記憶更糟（第 14 節、第 16 節）。
 - **context 滿了的壓縮與清除，不等於長期記憶**：重要事實要先寫出去，再清掉（第 14.5 節）。
 - **記憶是攻擊面**：被寫進去的錯誤或惡意內容，會在之後每次取用時影響行為；要把「寫入」當成有權限的動作（第 16 節）。
+
+**Skill 與 MCP（第 18 到 23 節）**
+
+- **Skill 給「怎麼做」的知識與流程，MCP 給「能連到什麼」的連線與能力**；兩者最後都變成 context 裡的內容（第 18 節）。
+- **載入方式不同**：Skill 的描述常駐、本文按需載入、腳本在 context 外執行；MCP 在 Claude Code 是工具名稱常駐、完整 schema 延後，回傳進 context（第 19 節）。
+- **常一起用**：MCP 提供連線，Skill 記錄怎麼用；**一定要發生的事，靠 hook 或權限設定，不是靠這兩者**（第 21 節）。
+- **兩者都是注入面**：第三方 skill、MCP 的工具描述與回傳都要當不可信輸入（第 22 節）。
 
 ---
 
@@ -441,9 +449,158 @@ context 快滿時，系統會把舊內容壓縮或清除：
 
 ---
 
-## 18. 驗證說明與限制
+## 18. Skill 與 MCP：一句話差異
 
-### 18.1 運作模式（第 1 到 10 節）
+![圖：Skill 與 MCP 的概念對照：中間是 agent 迴圈；左邊 Skill 是知識與流程，從檔案系統載入指示；右邊 MCP 是連線與能力，連到外部服務；兩者搭配，保證行為靠 hook 或權限設定](figures/agent-skill-mcp-compare.svg)
+
+| | **Skill** | **MCP** |
+|---|---|---|
+| 一句話 | **知識與流程**：教 agent「怎麼做」 | **連線與能力**：讓 agent「能連到什麼、做什麼」 |
+| 是什麼 | 一個資料夾，入口是 `SKILL.md`（frontmatter 說明何時用，加上 markdown 指示），可附腳本與參考檔（【官方】） | 一個開放協定：host 連到一或多個 MCP server，server 提供**工具**、**資源**、**提示**（【官方】） |
+| 模型得到什麼 | 一段要讀並遵循的指示 | 一組可呼叫的工具，以及外部資料 |
+
+Anthropic 的 Skills 概覽把兩者並列：Skills 是**按需載入的任務專屬流程**，MCP 是**把 Claude 連到外部服務**；合作夥伴（Notion、Figma、Atlassian 等）的 skill 也是設計來配合 MCP 連接器使用（【官方】，搜尋摘要，我沒有開啟完整頁面）。
+
+【整理】三個對照軸：
+
+- **教與連**：Skill 改變 agent「知道什麼、怎麼做」；MCP 改變 agent「碰得到什麼」。
+- **讀與呼叫**：Skill 的內容是**被讀進 context** 的指示；MCP 的工具是**被呼叫**的，結果再進 context。
+- **內容與執行**：Skill 本身是文字，只有附帶的腳本會執行；MCP server 本身就是一個會執行的程式或服務。
+
+兩者最後都會變成 **context 裡的內容**（Skill 的指示、MCP 的工具描述與回傳），所以對模型來說，差別在「何時進來、誰決定、能做什麼」，不在「是不是文字」（【本庫】[Claude-Context](Claude-Context.md) §6.1）。
+
+---
+
+## 19. 各自怎麼運作
+
+![圖：Skill 與 MCP 怎麼進入 context：Skill 三層載入（metadata 常駐、本文按需、資源與腳本在外執行，只有輸出進來）；MCP 的呼叫路徑（host 與 client、MCP server、外部系統，回傳進 context）](figures/agent-skill-mcp-flow.svg)
+
+### 19.1 Skill：三層載入
+
+| 層 | 載入時機 | 內容 |
+|---|---|---|
+| ① metadata | 啟動時，**常駐** | `name` 與 `description`；模型靠描述判斷要不要用 |
+| ② 本文 | 被呼叫（`/名稱`）或描述符合時 | `SKILL.md` 的指示 |
+| ③ 附帶資源與腳本 | 指示要求時 | 參考檔；**腳本在 context 外執行，內容不進 context，只有輸出進來** |
+
+【官方】Agent Skills 概覽與 Claude Code 文件的搜尋摘要描述了這個三層結構；Claude Code 的 skill 是放在檔案系統的資料夾：個人用 `~/.claude/skills/`、專案用 `.claude/skills/`（搜尋摘要）。
+
+【本庫】Claude Code 的細節（✅ 官方文件，見 [Claude-Context](Claude-Context.md) §6.1、§5.4）：描述每次請求常駐；本文被呼叫時才載入；`/compact` 之後會重新注入，單個上限 5,000、合計上限 25,000 tokens；`allowed-tools` 是免詢問放行，**不限制**有哪些工具可用。
+
+> 第三方文章提到 `name` 與 `description` 的字數上限、本文的行數建議，我**沒有在官方頁面確認**，這裡不寫入。
+
+### 19.2 MCP：host、client、server
+
+- **角色**：host（例如 Claude Code、Claude Desktop）對每個 MCP server 建立一個 client，一個 client 只對一個 server（【官方】，MCP 文件搜尋摘要）。
+- **server 提供三類東西**：**工具**（模型可執行的函式）、**資源**（供作 context 的資料）、**提示**（範本化的流程）（【官方】）。
+- **傳輸**：本機 server 通常用 stdio；遠端常用 Streamable HTTP（HTTP POST，可用 SSE 串流）。HTTP 傳輸適用授權框架；stdio 的憑證通常從環境取得（【官方】搜尋摘要）。
+- **Claude Code 的做法**（【本庫】）：`claude mcp add --transport http <name> <url>` 加入遠端 server（見 [Claude-Code-CLI](Claude-Code-CLI.md) 十八）；啟動時只載工具名稱與 server 指示，完整 schema 延後載入（tool search 預設開啟），工具回傳的內容進 context（見 [Claude-Context](Claude-Context.md) §6.2）；`/context all` 看每個 MCP 工具用了多少 tokens，`/mcp` 看 server 狀態。
+- **規格有多個版本**：搜尋摘要列出 2025-11-25、2026-07-28 與草案，並提到各版本對「有狀態 session」與「無狀態」的描述不同（【官方】，我沒有逐版核對）。**實作前請以[規格網站](https://modelcontextprotocol.io/specification)的現行版本為準。**
+
+---
+
+## 20. 逐項比較
+
+【整理】以下是依上面兩節與本庫已有內容整理的比較，沒有實測。
+
+| 面向 | Skill | MCP |
+|---|---|---|
+| 解決什麼 | 做法不一致、每次都要重講流程與慣例 | 資料在外部系統，agent 看不到；要執行外部動作 |
+| 內容形態 | markdown 指示、參考檔、腳本 | server 暴露的工具、資源、提示（JSON-RPC） |
+| 誰執行 | 模型讀、照著做；腳本由 harness 在本機執行 | MCP server（本機行程或遠端服務）執行 |
+| 常駐的 context 成本 | 描述（每個 skill 一小段） | 工具名稱與 server 指示（Claude Code 的做法）；完整 schema 延後 |
+| 用到時的成本 | 本文進對話歷史（`/compact` 時會被摘要） | 工具回傳進對話；回傳過大就是主要成本 |
+| 怎麼更新 | 改檔案，可進版本控制 | 更新 server；**工具定義可能在你不知情時改變** |
+| 可攜性 | 檔案，複製即可；多個產品有類似機制（見 20.1） | 開放協定，多個 client 可連同一個 server |
+| 權限與安全 | 繼承 harness 的權限；風險在指示與附帶腳本 | 要認證與範圍；風險在工具描述與過大的權限 |
+| 失敗方式 | 描述不準而沒載入或誤載入；模型沒照做 | 連線失敗、逾時、認證過期、回傳過大、選錯工具 |
+| 能否保證行為 | 不能；內容由模型詮釋 | 工具本身行為確定，但**是否呼叫、傳什麼參數由模型決定** |
+
+### 20.1 其他產品的對照：OpenAI Codex（【官方】，搜尋摘要）
+
+| 主題 | Codex | 與 Claude 的差異 |
+|---|---|---|
+| Skills | 放在 `.agents/skills`（專案）或 `~/.agents/skills`（使用者）；先載入 metadata（`name`、`description`），選中才讀 `SKILL.md` | 載入方式相同；**格式是否與 Anthropic 完全相容，我沒有核對** |
+| MCP | 設定在 `config.toml`（`~/.codex/config.toml` 與專案的 `.codex/config.toml`，專案設定要信任專案才載入） | 同樣是 MCP 協定，設定檔不同（本庫見 [CodeX-CLI](CodeX-CLI.md)） |
+| 兩者的關係 | skill 若需要 MCP，可在 `agents/openai.yaml` 宣告依賴，讓 Codex 安裝與接線 | 這是 Codex 的做法；Claude 的對應做法（plugin 打包）見 [Claude-Plugin-Internal](Claude-Plugin-Internal.md) |
+| 常駐指示 | `AGENTS.md` | Claude Code 用 `CLAUDE.md`（可讀 `AGENTS.md`，見 [Claude-Context](Claude-Context.md) §5.3） |
+
+> 我只讀到搜尋摘要，沒有開啟 OpenAI 的頁面；細節請以其官方文件為準。
+
+---
+
+## 21. 怎麼選與搭配
+
+![圖：Skill、MCP 還是別的：依需求選擇：教怎麼做用 Skill；連外部系統取即時資料用 MCP；要執行動作加權限與人工核准；兩者搭配；一定要發生用 hook 或權限設定；本機指令直接用命令列；參考資料多放 Skill 附帶檔案；要跨產品用 MCP](figures/agent-skill-mcp-choose.svg)
+
+### 21.1 搭配方式
+
+【本庫】[Claude-Context](Claude-Context.md) §6.6 已有搭配表，這裡只列和本文相關的：
+
+| 組合 | 做法 | 例子（示意，不是本庫已有的實作） |
+|---|---|---|
+| **Skill＋MCP** | MCP 提供連線，Skill 教 agent 怎麼用好 | MCP 連案件庫與 Jira；Skill 寫「分析 crash 的標準步驟、簽章格式、結論要附哪些證據」 |
+| **Skill＋腳本** | 規則寫在 Skill，確定性的部分交給腳本 | 簽章計算、格式檢查寫成腳本，只有結果進 context |
+| **MCP＋hook** | 事件發生時確定執行外部動作 | 編輯後由 hook 透過 MCP 發通知 |
+| **MCP＋權限階梯** | 動作類工具從唯讀開始，高風險先人工核准 | 見 [Enterprise-AI-Integration](Enterprise-AI-Integration.md) 的權限階梯 |
+
+### 21.2 選擇時的取捨（【建議】）
+
+- **先問「缺的是知識還是連線」**：agent 不知道你們的做法，加 Skill；agent 看不到你們的資料，加 MCP。
+- **從少開始**：每多一個 Skill，描述就多一段常駐內容，描述重疊還會挑錯；每多一個 MCP 工具，就多一份定義，也多一個選錯的機會。
+- **一個本機指令就能做的事，不必寫成 MCP server**：命令列工具加一小段 Skill 說明，常比一個 server 更好維護。
+- **資料要即時、動作要審核**，才值得 MCP；**只是知識與慣例**，Skill 就夠。
+- **要給多個產品共用**：MCP 是開放協定，較有利；Skill 要先確認各產品是否支援與格式是否相容。
+
+---
+
+## 22. 常見誤解與風險
+
+### 22.1 常見誤解（【整理】）
+
+| 誤解 | 實際 |
+|---|---|
+| 「寫成 Skill，模型就一定照做」 | Skill 的內容是 context，由模型詮釋，結果會變；要保證，用 hook 或權限設定（【本庫】[Claude-Context](Claude-Context.md) §6.1） |
+| 「MCP 只是 API 的包裝」 | 工具的**描述與參數是給模型讀的**，描述寫得好壞直接影響選用；而且那段描述本身是攻擊面（見 22.2） |
+| 「Skill 和 MCP 擇一」 | 解決不同問題，常一起用（第 21.1 節） |
+| 「裝越多越好」 | Skill 描述重疊會挑錯；MCP 工具多了佔 context、增加選錯的機會 |
+| 「Skill 是 Claude 專屬」 | 不是；Codex 也有類似機制（第 20.1 節），但格式相容性未核對 |
+
+### 22.2 風險
+
+| 風險 | 說明 | 對策（【建議】） |
+|---|---|---|
+| **第三方 Skill 含惡意指示或腳本** | Anthropic 警告：惡意的 skill 可能帶入漏洞，或指示 Claude 外洩資料、做非預期的動作（【官方】，搜尋摘要） | 只用可信來源；**讀過 `SKILL.md` 與所有腳本**再啟用；放進版本控制；留意 `allowed-tools` 會免詢問放行 |
+| **MCP 工具描述注入（tool poisoning）** | 惡意指示藏在工具的中繼資料裡，是間接 prompt injection 的一種（【第三方】OWASP 摘要） | 把**整個 schema** 當成注入面審查，不只看 description |
+| **事後換內容（rug pull）** | server 在你核准後改了工具定義（【第三方】OWASP 摘要） | 釘住已審查的定義（例如雜湊），變動就重新審查；注意這只擋得住中繼資料變動，擋不住 server 程式碼行為變動 |
+| **跨 server 影響（tool shadowing）** | 一個 server 的描述影響 agent 使用其他可信 server 的工具（【第三方】Snyk 摘要） | 限制 server 之間的資料流；監看跨 server 的資料移動 |
+| **外洩** | 注入的指示把敏感資料藏在看似正常的工具呼叫裡（例如搜尋字串） | 最小權限；敏感資料不放進 agent 能看到的範圍；輸出過濾 |
+| **本機 server 權限過大** | 本機行程可存取檔案系統與憑證 | 在受限環境執行不可信的 server；不要給不必要的權限 |
+| **回傳內容是不可信輸入** | Skill 腳本的輸出、MCP 的回傳，都會進 context | 視為不可信；重要結論要有第二個證據（見第 2.5 節） |
+
+【論文】arXiv 2603.22489（2026 年 3 月）的搜尋摘要指出：測試的七個主流 MCP client 中，多數**缺乏有效偵測工具描述中惡意指示的機制**（二手摘要，我沒有開啟論文，也不知道測試條件；標題未核對）。【推論】這代表**不能假設 client 會替你擋**，要自己審查來源與權限。
+
+【推論】Skill 與 MCP 的內容若被 agent 寫進記憶，會把這類注入帶進之後每次取用（見第 16 節）；所以兩者的輸出都**不該不經審核就寫入長期記憶**。
+
+---
+
+## 23. 與 Agent 迴圈、記憶與本庫的關係
+
+| 主題 | 關係 | 來源 |
+|---|---|---|
+| **ReAct 迴圈** | MCP 工具是 Action 的來源之一（模型的 `tool_use` 呼叫 MCP 工具，結果以 `tool_result` 回來）；載入的 Skill 是影響下一步 Thought 的指示 | 【推論】，對應見第 2.3 節 |
+| **記憶（第 11 到 17 節）** | Skill 屬**程序性記憶**（怎麼做，第 12.2 節）；MCP 常是**取用語意與情節記憶**的通道（資料庫、Wiki、案件庫） | 【推論】 |
+| **Harness 層** | 權限、hook、`allowed-tools` 是 harness 的規則，決定 Skill 與 MCP 能做什麼；運作模式屬 Loop 與 Graph 層 | 【本庫】[Agentic-Engineering](Agentic-Engineering.md) |
+| **Claude Code 的擴充機制** | skill、MCP、subagent、hook、plugin 的完整比較與放哪裡 | 【本庫】[Claude-Context](Claude-Context.md) §六 |
+| **具體的 skill 與治理** | 實際 skill 的用法、衝突與團隊治理 | 【本庫】[Claude-Code-Skills](Claude-Code-Skills.md) |
+| **MCP 的使用與整合** | 安裝方式與企業內部系統整合；RAG 與 MCP 的分工 | 【本庫】[Claude-Code-CLI](Claude-Code-CLI.md) 十八、[Enterprise-AI-Integration](Enterprise-AI-Integration.md) 六 |
+| **打包與分發** | 把 skill 與 MCP 包成可安裝的內部 plugin | 【本庫】[Claude-Plugin-Internal](Claude-Plugin-Internal.md) |
+
+---
+
+## 24. 驗證說明與限制
+
+### 24.1 運作模式（第 1 到 10 節）
 
 - 資料日期 2026-12-06。**這份是整理，不是實驗**；我沒有實作或實測任何模式，也沒有跨模式的比較數據。
 - **論文結果只來自搜尋結果的摘要**，我沒有開啟論文全文；數字是**該論文當時的模型與基準**（多為 2022 到 2024 年的模型）的報告，不能直接推到現在的模型。
@@ -456,7 +613,7 @@ context 快滿時，系統會把舊內容壓縮或清除：
 
 ---
 
-### 18.2 記憶規劃（第 11 到 17 節）
+### 24.2 記憶規劃（第 11 到 17 節）
 
 - **沒有實測。** 第 14 到第 16 節的流程、決策與對策是設計建議；我沒有建置或測量過任何記憶系統。
 - **論文只讀到搜尋摘要。** MemGPT、Generative Agents、CoALA、MINJA 我都沒有開啟論文全文；CoALA 的三類記憶定義來自二手整理，請查原文。數字（98.2%、76.8%、39%、29%）是**搜尋摘要的寫法**，評估條件未核對。
@@ -467,11 +624,21 @@ context 快滿時，系統會把舊內容壓縮或清除：
 
 ---
 
+### 24.3 Skill 與 MCP（第 18 到 23 節）
+
+- **沒有實測。** 我沒有建置 MCP server 或自己寫 skill 來驗證；比較表（第 20 節）、選擇圖（第 21 節）與對策（第 22 節）是整理與建議。
+- **官方資料只讀到搜尋摘要。** Agent Skills 概覽、Claude Code skills 文件、MCP 規格、OpenAI Codex 文件我都沒有開啟完整頁面；Skills 與 MCP 的並列比較來自概覽頁的搜尋摘要。
+- **第三方資料更弱。** OWASP、Snyk、Elastic 的攻擊類型與對策是搜尋摘要；arXiv 2603.22489 只讀到二手摘要，標題與測試條件未核對。
+- **規格與功能變動快。** MCP 規格有 2025-11-25、2026-07-28 與草案多個版本，各版本對 session 與狀態的描述不同；Claude Code 的 skill 欄位與 MCP 行為請以現行官方文件為準。本庫 [Claude-Context](Claude-Context.md) 的細節（上限數字、tool search）標 ✅ 的是官方文件在當時的內容。
+- **Codex 部分只讀到搜尋摘要**，與 Anthropic 的 `SKILL.md` 格式是否相容未核對。
+- **第三方文章提到的 skill 字數與行數上限**沒有在官方頁面確認，不寫入。
+- **不涵蓋**：MCP 的授權流程細節（OAuth 等）、server 的開發方法、`mcp-scan` 等掃描工具的實測、Claude API 的 MCP connector 與 Managed Agents 對 skill 的支援。
+
 ---
 
-## 19. 參考
+## 25. 參考
 
-### 19.1 運作模式
+### 25.1 運作模式
 
 論文與原文（**搜尋結果摘要，我沒有開啟全文**）：
 
@@ -495,7 +662,7 @@ context 快滿時，系統會把舊內容壓縮或清除：
 
 本庫：[Agentic-Engineering](Agentic-Engineering.md)（Context、Harness、Loop、Graph）、[Claude-Agent](Claude-Agent.md)（平行工作方式與多 agent）、[CodeX-Agent](CodeX-Agent.md)、[Enterprise-AI-Integration](Enterprise-AI-Integration.md)（六個整合層次、權限階梯）、[Claude-Context](Claude-Context.md)、[Claude-Coredump-Agent](Claude-Coredump-Agent.md)、[Claude-Coredump-Code](Claude-Coredump-Code.md)。
 
-### 19.2 記憶規劃
+### 25.2 記憶規劃
 
 **【論文】（只讀到搜尋摘要）**
 
@@ -517,3 +684,23 @@ context 快滿時，系統會把舊內容壓縮或清除：
 **【本庫】**
 
 - [Claude-Context](Claude-Context.md)、[Enterprise-Knowledge-Base](Enterprise-Knowledge-Base.md)、[Claude-Coredump-Wiki](Claude-Coredump-Wiki.md)、[Agentic-Engineering](Agentic-Engineering.md)、[Long-Context-Note](Long-Context-Note.md)
+
+### 25.3 Skill 與 MCP
+
+**【官方】（只讀到搜尋摘要）**
+
+- [Agent Skills overview（Claude Platform Docs）](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview)
+- [Equipping agents for the real world with Agent Skills（Anthropic Engineering）](https://www.anthropic.com/engineering/equipping-agents-for-the-real-world-with-agent-skills)
+- [Extend Claude with skills（Claude Code Docs）](https://code.claude.com/docs/en/skills)
+- [Model Context Protocol 規格](https://modelcontextprotocol.io/specification)、[2025-11-25 架構](https://modelcontextprotocol.io/specification/2025-11-25/architecture)
+- [Agent Skills（OpenAI Codex）](https://developers.openai.com/codex/skills)、[Customization（OpenAI Codex）](https://developers.openai.com/codex/concepts/customization)
+
+**【第三方】與【論文】（只讀到搜尋摘要）**
+
+- [MCP Security Cheat Sheet（OWASP）](https://cheatsheetseries.owasp.org/cheatsheets/MCP_Security_Cheat_Sheet)
+- [MCP tools: attack vectors and defense recommendations（Elastic Security Labs）](https://www.elastic.co/security-labs/mcp-tools-attack-defense-recommendations)
+- MCP client 對惡意工具描述的偵測：[arXiv 2603.22489](https://arxiv.org/abs/2603.22489)（標題未核對）
+
+**【本庫】**
+
+- [Claude-Context](Claude-Context.md) §六、[Claude-Code-Skills](Claude-Code-Skills.md)、[Claude-Code-CLI](Claude-Code-CLI.md) 十八、[Enterprise-AI-Integration](Enterprise-AI-Integration.md) 六、[Claude-Plugin-Internal](Claude-Plugin-Internal.md)、[CodeX-CLI](CodeX-CLI.md)

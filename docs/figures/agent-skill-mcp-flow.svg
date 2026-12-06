@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 540" role="img" aria-labelledby="t d">
+  <title id="t">Skill 與 MCP 怎麼進入 context</title>
+  <desc id="d">左邊 Skill 的三層載入。第一層是 metadata，也就是 name 與 description，啟動時載入並常駐。第二層是 SKILL.md 本文，在描述符合或你用斜線名稱呼叫時才載入。第三層是附帶的資源與腳本，指示要求時才讀；腳本在 context 外執行，腳本內容不進 context，只有輸出進來。常駐成本只有描述。右邊 MCP 的呼叫路徑。host 例如 Claude Code，對每個 server 開一個 client。client 以 JSON-RPC 透過 stdio 或 HTTP 與 MCP server 溝通，server 提供工具、資源與提示。server 再去呼叫外部系統，例如資料庫、API 與檔案。工具回傳的內容回到對話，進入 context。常駐成本是工具名稱，完整 schema 延後載入。這是依官方文件摘要與本庫整理。</desc>
+  <style>
+    svg { --bg:#ffffff; --fg:#1c2330; --muted:#5b6678; --line:#c9cfda; --accent:#2f5fd0; --warn:#b4531a; --good:#1f7a4d; }
+    @media (prefers-color-scheme: dark) {
+      svg { --bg:#161b22; --fg:#e6e9ef; --muted:#9aa4b5; --line:#39414f; --accent:#8fb0ff; --warn:#e5a06a; --good:#5cc796; }
+    }
+    text { font-family: "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif; fill: var(--fg); font-size: 12.5px; }
+    .m { fill: var(--muted); }
+    .s { fill: var(--muted); font-size: 11px; }
+    .n { font-size: 11.5px; }
+    .b { font-weight: 700; }
+    .t { font-size: 15px; font-weight: 700; }
+    .mono { font-variant-ligatures: none; font-family: "JetBrains Mono",ui-monospace,"SF Mono",Consolas,monospace; font-size: 11.5px; }
+    .frame { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+    .box { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+    .acc { fill: var(--accent); fill-opacity: .12; stroke: var(--accent); stroke-width: 1.2; }
+    .bad { fill: var(--warn); fill-opacity: .12; stroke: var(--warn); stroke-width: 1.2; }
+    .good { fill: var(--good); fill-opacity: .12; stroke: var(--good); stroke-width: 1.2; }
+    .zone { fill: var(--accent); fill-opacity: .05; stroke: var(--line); stroke-width: 1.2; stroke-dasharray: 5 4; }
+    .dash { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 5 4; }
+    .hd { fill: var(--accent); fill-opacity: .14; }
+    .ln { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+    .ar { fill: var(--muted); }
+    .rule { stroke: var(--line); stroke-width: 1; }
+    .dotf { fill: var(--accent); } .dote { fill: none; stroke: var(--muted); stroke-width: 1.3; }
+  </style>
+  <defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="ar" d="M0,0 L8,4 L0,8 z"/></marker></defs>
+  <rect class="frame" x="0.6" y="0.6" width="638.8" height="538.8" rx="12"/>
+  <text class="t" x="320" y="28" text-anchor="middle">Skill 與 MCP 怎麼進入 context</text>
+  <rect class="good" x="12" y="44" width="304" height="424" rx="10"/>
+  <text class="b" x="26" y="68">Skill：三層載入</text>
+  <rect class="box" x="29.0" y="96.0" width="270" height="56" rx="8"/>
+  <text x="164" y="120" text-anchor="middle">① metadata</text>
+  <text x="164" y="136" text-anchor="middle">name、description；啟動時載入，常駐</text>
+  <rect class="box" x="29.0" y="196.0" width="270" height="56" rx="8"/>
+  <text x="164" y="220" text-anchor="middle">② SKILL.md 本文</text>
+  <text x="164" y="236" text-anchor="middle">被呼叫或描述符合時才載入</text>
+  <rect class="box" x="29.0" y="296.0" width="270" height="56" rx="8"/>
+  <text x="164" y="320" text-anchor="middle">③ 附帶資源與腳本</text>
+  <text x="164" y="336" text-anchor="middle">指示要求時才讀；腳本在外面執行</text>
+  <rect class="acc" x="29.0" y="388.0" width="270" height="40" rx="8"/>
+  <text class="b" x="164" y="412" text-anchor="middle">只有輸出進 context</text>
+  <path class="ln" d="M164.0,152.0 L164.0,196.0" marker-end="url(#a)"/>
+  <text class="s" x="172" y="178">描述符合，或你用 /名稱</text>
+  <path class="ln" d="M164.0,252.0 L164.0,296.0" marker-end="url(#a)"/>
+  <text class="s" x="172" y="278">本文裡寫了要用</text>
+  <path class="ln" d="M164.0,352.0 L164.0,388.0" marker-end="url(#a)"/>
+  <text class="s" x="172" y="374">腳本內容不進 context</text>
+  <rect class="acc" x="324" y="44" width="304" height="424" rx="10"/>
+  <text class="b" x="338" y="68">MCP：呼叫路徑</text>
+  <rect class="box" x="341.0" y="96.0" width="270" height="56" rx="8"/>
+  <text x="476" y="120" text-anchor="middle">host（例如 Claude Code）</text>
+  <text x="476" y="136" text-anchor="middle">對每個 server 開一個 client</text>
+  <rect class="box" x="341.0" y="196.0" width="270" height="56" rx="8"/>
+  <text x="476" y="220" text-anchor="middle">MCP server</text>
+  <text x="476" y="236" text-anchor="middle">提供工具、資源、提示</text>
+  <rect class="box" x="341.0" y="296.0" width="270" height="56" rx="8"/>
+  <text x="476" y="320" text-anchor="middle">外部系統</text>
+  <text x="476" y="336" text-anchor="middle">資料庫、API、檔案</text>
+  <rect class="acc" x="341.0" y="388.0" width="270" height="40" rx="8"/>
+  <text class="b" x="476" y="412" text-anchor="middle">工具回傳進 context</text>
+  <path class="ln" d="M476.0,152.0 L476.0,196.0" marker-end="url(#a)"/>
+  <text class="s" x="484" y="178">stdio 或 HTTP 傳輸</text>
+  <path class="ln" d="M476.0,252.0 L476.0,296.0" marker-end="url(#a)"/>
+  <text class="s" x="484" y="278">server 去呼叫</text>
+  <path class="ln" d="M476.0,352.0 L476.0,388.0" marker-end="url(#a)"/>
+  <text class="s" x="484" y="374">結果回到對話</text>
+  <rect class="box" x="12" y="478" width="616" height="48" rx="8"/>
+  <text class="n m" x="24" y="497">常駐成本：Skill 只有描述；MCP 是工具名稱，完整 schema 延後載入</text>
+  <text class="n m" x="24" y="515">（Claude Code 的做法，見本庫 Claude-Context §6.2）</text>
+</svg>
