@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 700" role="img" aria-labelledby="t d">
+  <title id="t">怎麼選運作模式</title>
+  <desc id="d">先問流程能不能事先寫死：能就用工作流程或圖與狀態機。不能，再問是否需要看工具結果才知道下一步：不需要就先規劃再執行，用 Plan-and-Execute、ReWOO 或 LLMCompiler；需要就用 ReAct 迴圈作為基礎。再看要不要加：有明確成敗訊號加反思，如 Reflexion、Self-Refine、評審循環；問題要探索多條路徑且中間狀態可評分，用 Tree of Thoughts 或 LATS；要組合很多操作或處理資料，用 CodeAct，要有沙箱；工作可拆成獨立子任務或 context 太長，用多 agent；要可控、可審核，套上 Graph 與狀態機。這是依文獻與設計整理的建議。</desc>
+  <style>
+    svg { --bg:#ffffff; --fg:#1c2330; --muted:#5b6678; --line:#c9cfda; --accent:#2f5fd0; --warn:#b4531a; --good:#1f7a4d; }
+    @media (prefers-color-scheme: dark) {
+      svg { --bg:#161b22; --fg:#e6e9ef; --muted:#9aa4b5; --line:#39414f; --accent:#8fb0ff; --warn:#e5a06a; --good:#5cc796; }
+    }
+    text { font-family: "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif; fill: var(--fg); font-size: 12.5px; }
+    .m { fill: var(--muted); }
+    .s { fill: var(--muted); font-size: 11px; }
+    .b { font-weight: 700; }
+    .t { font-size: 15px; font-weight: 700; }
+    .mono { font-variant-ligatures: none; font-family: "JetBrains Mono",ui-monospace,"SF Mono",Consolas,monospace; font-size: 11.5px; }
+    .frame { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+    .box { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+    .acc { fill: var(--accent); fill-opacity: .12; stroke: var(--accent); stroke-width: 1.2; }
+    .bad { fill: var(--warn); fill-opacity: .12; stroke: var(--warn); stroke-width: 1.2; }
+    .good { fill: var(--good); fill-opacity: .12; stroke: var(--good); stroke-width: 1.2; }
+    .zone { fill: var(--accent); fill-opacity: .05; stroke: var(--line); stroke-width: 1.2; stroke-dasharray: 5 4; }
+    .dash { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 5 4; }
+    .hd { fill: var(--accent); fill-opacity: .14; }
+    .ln { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+    .ar { fill: var(--muted); }
+    .rule { stroke: var(--line); stroke-width: 1; }
+    .dotf { fill: var(--accent); } .dote { fill: none; stroke: var(--muted); stroke-width: 1.3; }
+  </style>
+  <defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="ar" d="M0,0 L8,4 L0,8 z"/></marker></defs>
+  <rect class="frame" x="0.6" y="0.6" width="638.8" height="698.8" rx="12"/>
+  <text class="t" x="320" y="28" text-anchor="middle">怎麼選運作模式</text>
+  <polygon class="acc" points="190,50.0 340.0,88 190,126.0 40.0,88"/>
+  <text class="b" x="190" y="92" text-anchor="middle">流程能事先寫死嗎？</text>
+  <rect class="box" x="390.0" y="60.0" width="220" height="56" rx="8"/>
+  <text class="b" x="500" y="84" text-anchor="middle">工作流程（串接、分流、並行）</text>
+  <text x="500" y="100" text-anchor="middle">或圖與狀態機</text>
+  <path class="ln" d="M340.0,88.0 L390.0,88.0" marker-end="url(#a)"/>
+  <text class="s" x="365" y="78" text-anchor="middle">是</text>
+  <path class="ln" d="M190.0,126.0 L190.0,150.0" marker-end="url(#a)"/>
+  <text class="s" x="204" y="142" text-anchor="middle">否</text>
+  <polygon class="acc" points="190,154.0 340.0,196 190,238.0 40.0,196"/>
+  <text class="b" x="190" y="192" text-anchor="middle">需要看工具結果</text>
+  <text x="190" y="208" text-anchor="middle">才知道下一步嗎？</text>
+  <rect class="acc" x="390.0" y="160.0" width="220" height="72" rx="8"/>
+  <text class="b" x="500" y="184" text-anchor="middle">先規劃再執行</text>
+  <text x="500" y="200" text-anchor="middle">Plan-and-Execute、ReWOO、</text>
+  <text x="500" y="216" text-anchor="middle">LLMCompiler</text>
+  <path class="ln" d="M340.0,196.0 L390.0,196.0" marker-end="url(#a)"/>
+  <text class="s" x="365" y="186" text-anchor="middle">不需要</text>
+  <path class="ln" d="M190.0,238.0 L190.0,268.0" marker-end="url(#a)"/>
+  <text class="s" x="206" y="258" text-anchor="middle">需要</text>
+  <rect class="good" x="40.0" y="271.0" width="300" height="46" rx="8"/>
+  <text class="b" x="190" y="298" text-anchor="middle">ReAct 迴圈（基礎）</text>
+  <rect class="zone" x="12" y="336" width="616" height="340" rx="10"/>
+  <text class="b" x="24" y="358">再看要不要加上去（可以疊加）</text>
+  <rect class="box" x="24" y="370" width="250" height="52" rx="8"/>
+  <text x="34" y="392">有明確的成敗訊號</text>
+  <text x="34" y="409">（測試、評分、檢查）</text>
+  <path class="ln" d="M274.0,396.0 L300.0,396.0" marker-end="url(#a)"/>
+  <rect class="acc" x="302" y="370" width="314" height="52" rx="8"/>
+  <text x="312" y="401">反思：Reflexion、Self-Refine、評審循環</text>
+  <rect class="box" x="24" y="430" width="250" height="52" rx="8"/>
+  <text x="34" y="452">問題要探索多條路徑，</text>
+  <text x="34" y="469">中間狀態可評分</text>
+  <path class="ln" d="M274.0,456.0 L300.0,456.0" marker-end="url(#a)"/>
+  <rect class="acc" x="302" y="430" width="314" height="52" rx="8"/>
+  <text x="312" y="461">搜尋：Tree of Thoughts、LATS（成本高）</text>
+  <rect class="box" x="24" y="490" width="250" height="52" rx="8"/>
+  <text x="34" y="512">要組合很多操作</text>
+  <text x="34" y="529">或處理資料</text>
+  <path class="ln" d="M274.0,516.0 L300.0,516.0" marker-end="url(#a)"/>
+  <rect class="acc" x="302" y="490" width="314" height="52" rx="8"/>
+  <text x="312" y="521">CodeAct：用程式碼當行動（要沙箱）</text>
+  <rect class="box" x="24" y="550" width="250" height="52" rx="8"/>
+  <text x="34" y="572">工作可拆成獨立子任務，</text>
+  <text x="34" y="589">或 context 太長</text>
+  <path class="ln" d="M274.0,576.0 L300.0,576.0" marker-end="url(#a)"/>
+  <rect class="acc" x="302" y="550" width="314" height="52" rx="8"/>
+  <text x="312" y="581">多 agent：orchestrator-workers、子 agent</text>
+  <rect class="box" x="24" y="610" width="250" height="52" rx="8"/>
+  <text x="34" y="632">要可控、可審核、</text>
+  <text x="34" y="649">有明確終止</text>
+  <path class="ln" d="M274.0,636.0 L300.0,636.0" marker-end="url(#a)"/>
+  <rect class="acc" x="302" y="610" width="314" height="52" rx="8"/>
+  <text x="312" y="641">套上 Graph／狀態機與人工核准點</text>
+  <text class="s" x="320" y="692" text-anchor="middle">依文獻與設計整理的建議；沒有跨模式的實測比較</text>
+</svg>

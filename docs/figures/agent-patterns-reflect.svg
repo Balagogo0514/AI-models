@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 560" role="img" aria-labelledby="t d">
+  <title id="t">反思與修正類：Self-Refine、Reflexion、評審循環</title>
+  <desc id="d">三種做法。Self-Refine：同一個模型先產生草稿，自己給回饋，再依回饋修改，反覆直到滿意。Reflexion：行動者嘗試任務，由成敗訊號評估，失敗時把反思寫成文字存入記憶，下一次嘗試帶著這些反思，不更新權重。評審循環：生成者產生，另一個評審依明確標準給回饋，通過才輸出，沒通過就回到生成者。</desc>
+  <style>
+    svg { --bg:#ffffff; --fg:#1c2330; --muted:#5b6678; --line:#c9cfda; --accent:#2f5fd0; --warn:#b4531a; --good:#1f7a4d; }
+    @media (prefers-color-scheme: dark) {
+      svg { --bg:#161b22; --fg:#e6e9ef; --muted:#9aa4b5; --line:#39414f; --accent:#8fb0ff; --warn:#e5a06a; --good:#5cc796; }
+    }
+    text { font-family: "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif; fill: var(--fg); font-size: 12.5px; }
+    .m { fill: var(--muted); }
+    .s { fill: var(--muted); font-size: 11px; }
+    .b { font-weight: 700; }
+    .t { font-size: 15px; font-weight: 700; }
+    .mono { font-variant-ligatures: none; font-family: "JetBrains Mono",ui-monospace,"SF Mono",Consolas,monospace; font-size: 11.5px; }
+    .frame { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+    .box { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+    .acc { fill: var(--accent); fill-opacity: .12; stroke: var(--accent); stroke-width: 1.2; }
+    .bad { fill: var(--warn); fill-opacity: .12; stroke: var(--warn); stroke-width: 1.2; }
+    .good { fill: var(--good); fill-opacity: .12; stroke: var(--good); stroke-width: 1.2; }
+    .zone { fill: var(--accent); fill-opacity: .05; stroke: var(--line); stroke-width: 1.2; stroke-dasharray: 5 4; }
+    .dash { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 5 4; }
+    .hd { fill: var(--accent); fill-opacity: .14; }
+    .ln { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+    .ar { fill: var(--muted); }
+    .rule { stroke: var(--line); stroke-width: 1; }
+    .dotf { fill: var(--accent); } .dote { fill: none; stroke: var(--muted); stroke-width: 1.3; }
+  </style>
+  <defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="ar" d="M0,0 L8,4 L0,8 z"/></marker></defs>
+  <rect class="frame" x="0.6" y="0.6" width="638.8" height="558.8" rx="12"/>
+  <text class="t" x="320" y="28" text-anchor="middle">做完再檢討</text>
+  <rect class="box" x="12" y="44" width="616" height="140" rx="10"/>
+  <text class="b" x="24" y="66">Self-Refine：同一個模型自己評、自己改</text>
+  <rect class="box" x="35.0" y="102.0" width="110" height="52" rx="8"/>
+  <text class="b" x="90" y="132" text-anchor="middle">草稿</text>
+  <rect class="acc" x="215.0" y="102.0" width="130" height="52" rx="8"/>
+  <text class="b" x="280" y="132" text-anchor="middle">自我回饋</text>
+  <rect class="good" x="415.0" y="102.0" width="110" height="52" rx="8"/>
+  <text class="b" x="470" y="132" text-anchor="middle">修改</text>
+  <path class="ln" d="M145.0,128.0 L215.0,128.0" marker-end="url(#a)"/>
+  <path class="ln" d="M345.0,128.0 L415.0,128.0" marker-end="url(#a)"/>
+  <path class="dash" d="M470.0,154.0 L470.0,172.0 L280.0,172.0 L280.0,154.0" marker-end="url(#a)"/>
+  <text class="s" x="536" y="132">滿意就輸出</text>
+  <rect class="box" x="12" y="194" width="616" height="170" rx="10"/>
+  <text class="b" x="24" y="216">Reflexion：失敗後把反思存起來，下一次帶著它再試</text>
+  <rect class="box" x="25.0" y="262.0" width="110" height="56" rx="8"/>
+  <text class="b" x="80" y="286" text-anchor="middle">嘗試</text>
+  <text x="80" y="302" text-anchor="middle">（行動者）</text>
+  <rect class="acc" x="170.0" y="262.0" width="120" height="56" rx="8"/>
+  <text class="b" x="230" y="286" text-anchor="middle">評估</text>
+  <text x="230" y="302" text-anchor="middle">成敗訊號</text>
+  <rect class="acc" x="330.0" y="262.0" width="120" height="56" rx="8"/>
+  <text class="b" x="390" y="286" text-anchor="middle">反思</text>
+  <text x="390" y="302" text-anchor="middle">寫成文字</text>
+  <rect class="good" x="490.0" y="262.0" width="120" height="56" rx="8"/>
+  <text class="b" x="550" y="286" text-anchor="middle">記憶</text>
+  <text x="550" y="302" text-anchor="middle">反思清單</text>
+  <path class="ln" d="M135.0,290.0 L170.0,290.0" marker-end="url(#a)"/>
+  <path class="ln" d="M290.0,290.0 L330.0,290.0" marker-end="url(#a)"/>
+  <path class="ln" d="M450.0,290.0 L490.0,290.0" marker-end="url(#a)"/>
+  <path class="dash" d="M550.0,318.0 L550.0,340.0 L80.0,340.0 L80.0,318.0" marker-end="url(#a)"/>
+  <text class="s" x="320" y="356" text-anchor="middle">下一次嘗試把記憶放進提示；不更新模型權重</text>
+  <rect class="box" x="12" y="374" width="616" height="150" rx="10"/>
+  <text class="b" x="24" y="396">評審循環（evaluator-optimizer）：生成者與評審分開</text>
+  <rect class="box" x="55.0" y="444.0" width="130" height="56" rx="8"/>
+  <text class="b" x="120" y="476" text-anchor="middle">生成者</text>
+  <rect class="acc" x="275.0" y="444.0" width="130" height="56" rx="8"/>
+  <text class="b" x="340" y="468" text-anchor="middle">評審</text>
+  <text x="340" y="484" text-anchor="middle">（明確標準）</text>
+  <rect class="good" x="485.0" y="444.0" width="110" height="56" rx="8"/>
+  <text class="b" x="540" y="468" text-anchor="middle">通過</text>
+  <text x="540" y="484" text-anchor="middle">輸出</text>
+  <path class="ln" d="M185.0,472.0 L275.0,472.0" marker-end="url(#a)"/>
+  <path class="ln" d="M405.0,472.0 L485.0,472.0" marker-end="url(#a)"/>
+  <path class="dash" d="M340.0,444.0 L340.0,426.0 L120.0,426.0 L120.0,444.0" marker-end="url(#a)"/>
+  <text class="s" x="230" y="420" text-anchor="middle">沒通過：附回饋，回到生成者</text>
+  <text class="s" x="320" y="546" text-anchor="middle">共同前提：要有可靠的回饋或成敗訊號；模型自評可能不準（推論）</text>
+</svg>
