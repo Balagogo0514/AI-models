@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 676" role="img" aria-labelledby="t d">
+  <title id="t">AI Agent 記憶的讀寫流程</title>
+  <desc id="d">從任務開始：先載入固定記憶，也就是索引與規則；需要時再檢索或按需讀取；然後執行任務（ReAct 迴圈）。執行中若 context 快滿，壓縮或清除舊的工具結果，這不是長期記憶。任務中遇到值得記住的內容，例如新事實、被糾正的錯誤、成功的做法，就先寫成候選記憶，附來源與日期；沒有就不寫入，避免雜訊。候選記憶如果來源不明或影響範圍大，就要驗證或人工核准；低風險才直接寫入。寫入的儲存要可追溯。最後定期整理：合併重複、處理過期與衝突、刪除不再需要的記憶。這是設計建議，沒有實測。</desc>
+  <style>
+    svg { --bg:#ffffff; --fg:#1c2330; --muted:#5b6678; --line:#c9cfda; --accent:#2f5fd0; --warn:#b4531a; --good:#1f7a4d; }
+    @media (prefers-color-scheme: dark) {
+      svg { --bg:#161b22; --fg:#e6e9ef; --muted:#9aa4b5; --line:#39414f; --accent:#8fb0ff; --warn:#e5a06a; --good:#5cc796; }
+    }
+    text { font-family: "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif; fill: var(--fg); font-size: 12.5px; }
+    .m { fill: var(--muted); }
+    .s { fill: var(--muted); font-size: 11px; }
+    .n { font-size: 11.5px; }
+    .b { font-weight: 700; }
+    .t { font-size: 15px; font-weight: 700; }
+    .mono { font-variant-ligatures: none; font-family: "JetBrains Mono",ui-monospace,"SF Mono",Consolas,monospace; font-size: 11.5px; }
+    .frame { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+    .box { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+    .acc { fill: var(--accent); fill-opacity: .12; stroke: var(--accent); stroke-width: 1.2; }
+    .bad { fill: var(--warn); fill-opacity: .12; stroke: var(--warn); stroke-width: 1.2; }
+    .good { fill: var(--good); fill-opacity: .12; stroke: var(--good); stroke-width: 1.2; }
+    .zone { fill: var(--accent); fill-opacity: .05; stroke: var(--line); stroke-width: 1.2; stroke-dasharray: 5 4; }
+    .dash { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 5 4; }
+    .hd { fill: var(--accent); fill-opacity: .14; }
+    .ln { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+    .ar { fill: var(--muted); }
+    .rule { stroke: var(--line); stroke-width: 1; }
+    .dotf { fill: var(--accent); } .dote { fill: none; stroke: var(--muted); stroke-width: 1.3; }
+  </style>
+  <defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="ar" d="M0,0 L8,4 L0,8 z"/></marker></defs>
+  <rect class="frame" x="0.6" y="0.6" width="638.8" height="674.8" rx="12"/>
+  <text class="t" x="320" y="28" text-anchor="middle">記憶的讀寫流程（設計建議）</text>
+  <rect class="box" x="35.0" y="48.0" width="230" height="36" rx="8"/>
+  <text class="b" x="150" y="70" text-anchor="middle">任務開始</text>
+  <rect class="acc" x="35.0" y="106.0" width="230" height="40" rx="8"/>
+  <text x="150" y="122" text-anchor="middle">載入固定記憶</text>
+  <text x="150" y="138" text-anchor="middle">索引、規則</text>
+  <rect class="acc" x="35.0" y="170.0" width="230" height="40" rx="8"/>
+  <text x="150" y="186" text-anchor="middle">需要時檢索或按需讀取</text>
+  <text x="150" y="202" text-anchor="middle">不是整包塞進去</text>
+  <rect class="good" x="35.0" y="234.0" width="230" height="40" rx="8"/>
+  <text class="b" x="150" y="250" text-anchor="middle">執行任務</text>
+  <text x="150" y="266" text-anchor="middle">ReAct 迴圈</text>
+  <polygon class="acc" points="150,298.0 275.0,336 150,374.0 25.0,336"/>
+  <text class="b" x="150" y="332" text-anchor="middle">有值得記住的嗎？</text>
+  <text x="150" y="348" text-anchor="middle">新事實、被糾正、成功做法</text>
+  <rect class="box" x="35.0" y="404.0" width="230" height="40" rx="8"/>
+  <text x="150" y="420" text-anchor="middle">寫成候選記憶</text>
+  <text x="150" y="436" text-anchor="middle">附來源、日期、範圍</text>
+  <polygon class="acc" points="150,466.0 275.0,504 150,542.0 25.0,504"/>
+  <text class="b" x="150" y="500" text-anchor="middle">要審核嗎？</text>
+  <text x="150" y="516" text-anchor="middle">來源不明、影響範圍大</text>
+  <rect class="good" x="35.0" y="572.0" width="230" height="40" rx="8"/>
+  <text class="b" x="150" y="588" text-anchor="middle">寫入儲存</text>
+  <text x="150" y="604" text-anchor="middle">可追溯、可回復</text>
+  <rect class="box" x="35.0" y="630.0" width="230" height="36" rx="8"/>
+  <text x="150" y="652" text-anchor="middle">定期整理：合併、過期、刪除</text>
+  <path class="ln" d="M150.0,84.0 L150.0,106.0" marker-end="url(#a)"/>
+  <path class="ln" d="M150.0,146.0 L150.0,170.0" marker-end="url(#a)"/>
+  <path class="ln" d="M150.0,210.0 L150.0,234.0" marker-end="url(#a)"/>
+  <path class="ln" d="M150.0,274.0 L150.0,298.0" marker-end="url(#a)"/>
+  <path class="ln" d="M150.0,374.0 L150.0,404.0" marker-end="url(#a)"/>
+  <path class="ln" d="M150.0,444.0 L150.0,466.0" marker-end="url(#a)"/>
+  <path class="ln" d="M150.0,612.0 L150.0,630.0" marker-end="url(#a)"/>
+  <path class="ln" d="M150.0,542.0 L150.0,572.0" marker-end="url(#a)"/>
+  <text class="s" x="202" y="560" text-anchor="middle">否（低風險）</text>
+  <text class="s" x="156" y="394">是</text>
+  <path class="ln" d="M275.0,336.0 L360.0,336.0" marker-end="url(#a)"/>
+  <text class="s" x="318" y="328" text-anchor="middle">否</text>
+  <rect class="bad" x="375.0" y="316.0" width="170" height="40" rx="8"/>
+  <text x="460" y="332" text-anchor="middle">不寫入</text>
+  <text x="460" y="348" text-anchor="middle">避免雜訊</text>
+  <path class="ln" d="M275.0,504.0 L360.0,504.0" marker-end="url(#a)"/>
+  <text class="s" x="318" y="496" text-anchor="middle">是</text>
+  <rect class="acc" x="375.0" y="484.0" width="170" height="40" rx="8"/>
+  <text x="460" y="500" text-anchor="middle">驗證或人工核准</text>
+  <text x="460" y="516" text-anchor="middle">不通過就丟棄</text>
+  <path class="ln" d="M460.0,524.0 L460.0,592.0 L265.0,592.0" marker-end="url(#a)"/>
+  <path class="dash" d="M265.0,126.0 L330.0,126.0"/>
+  <rect class="box" x="330" y="104" width="298" height="44" rx="8"/>
+  <text class="n b" x="342" y="123">啟動時固定載入</text>
+  <text class="n m" x="342" y="140">只放索引與規則，保持精簡</text>
+  <path class="dash" d="M265.0,190.0 L330.0,190.0"/>
+  <rect class="box" x="330" y="168" width="298" height="44" rx="8"/>
+  <text class="n b" x="342" y="187">取用的三種方式</text>
+  <text class="n m" x="342" y="204">全載入、檢索、按需讀取</text>
+  <path class="dash" d="M265.0,254.0 L330.0,254.0"/>
+  <rect class="box" x="330" y="232" width="298" height="44" rx="8"/>
+  <text class="n b" x="342" y="251">context 快滿時</text>
+  <text class="n m" x="342" y="268">壓縮或清除舊工具結果（不是長期記憶）</text>
+  <path class="dash" d="M265.0,424.0 L330.0,424.0"/>
+  <rect class="box" x="330" y="402" width="298" height="44" rx="8"/>
+  <text class="n b" x="342" y="421">不直接寫入長期記憶</text>
+  <text class="n m" x="342" y="438">先成候選，才有機會被檢查</text>
+</svg>
