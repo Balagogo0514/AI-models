@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 556" role="img" aria-labelledby="t d">
+  <title id="t">Subagent 的一次派工：主 agent 與獨立 context</title>
+  <desc id="d">Subagent 一次派工的順序。左邊是主 agent 的主 context，右邊是 subagent 的獨立 context。第一步，主 agent 判斷要派工，用任務訊息交辦。第二步，subagent 以全新的 context 開始，有任務訊息、CLAUDE.md、git 狀態、預載的 skill，沒有主對話歷史、output style 與主對話的 auto memory。第三步，subagent 跑自己的迴圈：想、做、看，多輪，雜訊留在自己的 context。第四步，結束時回傳摘要給主 agent。第五步，主 agent 把摘要當成結果，繼續。主 context 在這段期間沒有增加探索過程。可以同時派多個 subagent 平行跑。這是依本庫整理的順序圖，Explore 與 Plan 這類內建 subagent 會有差異。</desc>
+  <style>
+    svg { --bg:#ffffff; --fg:#1c2330; --muted:#5b6678; --line:#c9cfda; --accent:#2f5fd0; --warn:#b4531a; --good:#1f7a4d; }
+    @media (prefers-color-scheme: dark) {
+      svg { --bg:#161b22; --fg:#e6e9ef; --muted:#9aa4b5; --line:#39414f; --accent:#8fb0ff; --warn:#e5a06a; --good:#5cc796; }
+    }
+    text { font-family: "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif; fill: var(--fg); font-size: 12.5px; }
+    .m { fill: var(--muted); }
+    .s { fill: var(--muted); font-size: 11px; }
+    .n { font-size: 11.5px; }
+    .b { font-weight: 700; }
+    .t { font-size: 15px; font-weight: 700; }
+    .mono { font-variant-ligatures: none; font-family: "JetBrains Mono",ui-monospace,"SF Mono",Consolas,monospace; font-size: 11.5px; }
+    .frame { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+    .box { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+    .acc { fill: var(--accent); fill-opacity: .12; stroke: var(--accent); stroke-width: 1.2; }
+    .bad { fill: var(--warn); fill-opacity: .12; stroke: var(--warn); stroke-width: 1.2; }
+    .good { fill: var(--good); fill-opacity: .12; stroke: var(--good); stroke-width: 1.2; }
+    .zone { fill: var(--accent); fill-opacity: .05; stroke: var(--line); stroke-width: 1.2; stroke-dasharray: 5 4; }
+    .dash { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 5 4; }
+    .hd { fill: var(--accent); fill-opacity: .14; }
+    .ln { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+    .ar { fill: var(--muted); }
+    .rule { stroke: var(--line); stroke-width: 1; }
+    .dotf { fill: var(--accent); } .dote { fill: none; stroke: var(--muted); stroke-width: 1.3; }
+  </style>
+  <defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="ar" d="M0,0 L8,4 L0,8 z"/></marker></defs>
+  <rect class="frame" x="0.6" y="0.6" width="638.8" height="554.8" rx="12"/>
+  <text class="t" x="320" y="28" text-anchor="middle">Subagent 的一次派工</text>
+  <rect class="box" x="12" y="44" width="288" height="408" rx="10"/>
+  <text class="b" x="26" y="68">主 agent（主 context）</text>
+  <rect class="acc" x="340" y="44" width="288" height="408" rx="10"/>
+  <text class="b" x="354" y="68">Subagent（獨立 context）</text>
+  <rect class="box" x="31.0" y="103.0" width="250" height="50" rx="8"/>
+  <text x="156" y="124" text-anchor="middle">① 判斷要派工</text>
+  <text x="156" y="140" text-anchor="middle">寫清楚任務、輸出格式</text>
+  <rect class="box" x="359.0" y="97.0" width="250" height="62" rx="8"/>
+  <text x="484" y="116" text-anchor="middle">② 全新 context 開始</text>
+  <text x="484" y="132" text-anchor="middle">任務訊息、CLAUDE.md、</text>
+  <text x="484" y="148" text-anchor="middle">預載的 skill</text>
+  <path class="ln" d="M281.0,128.0 L359.0,128.0" marker-end="url(#a)"/>
+  <text class="s" x="320" y="116" text-anchor="middle">任務訊息</text>
+  <rect class="good" x="359.0" y="207.0" width="250" height="50" rx="8"/>
+  <text class="b" x="484" y="228" text-anchor="middle">③ 自己的迴圈</text>
+  <text x="484" y="244" text-anchor="middle">想、做、看，多輪</text>
+  <path class="ln" d="M484.0,159.0 L484.0,207.0" marker-end="url(#a)"/>
+  <text class="s" x="494" y="187">雜訊留在這裡</text>
+  <rect class="box" x="359.0" y="311.0" width="250" height="50" rx="8"/>
+  <text x="484" y="332" text-anchor="middle">④ 結束</text>
+  <text x="484" y="348" text-anchor="middle">整理成摘要</text>
+  <path class="ln" d="M484.0,257.0 L484.0,311.0" marker-end="url(#a)"/>
+  <rect class="acc" x="31.0" y="311.0" width="250" height="50" rx="8"/>
+  <text class="b" x="156" y="332" text-anchor="middle">⑤ 收到摘要</text>
+  <text x="156" y="348" text-anchor="middle">當作結果，繼續</text>
+  <path class="ln" d="M359.0,336.0 L281.0,336.0" marker-end="url(#a)"/>
+  <text class="s" x="320" y="324" text-anchor="middle">只有摘要</text>
+  <rect class="box" x="31.0" y="207.0" width="250" height="50" rx="8"/>
+  <text x="156" y="228" text-anchor="middle">等待</text>
+  <text x="156" y="244" text-anchor="middle">探索過程沒有進主 context</text>
+  <path class="ln" d="M156.0,153.0 L156.0,207.0" marker-end="url(#a)"/>
+  <path class="ln" d="M156.0,257.0 L156.0,311.0" marker-end="url(#a)"/>
+  <text class="n m" x="26" y="398">subagent 看不到：主對話歷史、output style、</text>
+  <text class="n m" x="26" y="416">主對話的 auto memory（fork 例外）</text>
+  <text class="n m" x="354" y="398">可以同時派多個，平行執行</text>
+  <text class="n m" x="354" y="416">平行改檔時要用 worktree 隔離</text>
+  <rect class="box" x="12" y="464" width="616" height="56" rx="8"/>
+  <text class="n m" x="26" y="487">Explore、Plan 等內建 subagent 載入的內容不同（沒有 CLAUDE.md 與 git 狀態）；</text>
+  <text class="n m" x="26" y="507">細節見本庫 Claude-Context §5.6。</text>
+  <text class="s" x="320" y="542" text-anchor="middle">依本庫整理的順序圖；沒有實測</text>
+</svg>
