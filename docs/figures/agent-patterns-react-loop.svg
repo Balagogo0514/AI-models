@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 560" role="img" aria-labelledby="t d">
+  <title id="t">ReAct 迴圈：Thought、Action、Observation</title>
+  <desc id="d">ReAct 把推理與行動交錯進行。從任務開始：模型先想（Thought），再選一個動作（Action），例如呼叫工具；工具回傳結果（Observation），成為下一輪的輸入；回到 Thought。迴圈反覆，直到模型選擇結束並給出最終答案。對應到現代工具呼叫 API：Thought 對應模型的思考，Action 對應 tool_use，Observation 對應 tool_result，結束對應 end_turn。護欄：最大輪數、成本預算、工具錯誤也要回傳、偵測重複動作。常見失敗：繞圈、錯誤的觀察被當真、context 越來越長。</desc>
+  <style>
+    svg { --bg:#ffffff; --fg:#1c2330; --muted:#5b6678; --line:#c9cfda; --accent:#2f5fd0; --warn:#b4531a; --good:#1f7a4d; }
+    @media (prefers-color-scheme: dark) {
+      svg { --bg:#161b22; --fg:#e6e9ef; --muted:#9aa4b5; --line:#39414f; --accent:#8fb0ff; --warn:#e5a06a; --good:#5cc796; }
+    }
+    text { font-family: "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif; fill: var(--fg); font-size: 12.5px; }
+    .m { fill: var(--muted); }
+    .s { fill: var(--muted); font-size: 11px; }
+    .b { font-weight: 700; }
+    .t { font-size: 15px; font-weight: 700; }
+    .mono { font-variant-ligatures: none; font-family: "JetBrains Mono",ui-monospace,"SF Mono",Consolas,monospace; font-size: 11.5px; }
+    .frame { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+    .box { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+    .acc { fill: var(--accent); fill-opacity: .12; stroke: var(--accent); stroke-width: 1.2; }
+    .bad { fill: var(--warn); fill-opacity: .12; stroke: var(--warn); stroke-width: 1.2; }
+    .good { fill: var(--good); fill-opacity: .12; stroke: var(--good); stroke-width: 1.2; }
+    .zone { fill: var(--accent); fill-opacity: .05; stroke: var(--line); stroke-width: 1.2; stroke-dasharray: 5 4; }
+    .dash { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 5 4; }
+    .hd { fill: var(--accent); fill-opacity: .14; }
+    .ln { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+    .ar { fill: var(--muted); }
+    .rule { stroke: var(--line); stroke-width: 1; }
+    .dotf { fill: var(--accent); } .dote { fill: none; stroke: var(--muted); stroke-width: 1.3; }
+  </style>
+  <defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="ar" d="M0,0 L8,4 L0,8 z"/></marker></defs>
+  <rect class="frame" x="0.6" y="0.6" width="638.8" height="558.8" rx="12"/>
+  <text class="t" x="320" y="28" text-anchor="middle">ReAct 迴圈</text>
+  <rect class="box" x="35.0" y="50.0" width="170" height="40" rx="8"/>
+  <text class="b" x="120" y="74" text-anchor="middle">任務／問題</text>
+  <rect class="good" x="435.0" y="50.0" width="170" height="40" rx="8"/>
+  <text class="b" x="520" y="74" text-anchor="middle">最終答案</text>
+  <rect class="acc" x="30" y="128" width="180" height="76" rx="10"/>
+  <text class="b" x="120" y="156" text-anchor="middle">Thought</text>
+  <text class="s" x="120" y="180" text-anchor="middle">想：已知什麼、缺什麼、下一步</text>
+  <rect class="good" x="230" y="128" width="180" height="76" rx="10"/>
+  <text class="b" x="320" y="156" text-anchor="middle">Action</text>
+  <text class="s" x="320" y="180" text-anchor="middle">做：呼叫工具；或結束</text>
+  <rect class="box" x="430" y="128" width="180" height="76" rx="10"/>
+  <text class="b" x="520" y="156" text-anchor="middle">Observation</text>
+  <text class="s" x="520" y="180" text-anchor="middle">看：工具回傳的結果</text>
+  <path class="ln" d="M120.0,90.0 L120.0,128.0" marker-end="url(#a)"/>
+  <path class="ln" d="M210.0,166.0 L230.0,166.0" marker-end="url(#a)"/>
+  <path class="ln" d="M410.0,166.0 L430.0,166.0" marker-end="url(#a)"/>
+  <path class="ln" d="M520.0,204.0 L520.0,232.0 L120.0,232.0 L120.0,204.0" marker-end="url(#a)"/>
+  <text class="s" x="320" y="250" text-anchor="middle">結果成為下一輪的輸入，直到模型選擇結束</text>
+  <path class="ln" d="M320.0,128.0 L320.0,100.0 L520.0,100.0 L520.0,90.0" marker-end="url(#a)"/>
+  <text class="s" x="376" y="94" text-anchor="middle">選擇結束（Finish）</text>
+  <rect class="box" x="12" y="276" width="304" height="150" rx="10"/>
+  <text class="b" x="24" y="300">對應現代工具呼叫 API（推論）</text>
+  <text class="b" x="24" y="326">Thought</text>
+  <text x="130" y="326">≈ 模型的思考（thinking）</text>
+  <text class="b" x="24" y="350">Action</text>
+  <text x="130" y="350">≈ tool_use 區塊</text>
+  <text class="b" x="24" y="374">Observation</text>
+  <text x="130" y="374">≈ tool_result 區塊</text>
+  <text class="b" x="24" y="398">結束</text>
+  <text x="130" y="398">≈ stop_reason：end_turn</text>
+  <rect class="bad" x="324" y="276" width="304" height="150" rx="10"/>
+  <text class="b" x="336" y="300">護欄（建議）</text>
+  <text x="336" y="326">• 最大輪數與成本預算</text>
+  <text x="336" y="350">• 工具錯誤也要回傳給模型</text>
+  <text x="336" y="374">• 偵測重複的同一個動作</text>
+  <text x="336" y="398">• 高風險動作先經人工核准</text>
+  <rect class="box" x="12" y="438" width="616" height="90" rx="10"/>
+  <text class="b" x="24" y="462">常見失敗（整理）</text>
+  <text x="24" y="482">• 繞圈：反覆做同一個動作，卻沒有新資訊</text>
+  <text x="24" y="498">• 錯誤的觀察被當成事實，後面每一步都建立在它上面</text>
+  <text x="24" y="514">• context 越來越長：每一輪都把全部歷史再送一次</text>
+  <text class="s" x="320" y="548" text-anchor="middle">依 ReAct 論文摘要與本庫整理；API 對應是推論</text>
+</svg>

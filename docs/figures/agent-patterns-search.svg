@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 520" role="img" aria-labelledby="t d">
+  <title id="t">多路徑與搜尋：自我一致性、Tree of Thoughts、LATS</title>
+  <desc id="d">上半是自我一致性：同一個問題取樣多條思維鏈，各自得出答案，取最一致的答案。下半是 Tree of Thoughts：把問題當作對思路樹的搜尋，模型提出候選的中間思路並自我評分，用廣度或深度優先搜尋，可以回溯。LATS 再加入蒙地卡羅樹搜尋，用模型當作價值函數並加入反思。</desc>
+  <style>
+    svg { --bg:#ffffff; --fg:#1c2330; --muted:#5b6678; --line:#c9cfda; --accent:#2f5fd0; --warn:#b4531a; --good:#1f7a4d; }
+    @media (prefers-color-scheme: dark) {
+      svg { --bg:#161b22; --fg:#e6e9ef; --muted:#9aa4b5; --line:#39414f; --accent:#8fb0ff; --warn:#e5a06a; --good:#5cc796; }
+    }
+    text { font-family: "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif; fill: var(--fg); font-size: 12.5px; }
+    .m { fill: var(--muted); }
+    .s { fill: var(--muted); font-size: 11px; }
+    .b { font-weight: 700; }
+    .t { font-size: 15px; font-weight: 700; }
+    .mono { font-variant-ligatures: none; font-family: "JetBrains Mono",ui-monospace,"SF Mono",Consolas,monospace; font-size: 11.5px; }
+    .frame { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+    .box { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+    .acc { fill: var(--accent); fill-opacity: .12; stroke: var(--accent); stroke-width: 1.2; }
+    .bad { fill: var(--warn); fill-opacity: .12; stroke: var(--warn); stroke-width: 1.2; }
+    .good { fill: var(--good); fill-opacity: .12; stroke: var(--good); stroke-width: 1.2; }
+    .zone { fill: var(--accent); fill-opacity: .05; stroke: var(--line); stroke-width: 1.2; stroke-dasharray: 5 4; }
+    .dash { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 5 4; }
+    .hd { fill: var(--accent); fill-opacity: .14; }
+    .ln { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+    .ar { fill: var(--muted); }
+    .rule { stroke: var(--line); stroke-width: 1; }
+    .dotf { fill: var(--accent); } .dote { fill: none; stroke: var(--muted); stroke-width: 1.3; }
+  </style>
+  <defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="ar" d="M0,0 L8,4 L0,8 z"/></marker></defs>
+  <rect class="frame" x="0.6" y="0.6" width="638.8" height="518.8" rx="12"/>
+  <text class="t" x="320" y="28" text-anchor="middle">多路徑與搜尋</text>
+  <rect class="box" x="12" y="44" width="616" height="150" rx="10"/>
+  <text class="b" x="24" y="66">自我一致性：取樣多條思維鏈，選最一致的答案</text>
+  <rect class="box" x="25.0" y="110.0" width="90" height="48" rx="8"/>
+  <text class="b" x="70" y="138" text-anchor="middle">問題</text>
+  <rect class="acc" x="175.0" y="80.0" width="190" height="32" rx="8"/>
+  <text x="270" y="100" text-anchor="middle">路徑 1 → 答案 A</text>
+  <path class="ln" d="M115.0,134.0 L175.0,96.0" marker-end="url(#a)"/>
+  <path class="ln" d="M365.0,96.0 L445.0,134.0" marker-end="url(#a)"/>
+  <rect class="acc" x="175.0" y="120.0" width="190" height="32" rx="8"/>
+  <text x="270" y="140" text-anchor="middle">路徑 2 → 答案 A</text>
+  <path class="ln" d="M115.0,134.0 L175.0,136.0" marker-end="url(#a)"/>
+  <path class="ln" d="M365.0,136.0 L445.0,134.0" marker-end="url(#a)"/>
+  <rect class="acc" x="175.0" y="160.0" width="190" height="32" rx="8"/>
+  <text x="270" y="180" text-anchor="middle">路徑 3 → 答案 B</text>
+  <path class="ln" d="M115.0,134.0 L175.0,176.0" marker-end="url(#a)"/>
+  <path class="ln" d="M365.0,176.0 L445.0,134.0" marker-end="url(#a)"/>
+  <rect class="good" x="455.0" y="108.0" width="130" height="52" rx="8"/>
+  <text class="b" x="520" y="130" text-anchor="middle">多數決</text>
+  <text x="520" y="146" text-anchor="middle">答案 A</text>
+  <rect class="box" x="12" y="204" width="616" height="290" rx="10"/>
+  <text class="b" x="24" y="226">Tree of Thoughts：展開候選思路、評分、回溯</text>
+  <rect class="box" x="275.0" y="245.0" width="90" height="34" rx="8"/>
+  <text class="b" x="320" y="266" text-anchor="middle">問題</text>
+  <rect class="good" x="75.0" y="312.0" width="130" height="36" rx="8"/>
+  <text x="140" y="334" text-anchor="middle">思路 A　✓</text>
+  <path class="ln" d="M320.0,279.0 L140.0,312.0" marker-end="url(#a)"/>
+  <rect class="bad" x="255.0" y="312.0" width="130" height="36" rx="8"/>
+  <text x="320" y="334" text-anchor="middle">思路 B　✗</text>
+  <path class="ln" d="M320.0,279.0 L320.0,312.0" marker-end="url(#a)"/>
+  <rect class="good" x="435.0" y="312.0" width="130" height="36" rx="8"/>
+  <text x="500" y="334" text-anchor="middle">思路 C　✓</text>
+  <path class="ln" d="M320.0,279.0 L500.0,312.0" marker-end="url(#a)"/>
+  <rect class="box" x="45.0" y="391.0" width="70" height="34" rx="8"/>
+  <text x="80" y="412" text-anchor="middle">A1</text>
+  <path class="ln" d="M140.0,348.0 L80.0,391.0" marker-end="url(#a)"/>
+  <rect class="box" x="165.0" y="391.0" width="70" height="34" rx="8"/>
+  <text x="200" y="412" text-anchor="middle">A2</text>
+  <path class="ln" d="M140.0,348.0 L200.0,391.0" marker-end="url(#a)"/>
+  <rect class="box" x="425.0" y="391.0" width="70" height="34" rx="8"/>
+  <text x="460" y="412" text-anchor="middle">C1</text>
+  <path class="ln" d="M500.0,348.0 L460.0,391.0" marker-end="url(#a)"/>
+  <rect class="box" x="505.0" y="391.0" width="70" height="34" rx="8"/>
+  <text x="540" y="412" text-anchor="middle">C2</text>
+  <path class="ln" d="M500.0,348.0 L540.0,391.0" marker-end="url(#a)"/>
+  <text class="s" x="320" y="372" text-anchor="middle">✗：評分差，放棄這條路（回溯）</text>
+  <text class="s" x="320" y="450" text-anchor="middle">✓：評分好，繼續往下展開；用廣度優先或深度優先搜尋</text>
+  <text class="s" x="320" y="474" text-anchor="middle">LATS 再加入蒙地卡羅樹搜尋，模型當價值函數，並加入反思</text>
+  <text class="s" x="320" y="508" text-anchor="middle">成本高；中間狀態要能被評分才有意義（推論）</text>
+</svg>

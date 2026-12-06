@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 584" role="img" aria-labelledby="t d">
+  <title id="t">先規劃類：Plan-and-Execute、ReWOO、LLMCompiler</title>
+  <desc id="d">三種先規劃的做法。Plan-and-Execute：模型先寫計畫，依序執行每一步，可以依結果重規劃，最後彙整。ReWOO：規劃者一次寫完含占位符的計畫，執行者依計畫呼叫工具、不再問模型，最後由彙整者回答；規劃時看不到觀察結果。LLMCompiler：規劃者產生任務圖，任務取用單元依依賴關係分派，執行器並行執行，沒有依賴的任務同時跑。</desc>
+  <style>
+    svg { --bg:#ffffff; --fg:#1c2330; --muted:#5b6678; --line:#c9cfda; --accent:#2f5fd0; --warn:#b4531a; --good:#1f7a4d; }
+    @media (prefers-color-scheme: dark) {
+      svg { --bg:#161b22; --fg:#e6e9ef; --muted:#9aa4b5; --line:#39414f; --accent:#8fb0ff; --warn:#e5a06a; --good:#5cc796; }
+    }
+    text { font-family: "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif; fill: var(--fg); font-size: 12.5px; }
+    .m { fill: var(--muted); }
+    .s { fill: var(--muted); font-size: 11px; }
+    .b { font-weight: 700; }
+    .t { font-size: 15px; font-weight: 700; }
+    .mono { font-variant-ligatures: none; font-family: "JetBrains Mono",ui-monospace,"SF Mono",Consolas,monospace; font-size: 11.5px; }
+    .frame { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+    .box { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+    .acc { fill: var(--accent); fill-opacity: .12; stroke: var(--accent); stroke-width: 1.2; }
+    .bad { fill: var(--warn); fill-opacity: .12; stroke: var(--warn); stroke-width: 1.2; }
+    .good { fill: var(--good); fill-opacity: .12; stroke: var(--good); stroke-width: 1.2; }
+    .zone { fill: var(--accent); fill-opacity: .05; stroke: var(--line); stroke-width: 1.2; stroke-dasharray: 5 4; }
+    .dash { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 5 4; }
+    .hd { fill: var(--accent); fill-opacity: .14; }
+    .ln { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+    .ar { fill: var(--muted); }
+    .rule { stroke: var(--line); stroke-width: 1; }
+    .dotf { fill: var(--accent); } .dote { fill: none; stroke: var(--muted); stroke-width: 1.3; }
+  </style>
+  <defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="ar" d="M0,0 L8,4 L0,8 z"/></marker></defs>
+  <rect class="frame" x="0.6" y="0.6" width="638.8" height="582.8" rx="12"/>
+  <text class="t" x="320" y="28" text-anchor="middle">先規劃，再執行</text>
+  <rect class="box" x="12" y="44" width="616" height="150" rx="10"/>
+  <text class="b" x="24" y="66">Plan-and-Execute（Plan-and-Solve 的做法同樣先規劃）</text>
+  <rect class="acc" x="30.0" y="98.0" width="100" height="52" rx="8"/>
+  <text class="b" x="80" y="120" text-anchor="middle">規劃</text>
+  <text x="80" y="136" text-anchor="middle">（模型）</text>
+  <rect class="box" x="167.0" y="98.0" width="90" height="52" rx="8"/>
+  <text class="b" x="212" y="120" text-anchor="middle">步驟 1</text>
+  <text x="212" y="136" text-anchor="middle">執行</text>
+  <rect class="box" x="277.0" y="98.0" width="90" height="52" rx="8"/>
+  <text class="b" x="322" y="120" text-anchor="middle">步驟 2</text>
+  <text x="322" y="136" text-anchor="middle">執行</text>
+  <rect class="box" x="387.0" y="98.0" width="90" height="52" rx="8"/>
+  <text class="b" x="432" y="120" text-anchor="middle">步驟 3</text>
+  <text x="432" y="136" text-anchor="middle">執行</text>
+  <rect class="good" x="510.0" y="98.0" width="100" height="52" rx="8"/>
+  <text class="b" x="560" y="120" text-anchor="middle">彙整</text>
+  <text x="560" y="136" text-anchor="middle">答案</text>
+  <path class="ln" d="M130.0,124.0 L167.0,124.0" marker-end="url(#a)"/>
+  <path class="ln" d="M257.0,124.0 L277.0,124.0" marker-end="url(#a)"/>
+  <path class="ln" d="M367.0,124.0 L387.0,124.0" marker-end="url(#a)"/>
+  <path class="ln" d="M477.0,124.0 L510.0,124.0" marker-end="url(#a)"/>
+  <path class="dash" d="M322.0,150.0 L322.0,176.0 L80.0,176.0 L80.0,150.0" marker-end="url(#a)"/>
+  <text class="s" x="200" y="172" text-anchor="middle">結果不如預期時，可以重新規劃</text>
+  <rect class="box" x="12" y="204" width="616" height="150" rx="10"/>
+  <text class="b" x="24" y="226">ReWOO（規劃時看不到觀察結果）</text>
+  <rect class="acc" x="25.0" y="258.0" width="150" height="60" rx="8"/>
+  <text class="b" x="100" y="284" text-anchor="middle">Planner</text>
+  <text x="100" y="300" text-anchor="middle">一次寫完計畫（占位符）</text>
+  <rect class="box" x="245.0" y="258.0" width="150" height="60" rx="8"/>
+  <text class="b" x="320" y="284" text-anchor="middle">Worker</text>
+  <text x="320" y="300" text-anchor="middle">依計畫呼叫工具</text>
+  <rect class="good" x="465.0" y="258.0" width="150" height="60" rx="8"/>
+  <text class="b" x="540" y="284" text-anchor="middle">Solver</text>
+  <text x="540" y="300" text-anchor="middle">彙整成答案</text>
+  <path class="ln" d="M175.0,288.0 L245.0,288.0" marker-end="url(#a)"/>
+  <path class="ln" d="M395.0,288.0 L465.0,288.0" marker-end="url(#a)"/>
+  <text class="s" x="320" y="334" text-anchor="middle">執行階段不再問模型，所以模型呼叫較少；缺點是無法依結果調整計畫</text>
+  <rect class="box" x="12" y="364" width="616" height="196" rx="10"/>
+  <text class="b" x="24" y="386">LLMCompiler（依賴關係與並行）</text>
+  <rect class="acc" x="25.0" y="432.0" width="130" height="60" rx="8"/>
+  <text class="b" x="90" y="458" text-anchor="middle">Planner</text>
+  <text x="90" y="474" text-anchor="middle">產生任務圖</text>
+  <rect class="box" x="180.0" y="432.0" width="120" height="60" rx="8"/>
+  <text class="b" x="240" y="458" text-anchor="middle">任務取用</text>
+  <text x="240" y="474" text-anchor="middle">依依賴分派</text>
+  <rect class="good" x="340.0" y="398.0" width="100" height="36" rx="8"/>
+  <text x="390" y="420" text-anchor="middle">任務 A</text>
+  <path class="ln" d="M300.0,462.0 L340.0,416.0" marker-end="url(#a)"/>
+  <path class="ln" d="M440.0,416.0 L510.0,444.0" marker-end="url(#a)"/>
+  <rect class="good" x="340.0" y="444.0" width="100" height="36" rx="8"/>
+  <text x="390" y="466" text-anchor="middle">任務 B</text>
+  <path class="ln" d="M300.0,462.0 L340.0,462.0" marker-end="url(#a)"/>
+  <path class="ln" d="M440.0,462.0 L510.0,462.0" marker-end="url(#a)"/>
+  <rect class="good" x="340.0" y="490.0" width="100" height="36" rx="8"/>
+  <text x="390" y="512" text-anchor="middle">任務 C</text>
+  <path class="ln" d="M300.0,462.0 L340.0,508.0" marker-end="url(#a)"/>
+  <path class="ln" d="M440.0,508.0 L510.0,480.0" marker-end="url(#a)"/>
+  <rect class="good" x="510.0" y="432.0" width="100" height="60" rx="8"/>
+  <text class="b" x="560" y="458" text-anchor="middle">合併結果</text>
+  <text x="560" y="474" text-anchor="middle">回答</text>
+  <path class="ln" d="M155.0,462.0 L180.0,462.0" marker-end="url(#a)"/>
+  <text class="s" x="320" y="548" text-anchor="middle">沒有依賴的任務同時執行，以降低延遲</text>
+</svg>
