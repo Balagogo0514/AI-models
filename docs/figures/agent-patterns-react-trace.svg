@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 650" role="img" aria-labelledby="t d">
+  <title id="t">實際執行的 ReAct 迴圈：四輪</title>
+  <desc id="d">一次實際執行的 ReAct 迴圈，任務是本庫哪些文件談到 ReAct、各在哪一節。第一輪：想要先找哪些文件談 ReAct，用整詞、區分大小寫的比對避免混入講 React 前端的文件；動作是 grep；觀察是只有兩個檔案。第二輪：兩個動作互不依賴所以並行；觀察是學習資源第 138 行是論文條目，指向 Agentic-Engineering。第三輪：發現矛盾，那個檔案不在第一輪的結果裡，所以放寬比對再查證；觀察是沒有任何輸出。第四輪：證據足夠，結束，結論是第 138 行是懸空的對應。Thought 是摘要，動作與觀察是真實的工具呼叫與輸出。</desc>
+  <style>
+    svg { --bg:#ffffff; --fg:#1c2330; --muted:#5b6678; --line:#c9cfda; --accent:#2f5fd0; --warn:#b4531a; --good:#1f7a4d; }
+    @media (prefers-color-scheme: dark) {
+      svg { --bg:#161b22; --fg:#e6e9ef; --muted:#9aa4b5; --line:#39414f; --accent:#8fb0ff; --warn:#e5a06a; --good:#5cc796; }
+    }
+    text { font-family: "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif; fill: var(--fg); font-size: 12.5px; }
+    .m { fill: var(--muted); }
+    .s { fill: var(--muted); font-size: 11px; }
+    .n { font-size: 11.5px; }
+    .b { font-weight: 700; }
+    .t { font-size: 15px; font-weight: 700; }
+    .mono { font-variant-ligatures: none; font-family: "JetBrains Mono",ui-monospace,"SF Mono",Consolas,monospace; font-size: 11.5px; }
+    .frame { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+    .box { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+    .acc { fill: var(--accent); fill-opacity: .12; stroke: var(--accent); stroke-width: 1.2; }
+    .bad { fill: var(--warn); fill-opacity: .12; stroke: var(--warn); stroke-width: 1.2; }
+    .good { fill: var(--good); fill-opacity: .12; stroke: var(--good); stroke-width: 1.2; }
+    .zone { fill: var(--accent); fill-opacity: .05; stroke: var(--line); stroke-width: 1.2; stroke-dasharray: 5 4; }
+    .dash { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 5 4; }
+    .hd { fill: var(--accent); fill-opacity: .14; }
+    .ln { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+    .ar { fill: var(--muted); }
+    .rule { stroke: var(--line); stroke-width: 1; }
+    .dotf { fill: var(--accent); } .dote { fill: none; stroke: var(--muted); stroke-width: 1.3; }
+  </style>
+  <defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="ar" d="M0,0 L8,4 L0,8 z"/></marker></defs>
+  <rect class="frame" x="0.6" y="0.6" width="638.8" height="648.8" rx="12"/>
+  <text class="t" x="320" y="28" text-anchor="middle">實際執行的 ReAct 迴圈：四輪</text>
+  <rect class="acc" x="58" y="40" width="184" height="26" rx="6"/>
+  <text class="b" x="150" y="58" text-anchor="middle">Thought（想）</text>
+  <rect class="good" x="248" y="40" width="184" height="26" rx="6"/>
+  <text class="b" x="340" y="58" text-anchor="middle">Action（做）</text>
+  <rect class="box" x="438" y="40" width="184" height="26" rx="6"/>
+  <text class="b" x="530" y="58" text-anchor="middle">Observation（看）</text>
+  <rect class="box" x="12" y="76" width="616" height="108" rx="10"/>
+  <circle class="dotf" cx="32" cy="124" r="13"/>
+  <text class="b" x="32" y="129" text-anchor="middle">1</text>
+  <rect class="acc" x="58" y="84" width="184" height="80" rx="6"/>
+  <text class="n" x="66" y="106">先找哪些文件談 ReAct</text>
+  <text class="n" x="66" y="124">用整詞、區分大小寫</text>
+  <text class="n" x="66" y="142">避免混入講 React 的文件</text>
+  <rect class="good" x="248" y="84" width="184" height="80" rx="6"/>
+  <text class="n" x="256" y="106">grep -rlw &quot;ReAct&quot;</text>
+  <text class="n" x="256" y="124">docs/*.md</text>
+  <rect class="box" x="438" y="84" width="184" height="80" rx="6"/>
+  <text class="n" x="446" y="106">只有 2 個檔案：</text>
+  <text class="n" x="446" y="124">AI-Agent-Patterns</text>
+  <text class="n" x="446" y="142">AI-Learning-Resources</text>
+  <rect class="box" x="12" y="192" width="616" height="108" rx="10"/>
+  <circle class="dotf" cx="32" cy="240" r="13"/>
+  <text class="b" x="32" y="245" text-anchor="middle">2</text>
+  <rect class="acc" x="58" y="200" width="184" height="80" rx="6"/>
+  <text class="n" x="66" y="222">要看各在哪一節</text>
+  <text class="n" x="66" y="240">兩個動作互不依賴</text>
+  <text class="n" x="66" y="258">所以並行</text>
+  <rect class="good" x="248" y="200" width="184" height="80" rx="6"/>
+  <text class="n" x="256" y="222">並行 2 個動作：</text>
+  <text class="n" x="256" y="240">grep -nw 看那一行</text>
+  <text class="n" x="256" y="258">awk 依章節計數</text>
+  <rect class="box" x="438" y="200" width="184" height="80" rx="6"/>
+  <text class="n" x="446" y="222">學習資源第 138 行是</text>
+  <text class="n" x="446" y="240">論文條目，指向</text>
+  <text class="n" x="446" y="258">Agentic-Engineering</text>
+  <text class="s" x="618" y="294" text-anchor="end">▲ 並行</text>
+  <rect class="box" x="12" y="308" width="616" height="108" rx="10"/>
+  <circle class="dotf" cx="32" cy="356" r="13"/>
+  <text class="b" x="32" y="361" text-anchor="middle">3</text>
+  <rect class="acc" x="58" y="316" width="184" height="80" rx="6"/>
+  <text class="n" x="66" y="338">它指向的檔案不在</text>
+  <text class="n" x="66" y="356">第 1 輪的結果裡</text>
+  <text class="n" x="66" y="374">矛盾，要查證</text>
+  <rect class="good" x="248" y="316" width="184" height="80" rx="6"/>
+  <text class="n" x="256" y="338">grep -niE 放寬比對</text>
+  <text class="n" x="256" y="356">Agentic-Engineering.md</text>
+  <rect class="box" x="438" y="316" width="184" height="80" rx="6"/>
+  <text class="n" x="446" y="338">沒有任何輸出</text>
+  <text class="n" x="446" y="356">那份文件沒提 ReAct</text>
+  <text class="s" x="618" y="410" text-anchor="end">▲ 依觀察臨時加一步</text>
+  <rect class="box" x="12" y="424" width="616" height="108" rx="10"/>
+  <circle class="dotf" cx="32" cy="472" r="13"/>
+  <text class="b" x="32" y="477" text-anchor="middle">4</text>
+  <rect class="acc" x="58" y="432" width="184" height="80" rx="6"/>
+  <text class="n" x="66" y="454">證據足夠</text>
+  <text class="n" x="66" y="472">可以結束</text>
+  <rect class="good" x="248" y="432" width="184" height="80" rx="6"/>
+  <text class="n" x="256" y="454">finish(答案)</text>
+  <rect class="box" x="438" y="432" width="184" height="80" rx="6"/>
+  <text class="n" x="446" y="454">結論：第 138 行</text>
+  <text class="n" x="446" y="472">是懸空的對應</text>
+  <text class="s" x="618" y="526" text-anchor="end">▲ 結束</text>
+  <rect class="box" x="12" y="548" width="616" height="78" rx="10"/>
+  <text class="b" x="24" y="570">怎麼讀這張圖</text>
+  <text class="n m" x="24" y="590">Action 與 Observation 是真實的工具呼叫與輸出；Thought 是我寫的摘要，不是原始思考。</text>
+  <text class="n m" x="24" y="608">第 3 輪的查證是看了前一輪的觀察才決定的；事先排好的計畫不會有這一步。</text>
+</svg>

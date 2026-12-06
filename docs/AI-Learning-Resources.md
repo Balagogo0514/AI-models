@@ -135,7 +135,7 @@ Hugging Face 把課程集中在 [Hugging Face Learn](https://huggingface.co/lear
 | 長上下文 | *Lost in the Middle*（Liu et al., 2023；[arXiv 2307.03172](https://arxiv.org/abs/2307.03172)） | [Long-Context-Note](Long-Context-Note.md) | ✅ |
 | 注意力與 serving | [FlashAttention](https://arxiv.org/abs/2205.14135)、[GQA](https://arxiv.org/abs/2305.13245)、[DeepSeek-V2（MLA）](https://arxiv.org/abs/2405.04434) | [Transformer-Attention](Transformer-Attention.md) | ✅ |
 | 推理與 Agent | *Chain-of-Thought Prompting Elicits Reasoning in Large Language Models*（Wei et al., 2022） | [Scaling-Laws](Scaling-Laws.md) §七 | 🔎 |
-| 推理與 Agent | *ReAct: Synergizing Reasoning and Acting in Language Models*（Yao et al., 2022） | [Agentic-Engineering](Agentic-Engineering.md) | 🔎 |
+| 推理與 Agent | *ReAct: Synergizing Reasoning and Acting in Language Models*（Yao et al., 2022） | [AI-Agent](AI-Agent.md) §2 | 🔎 |
 | 推理與 Agent | [DeepSeek-R1](https://arxiv.org/abs/2501.12948)（2025） | [Scaling-Laws](Scaling-Laws.md) §七 | ✅ |
 | RAG | [Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks](https://arxiv.org/abs/2005.11401)（Lewis et al., 2020） | [Post-Training](Post-Training.md)、[Enterprise-AI-Integration](Enterprise-AI-Integration.md) | ✅ |
 

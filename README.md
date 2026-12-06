@@ -26,7 +26,7 @@ AI 模型、Agent 工程與開發工具的中文筆記集，涵蓋模型原理�
 | 筆記 | 內容 |
 |---|---|
 | [Agentic Engineering](docs/Agentic-Engineering.md) | Graph Engineering：把 Agent 執行流程建模為節點、狀態與轉移 |
-| [AI Agent 的運作模式](docs/AI-Agent-Patterns.md) | ReAct 迴圈與相關模式：推理強化（CoT、自我一致性）、先規劃（Plan-and-Execute、ReWOO、LLMCompiler）、反思（Self-Refine、Reflexion、評審循環）、搜尋（ToT、LATS）、CodeAct、工作流程、多 agent 與 Graph 的比較與選擇；論文結果只讀到摘要，沒有實測比較 |
+| [AI Agent：運作模式與記憶規劃](docs/AI-Agent.md) | 第 1 到 10 節：ReAct 迴圈（含實際執行的例子）與相關模式，推理強化（CoT、自我一致性）、先規劃（Plan-and-Execute、ReWOO、LLMCompiler）、反思（Self-Refine、Reflexion、評審循環）、搜尋（ToT、LATS）、CodeAct、工作流程、多 agent 與 Graph 的比較與選擇；第 11 到 17 節：記憶規劃，三層（工作、短期、長期）與三類（情節、語意、程序）、放在哪裡、寫入與取用、過期與壓縮、風險與決策圖；論文與官方資料只讀到摘要，沒有實測比較 |
 | [Claude Code CLI](docs/Claude-Code-CLI.md) | Claude Code 指令、旗標、斜線指令、Hooks、MCP、Plugin 的完整參考 |
 | [Claude Code Context 組成](docs/Claude-Context.md) | 送給 LLM 的 context 如何組成、記憶（CLAUDE.md／auto memory／逐字稿）放在哪、彼此是否取代 |
 | [建立公司內部 plugin](docs/Claude-Plugin-Internal.md) | 把 skill、agent、MCP、local knowledge 包成內部 plugin：結構、manifest、測試、發佈與全公司強制啟用 |
