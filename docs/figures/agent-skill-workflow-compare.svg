@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 560" role="img" aria-labelledby="t d">
+  <title id="t">Skill 與 Workflow：指示，還是控制流</title>
+  <desc id="d">Skill 與 Workflow 的對照：指示與控制流。左邊 Skill 是一份指示，Claude 讀進同一個 context 之後，自己逐輪決定下一步，所以每次執行的路徑可能不同，結果也可能不同。右邊 Claude Code 的 Dynamic Workflow 是 Claude 寫的 JavaScript 腳本，由 runtime 在背景執行，腳本決定下一步、派哪些 subagent、什麼時候結束；中間結果存在腳本變數，不進主對話的 context；規模可到數十到數百個 agent。兩者的差別在誰決定下一步：Skill 是模型詮釋指示，Workflow 是程式碼決定流程。這是依本庫與官方文件摘要整理的概念圖。</desc>
+  <style>
+    svg { --bg:#ffffff; --fg:#1c2330; --muted:#5b6678; --line:#c9cfda; --accent:#2f5fd0; --warn:#b4531a; --good:#1f7a4d; }
+    @media (prefers-color-scheme: dark) {
+      svg { --bg:#161b22; --fg:#e6e9ef; --muted:#9aa4b5; --line:#39414f; --accent:#8fb0ff; --warn:#e5a06a; --good:#5cc796; }
+    }
+    text { font-family: "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif; fill: var(--fg); font-size: 12.5px; }
+    .m { fill: var(--muted); }
+    .s { fill: var(--muted); font-size: 11px; }
+    .n { font-size: 11.5px; }
+    .b { font-weight: 700; }
+    .t { font-size: 15px; font-weight: 700; }
+    .mono { font-variant-ligatures: none; font-family: "JetBrains Mono",ui-monospace,"SF Mono",Consolas,monospace; font-size: 11.5px; }
+    .frame { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+    .box { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+    .acc { fill: var(--accent); fill-opacity: .12; stroke: var(--accent); stroke-width: 1.2; }
+    .bad { fill: var(--warn); fill-opacity: .12; stroke: var(--warn); stroke-width: 1.2; }
+    .good { fill: var(--good); fill-opacity: .12; stroke: var(--good); stroke-width: 1.2; }
+    .zone { fill: var(--accent); fill-opacity: .05; stroke: var(--line); stroke-width: 1.2; stroke-dasharray: 5 4; }
+    .dash { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 5 4; }
+    .hd { fill: var(--accent); fill-opacity: .14; }
+    .ln { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+    .ar { fill: var(--muted); }
+    .rule { stroke: var(--line); stroke-width: 1; }
+    .dotf { fill: var(--accent); } .dote { fill: none; stroke: var(--muted); stroke-width: 1.3; }
+  </style>
+  <defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="ar" d="M0,0 L8,4 L0,8 z"/></marker></defs>
+  <rect class="frame" x="0.6" y="0.6" width="638.8" height="558.8" rx="12"/>
+  <text class="t" x="320" y="28" text-anchor="middle">Skill 與 Workflow：指示，還是控制流</text>
+  <rect class="good" x="12" y="44" width="300" height="376" rx="10"/>
+  <text class="b" x="26" y="70">Skill：指示（內容）</text>
+  <text class="n m" x="26" y="88">Claude 讀了之後，自己決定</text>
+  <rect class="box" x="32.0" y="116.0" width="260" height="44" rx="8"/>
+  <text x="162" y="134" text-anchor="middle">SKILL.md 載入同一個 context</text>
+  <text x="162" y="150" text-anchor="middle">（描述常駐，本文按需）</text>
+  <rect class="box" x="32.0" y="200.0" width="260" height="52" rx="8"/>
+  <text x="162" y="222" text-anchor="middle">Claude 逐輪決定下一步</text>
+  <text x="162" y="238" text-anchor="middle">每一步都看前面的結果</text>
+  <rect class="box" x="32.0" y="302.0" width="260" height="52" rx="8"/>
+  <text x="162" y="324" text-anchor="middle">路徑與結果每次可能不同</text>
+  <text x="162" y="340" text-anchor="middle">適合需要判斷的工作</text>
+  <path class="ln" d="M162.0,160.0 L162.0,200.0" marker-end="url(#a)"/>
+  <path class="ln" d="M162.0,252.0 L162.0,302.0" marker-end="url(#a)"/>
+  <text class="n b" x="26" y="382">控制權在模型</text>
+  <text class="n m" x="26" y="402">指示是建議，不是強制</text>
+  <rect class="acc" x="328" y="44" width="300" height="376" rx="10"/>
+  <text class="b" x="342" y="70">Workflow：控制流（腳本）</text>
+  <text class="n m" x="342" y="88">腳本決定，runtime 執行</text>
+  <rect class="box" x="348.0" y="116.0" width="260" height="44" rx="8"/>
+  <text x="478" y="134" text-anchor="middle">Claude 寫 JavaScript 腳本</text>
+  <text x="478" y="150" text-anchor="middle">背景由 runtime 執行</text>
+  <rect class="box" x="348.0" y="200.0" width="260" height="52" rx="8"/>
+  <text x="478" y="222" text-anchor="middle">腳本決定下一步、派哪些 subagent</text>
+  <text x="478" y="238" text-anchor="middle">中間結果存在腳本變數</text>
+  <rect class="box" x="348.0" y="302.0" width="260" height="52" rx="8"/>
+  <text x="478" y="324" text-anchor="middle">數十到數百個 agent</text>
+  <text x="478" y="340" text-anchor="middle">只有最後結果回到你的 session</text>
+  <path class="ln" d="M478.0,160.0 L478.0,200.0" marker-end="url(#a)"/>
+  <path class="ln" d="M478.0,252.0 L478.0,302.0" marker-end="url(#a)"/>
+  <text class="n b" x="342" y="382">控制權在程式碼</text>
+  <text class="n m" x="342" y="402">流程固定，適合大規模、可拆解的工作</text>
+  <rect class="box" x="12" y="434" width="616" height="84" rx="10"/>
+  <text class="b" x="26" y="458">差別在「誰決定下一步」，不是誰比較強</text>
+  <text class="n" x="26" y="478">Skill 是模型詮釋的指示；Workflow 是程式碼決定的流程。</text>
+  <text class="n m" x="26" y="498">一份 skill 不夠穩、不夠大時，才升級成 workflow；兩者也可以搭配。</text>
+  <text class="s" x="320" y="546" text-anchor="middle">依本庫與官方文件摘要整理的概念圖；沒有實測</text>
+</svg>

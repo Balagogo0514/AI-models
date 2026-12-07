@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 610" role="img" aria-labelledby="t d">
+  <title id="t">Skill 還是 Workflow：怎麼選</title>
+  <desc id="d">依需求選擇。需要判斷、流程不固定、規模小：Skill，Claude 逐輪決定，適合單一 session。同一個流程要每次都照同樣步驟跑：先用 Skill 寫清楚；要更穩定，把固定的部分交給腳本或 hook。要掃描或稽核大量檔案、端點或來源：Workflow，腳本平行派出許多 subagent。研究題目要多來源查證並產出附引用的報告：內建的 deep-research workflow。要把同一個大規模流程重複使用：把腳本存成指令。要搭配：腳本管流程，讓各個 agent 照同一份 skill 做事，這是推論，沒有實測。只有幾個小任務：不要用 workflow，成本與複雜度不划算。需要邊做邊跟你討論、中途要你決定：用一般對話與 Skill，因為 workflow 執行中不接受使用者輸入。這是設計建議，沒有實測。</desc>
+  <style>
+    svg { --bg:#ffffff; --fg:#1c2330; --muted:#5b6678; --line:#c9cfda; --accent:#2f5fd0; --warn:#b4531a; --good:#1f7a4d; }
+    @media (prefers-color-scheme: dark) {
+      svg { --bg:#161b22; --fg:#e6e9ef; --muted:#9aa4b5; --line:#39414f; --accent:#8fb0ff; --warn:#e5a06a; --good:#5cc796; }
+    }
+    text { font-family: "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif; fill: var(--fg); font-size: 12.5px; }
+    .m { fill: var(--muted); }
+    .s { fill: var(--muted); font-size: 11px; }
+    .n { font-size: 11.5px; }
+    .b { font-weight: 700; }
+    .t { font-size: 15px; font-weight: 700; }
+    .mono { font-variant-ligatures: none; font-family: "JetBrains Mono",ui-monospace,"SF Mono",Consolas,monospace; font-size: 11.5px; }
+    .frame { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+    .box { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+    .acc { fill: var(--accent); fill-opacity: .12; stroke: var(--accent); stroke-width: 1.2; }
+    .bad { fill: var(--warn); fill-opacity: .12; stroke: var(--warn); stroke-width: 1.2; }
+    .good { fill: var(--good); fill-opacity: .12; stroke: var(--good); stroke-width: 1.2; }
+    .zone { fill: var(--accent); fill-opacity: .05; stroke: var(--line); stroke-width: 1.2; stroke-dasharray: 5 4; }
+    .dash { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 5 4; }
+    .hd { fill: var(--accent); fill-opacity: .14; }
+    .ln { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+    .ar { fill: var(--muted); }
+    .rule { stroke: var(--line); stroke-width: 1; }
+    .dotf { fill: var(--accent); } .dote { fill: none; stroke: var(--muted); stroke-width: 1.3; }
+  </style>
+  <defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="ar" d="M0,0 L8,4 L0,8 z"/></marker></defs>
+  <rect class="frame" x="0.6" y="0.6" width="638.8" height="608.8" rx="12"/>
+  <text class="t" x="320" y="28" text-anchor="middle">Skill 還是 Workflow：怎麼選（設計建議）</text>
+  <rect class="box" x="24" y="44" width="250" height="56" rx="8"/>
+  <text class="n" x="34" y="68">需要判斷、流程不固定、</text>
+  <text class="n" x="34" y="85">規模不大</text>
+  <path class="ln" d="M274.0,72.0 L300.0,72.0" marker-end="url(#a)"/>
+  <rect class="good" x="302" y="44" width="314" height="56" rx="8"/>
+  <text class="n b" x="312" y="68">Skill</text>
+  <text class="n m" x="312" y="85">Claude 逐輪決定，留在同一個 session</text>
+  <rect class="box" x="24" y="110" width="250" height="56" rx="8"/>
+  <text class="n" x="34" y="134">同一個流程要每次</text>
+  <text class="n" x="34" y="151">照同樣步驟跑</text>
+  <path class="ln" d="M274.0,138.0 L300.0,138.0" marker-end="url(#a)"/>
+  <rect class="acc" x="302" y="110" width="314" height="56" rx="8"/>
+  <text class="n b" x="312" y="134">先把 Skill 寫清楚</text>
+  <text class="n m" x="312" y="151">要更穩，固定的部分交給腳本或 hook</text>
+  <rect class="box" x="24" y="176" width="250" height="56" rx="8"/>
+  <text class="n" x="34" y="200">掃描或稽核大量檔案、</text>
+  <text class="n" x="34" y="217">端點或來源</text>
+  <path class="ln" d="M274.0,204.0 L300.0,204.0" marker-end="url(#a)"/>
+  <rect class="acc" x="302" y="176" width="314" height="56" rx="8"/>
+  <text class="n b" x="312" y="200">Workflow</text>
+  <text class="n m" x="312" y="217">腳本平行派出許多 subagent</text>
+  <rect class="box" x="24" y="242" width="250" height="56" rx="8"/>
+  <text class="n" x="34" y="266">研究題目要多來源查證、</text>
+  <text class="n" x="34" y="283">產出附引用的報告</text>
+  <path class="ln" d="M274.0,270.0 L300.0,270.0" marker-end="url(#a)"/>
+  <rect class="acc" x="302" y="242" width="314" height="56" rx="8"/>
+  <text class="n b" x="312" y="266">內建的 /deep-research</text>
+  <text class="n m" x="312" y="283">本身就是一個 workflow</text>
+  <rect class="box" x="24" y="308" width="250" height="56" rx="8"/>
+  <text class="n" x="34" y="332">要重複使用同一個</text>
+  <text class="n" x="34" y="349">大規模流程</text>
+  <path class="ln" d="M274.0,336.0 L300.0,336.0" marker-end="url(#a)"/>
+  <rect class="good" x="302" y="308" width="314" height="56" rx="8"/>
+  <text class="n b" x="312" y="332">把腳本存成指令</text>
+  <text class="n m" x="312" y="349">專案或個人，之後用 /名稱 叫用</text>
+  <rect class="box" x="24" y="374" width="250" height="56" rx="8"/>
+  <text class="n" x="34" y="398">每個 agent 都要照</text>
+  <text class="n" x="34" y="415">同一份做法</text>
+  <path class="ln" d="M274.0,402.0 L300.0,402.0" marker-end="url(#a)"/>
+  <rect class="good" x="302" y="374" width="314" height="56" rx="8"/>
+  <text class="n b" x="312" y="398">Workflow 搭配 Skill（未實測）</text>
+  <text class="n m" x="312" y="415">腳本管流程，agent 照同一份 skill 做事</text>
+  <rect class="box" x="24" y="440" width="250" height="56" rx="8"/>
+  <text class="n" x="34" y="473">只有幾個小任務</text>
+  <path class="ln" d="M274.0,468.0 L300.0,468.0" marker-end="url(#a)"/>
+  <rect class="bad" x="302" y="440" width="314" height="56" rx="8"/>
+  <text class="n b" x="312" y="464">不要用 Workflow</text>
+  <text class="n m" x="312" y="481">多 agent 的成本與複雜度不划算</text>
+  <rect class="box" x="24" y="506" width="250" height="56" rx="8"/>
+  <text class="n" x="34" y="530">需要邊做邊跟你討論、</text>
+  <text class="n" x="34" y="547">中途要你決定</text>
+  <path class="ln" d="M274.0,534.0 L300.0,534.0" marker-end="url(#a)"/>
+  <rect class="bad" x="302" y="506" width="314" height="56" rx="8"/>
+  <text class="n b" x="312" y="530">一般對話與 Skill</text>
+  <text class="n m" x="312" y="547">workflow 執行中不接受使用者輸入</text>
+  <text class="s" x="320" y="596" text-anchor="middle">依設計整理的建議；沒有實測，實際取捨依風險與維護成本而定</text>
+</svg>
