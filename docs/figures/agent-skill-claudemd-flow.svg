@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 590" role="img" aria-labelledby="t d">
+  <title id="t">CLAUDE.md 與 Skill 什麼時候進 context</title>
+  <desc id="d">依本庫整理的載入時機。啟動就載入、常駐：各層 CLAUDE.md 疊加、沒有 paths 的 rules、auto memory 的 MEMORY.md 前兩百行或 25KB、skill 的名稱與描述。之後才進來、按需：子目錄的 CLAUDE.md，在讀寫該目錄的檔案時載入；有 paths 的 rules，讀到相符檔案時載入；skill 本文，被叫用時載入；auto memory 的主題檔，需要時讀。執行 compact 之後：根目錄 CLAUDE.md、無條件 rules 與 auto memory 從磁碟重新注入；已呼叫的 skill 本文也重新注入，每個上限五千 tokens，合計上限兩萬五千 tokens；子目錄 CLAUDE.md 與有 paths 的 rules 屬於對話歷史，會被一併摘要掉，用到時再載入。要讓規則在壓縮後仍在，就拿掉 paths，或搬進根目錄 CLAUDE.md。</desc>
+  <style>
+    svg { --bg:#ffffff; --fg:#1c2330; --muted:#5b6678; --line:#c9cfda; --accent:#2f5fd0; --warn:#b4531a; --good:#1f7a4d; }
+    @media (prefers-color-scheme: dark) {
+      svg { --bg:#161b22; --fg:#e6e9ef; --muted:#9aa4b5; --line:#39414f; --accent:#8fb0ff; --warn:#e5a06a; --good:#5cc796; }
+    }
+    text { font-family: "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif; fill: var(--fg); font-size: 12.5px; }
+    .m { fill: var(--muted); }
+    .s { fill: var(--muted); font-size: 11px; }
+    .n { font-size: 11.5px; }
+    .b { font-weight: 700; }
+    .t { font-size: 15px; font-weight: 700; }
+    .mono { font-variant-ligatures: none; font-family: "JetBrains Mono",ui-monospace,"SF Mono",Consolas,monospace; font-size: 11.5px; }
+    .frame { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+    .box { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+    .acc { fill: var(--accent); fill-opacity: .12; stroke: var(--accent); stroke-width: 1.2; }
+    .bad { fill: var(--warn); fill-opacity: .12; stroke: var(--warn); stroke-width: 1.2; }
+    .good { fill: var(--good); fill-opacity: .12; stroke: var(--good); stroke-width: 1.2; }
+    .zone { fill: var(--accent); fill-opacity: .05; stroke: var(--line); stroke-width: 1.2; stroke-dasharray: 5 4; }
+    .dash { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 5 4; }
+    .hd { fill: var(--accent); fill-opacity: .14; }
+    .ln { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+    .ar { fill: var(--muted); }
+    .rule { stroke: var(--line); stroke-width: 1; }
+    .dotf { fill: var(--accent); } .dote { fill: none; stroke: var(--muted); stroke-width: 1.3; }
+  </style>
+  <defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="ar" d="M0,0 L8,4 L0,8 z"/></marker></defs>
+  <rect class="frame" x="0.6" y="0.6" width="638.8" height="588.8" rx="12"/>
+  <text class="t" x="320" y="28" text-anchor="middle">CLAUDE.md 與 Skill 什麼時候進 context</text>
+  <rect class="acc" x="12" y="44" width="616" height="150" rx="10"/>
+  <text class="b" x="26" y="68">① 啟動就載入（常駐，每次請求都付費）</text>
+  <rect class="box" x="26" y="82" width="290" height="44" rx="8"/>
+  <text class="n b" x="36" y="100.0">CLAUDE.md 各層</text>
+  <text class="n" x="36" y="116.0">疊加，不是覆寫</text>
+  <rect class="box" x="324" y="82" width="290" height="44" rx="8"/>
+  <text class="n b" x="334" y="100.0">沒有 paths: 的 .claude/rules/</text>
+  <text class="n" x="334" y="116.0">啟動就載入</text>
+  <rect class="box" x="26" y="134" width="290" height="46" rx="8"/>
+  <text class="n b" x="36" y="153.0">auto memory：MEMORY.md</text>
+  <text class="n" x="36" y="169.0">前 200 行或 25KB</text>
+  <rect class="good" x="324" y="134" width="290" height="46" rx="8"/>
+  <text class="n b" x="334" y="153.0">Skill 的名稱與描述</text>
+  <text class="n" x="334" y="169.0">只有這兩項常駐</text>
+  <rect class="good" x="12" y="206" width="616" height="150" rx="10"/>
+  <text class="b" x="26" y="230">② 之後才進來（按需，進入對話歷史）</text>
+  <rect class="box" x="26" y="244" width="290" height="44" rx="8"/>
+  <text class="n b" x="36" y="262.0">子目錄的 CLAUDE.md</text>
+  <text class="n" x="36" y="278.0">讀寫該目錄的檔案時</text>
+  <rect class="box" x="324" y="244" width="290" height="44" rx="8"/>
+  <text class="n b" x="334" y="262.0">有 paths: 的 rules</text>
+  <text class="n" x="334" y="278.0">讀到相符檔案時</text>
+  <rect class="good" x="26" y="296" width="290" height="46" rx="8"/>
+  <text class="n b" x="36" y="315.0">Skill 本文</text>
+  <text class="n" x="36" y="331.0">被叫用或描述符合時</text>
+  <rect class="box" x="324" y="296" width="290" height="46" rx="8"/>
+  <text class="n b" x="334" y="315.0">auto memory 的主題檔</text>
+  <text class="n" x="334" y="331.0">Claude 需要時才讀</text>
+  <rect class="box" x="12" y="368" width="616" height="176" rx="10"/>
+  <text class="b" x="26" y="392">③ 執行 /compact 之後</text>
+  <rect class="acc" x="26" y="406" width="290" height="62" rx="8"/>
+  <text class="n b" x="36" y="425.0">從磁碟重新注入</text>
+  <text class="n" x="36" y="441.0">根 CLAUDE.md、無條件 rules、</text>
+  <text class="n" x="36" y="457.0">auto memory</text>
+  <rect class="good" x="324" y="406" width="290" height="62" rx="8"/>
+  <text class="n b" x="334" y="425.0">Skill 本文重新注入</text>
+  <text class="n" x="334" y="441.0">每個 ≤5,000、合計 ≤25,000</text>
+  <text class="n" x="334" y="457.0">tokens，最舊的先丟</text>
+  <rect class="bad" x="26" y="476" width="588" height="56" rx="8"/>
+  <text class="n b" x="36" y="500.0">被摘要掉，用到時再載入</text>
+  <text class="n" x="36" y="516.0">子目錄 CLAUDE.md 與有 paths: 的 rules；要長駐就拿掉 paths: 或搬進根 CLAUDE.md</text>
+  <text class="s" x="320" y="574" text-anchor="middle">依本庫 Claude-Context 整理（官方文件在當時的內容）；沒有實測</text>
+</svg>

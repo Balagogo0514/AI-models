@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 610" role="img" aria-labelledby="t d">
+  <title id="t">CLAUDE.md 還是 Skill：怎麼選</title>
+  <desc id="d">依需求選擇。永遠要遵守的慣例，例如 build 指令與命名：寫進 CLAUDE.md。Claude 同一個慣例錯了兩次：寫進 CLAUDE.md。只有部分任務才需要的多步驟流程：Skill，按需載入。你第三次貼同一份流程：存成 Skill。只對某些檔案適用的規則：.claude/rules 加 paths，但壓縮後會被摘要掉，要長駐就拿掉 paths。CLAUDE.md 越寫越長：把流程搬到 Skill，檔案規則搬到 rules，留下永遠要遵守的。一定要發生或不能發生：hook 或權限設定，CLAUDE.md 與 Skill 都只是請求。個人的專案偏好：CLAUDE.local.md，加進 .gitignore。這是設計建議，沒有實測。</desc>
+  <style>
+    svg { --bg:#ffffff; --fg:#1c2330; --muted:#5b6678; --line:#c9cfda; --accent:#2f5fd0; --warn:#b4531a; --good:#1f7a4d; }
+    @media (prefers-color-scheme: dark) {
+      svg { --bg:#161b22; --fg:#e6e9ef; --muted:#9aa4b5; --line:#39414f; --accent:#8fb0ff; --warn:#e5a06a; --good:#5cc796; }
+    }
+    text { font-family: "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif; fill: var(--fg); font-size: 12.5px; }
+    .m { fill: var(--muted); }
+    .s { fill: var(--muted); font-size: 11px; }
+    .n { font-size: 11.5px; }
+    .b { font-weight: 700; }
+    .t { font-size: 15px; font-weight: 700; }
+    .mono { font-variant-ligatures: none; font-family: "JetBrains Mono",ui-monospace,"SF Mono",Consolas,monospace; font-size: 11.5px; }
+    .frame { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+    .box { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+    .acc { fill: var(--accent); fill-opacity: .12; stroke: var(--accent); stroke-width: 1.2; }
+    .bad { fill: var(--warn); fill-opacity: .12; stroke: var(--warn); stroke-width: 1.2; }
+    .good { fill: var(--good); fill-opacity: .12; stroke: var(--good); stroke-width: 1.2; }
+    .zone { fill: var(--accent); fill-opacity: .05; stroke: var(--line); stroke-width: 1.2; stroke-dasharray: 5 4; }
+    .dash { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 5 4; }
+    .hd { fill: var(--accent); fill-opacity: .14; }
+    .ln { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+    .ar { fill: var(--muted); }
+    .rule { stroke: var(--line); stroke-width: 1; }
+    .dotf { fill: var(--accent); } .dote { fill: none; stroke: var(--muted); stroke-width: 1.3; }
+  </style>
+  <defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="ar" d="M0,0 L8,4 L0,8 z"/></marker></defs>
+  <rect class="frame" x="0.6" y="0.6" width="638.8" height="608.8" rx="12"/>
+  <text class="t" x="320" y="28" text-anchor="middle">CLAUDE.md 還是 Skill：怎麼選（設計建議）</text>
+  <rect class="box" x="24" y="44" width="250" height="56" rx="8"/>
+  <text class="n" x="34" y="68">永遠要遵守的慣例</text>
+  <text class="n" x="34" y="85">（build 指令、命名）</text>
+  <path class="ln" d="M274.0,72.0 L300.0,72.0" marker-end="url(#a)"/>
+  <rect class="acc" x="302" y="44" width="314" height="56" rx="8"/>
+  <text class="n b" x="312" y="68">CLAUDE.md</text>
+  <text class="n m" x="312" y="85">常駐；寫短</text>
+  <rect class="box" x="24" y="110" width="250" height="56" rx="8"/>
+  <text class="n" x="34" y="134">Claude 同一個慣例</text>
+  <text class="n" x="34" y="151">錯了兩次</text>
+  <path class="ln" d="M274.0,138.0 L300.0,138.0" marker-end="url(#a)"/>
+  <rect class="acc" x="302" y="110" width="314" height="56" rx="8"/>
+  <text class="n b" x="312" y="134">寫進 CLAUDE.md</text>
+  <text class="n m" x="312" y="151">（官方的經驗法則）</text>
+  <rect class="box" x="24" y="176" width="250" height="56" rx="8"/>
+  <text class="n" x="34" y="200">只有部分任務才需要</text>
+  <text class="n" x="34" y="217">的多步驟流程</text>
+  <path class="ln" d="M274.0,204.0 L300.0,204.0" marker-end="url(#a)"/>
+  <rect class="good" x="302" y="176" width="314" height="56" rx="8"/>
+  <text class="n b" x="312" y="200">Skill</text>
+  <text class="n m" x="312" y="217">按需載入，不佔常駐空間</text>
+  <rect class="box" x="24" y="242" width="250" height="56" rx="8"/>
+  <text class="n" x="34" y="275">你第三次貼同一份流程</text>
+  <path class="ln" d="M274.0,270.0 L300.0,270.0" marker-end="url(#a)"/>
+  <rect class="good" x="302" y="242" width="314" height="56" rx="8"/>
+  <text class="n b" x="312" y="266">存成 Skill</text>
+  <text class="n m" x="312" y="283">（官方的經驗法則）</text>
+  <rect class="box" x="24" y="308" width="250" height="56" rx="8"/>
+  <text class="n" x="34" y="332">只對某些檔案適用</text>
+  <text class="n" x="34" y="349">的規則</text>
+  <path class="ln" d="M274.0,336.0 L300.0,336.0" marker-end="url(#a)"/>
+  <rect class="box" x="302" y="308" width="314" height="56" rx="8"/>
+  <text class="n b" x="312" y="332">.claude/rules/ 加 paths:</text>
+  <text class="n m" x="312" y="349">壓縮後會被摘要掉；要長駐就拿掉 paths:</text>
+  <rect class="box" x="24" y="374" width="250" height="56" rx="8"/>
+  <text class="n" x="34" y="407">CLAUDE.md 越寫越長</text>
+  <path class="ln" d="M274.0,402.0 L300.0,402.0" marker-end="url(#a)"/>
+  <rect class="box" x="302" y="374" width="314" height="56" rx="8"/>
+  <text class="n b" x="312" y="398">流程搬到 Skill、檔案規則搬到 rules</text>
+  <text class="n m" x="312" y="415">留下永遠要遵守的</text>
+  <rect class="box" x="24" y="440" width="250" height="56" rx="8"/>
+  <text class="n" x="34" y="464">一定要發生，</text>
+  <text class="n" x="34" y="481">或一定不能發生</text>
+  <path class="ln" d="M274.0,468.0 L300.0,468.0" marker-end="url(#a)"/>
+  <rect class="acc" x="302" y="440" width="314" height="56" rx="8"/>
+  <text class="n b" x="312" y="464">hook 或權限設定</text>
+  <text class="n m" x="312" y="481">CLAUDE.md 與 Skill 都只是請求</text>
+  <rect class="box" x="24" y="506" width="250" height="56" rx="8"/>
+  <text class="n" x="34" y="539">個人的專案偏好</text>
+  <path class="ln" d="M274.0,534.0 L300.0,534.0" marker-end="url(#a)"/>
+  <rect class="box" x="302" y="506" width="314" height="56" rx="8"/>
+  <text class="n b" x="312" y="530">CLAUDE.local.md</text>
+  <text class="n m" x="312" y="547">加進 .gitignore，不進版本控制</text>
+  <text class="s" x="320" y="596" text-anchor="middle">依設計整理的建議；沒有實測，實際取捨依風險與維護成本而定</text>
+</svg>
