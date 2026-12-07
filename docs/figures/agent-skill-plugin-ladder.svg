@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 540" role="img" aria-labelledby="t d">
+  <title id="t">從單獨的 Skill 到全公司部署</title>
+  <desc id="d">從單獨的 Skill 到全公司部署的四個階段。第一，個人 skill，放在個人的 skills 資料夾，只有自己用，沒有安裝流程，叫用名稱是 /名稱，不需要 manifest 與 marketplace。第二，專案 skill，放在 .claude/skills 並提交進 repo，這個 repo 的人都用得到，靠 git 分享與審查；第二個 repo 要用就得另外複製。第三，plugin，用 plugin.json 加上 skills、agents、hooks、.mcp.json 打包，裝了它的人用得到，有命名空間、version 與 userConfig，同一包可以帶多種元件。第四，公司 marketplace 加 managed settings，用 extraKnownMarketplaces 與 enabledPlugins 強制啟用，全公司都有，使用者在自己的 scope 停用也擋不住；marketplace 是目錄，不是代管商店。這是依本庫整理的升級路徑，不是官方流程。</desc>
+  <style>
+    svg { --bg:#ffffff; --fg:#1c2330; --muted:#5b6678; --line:#c9cfda; --accent:#2f5fd0; --warn:#b4531a; --good:#1f7a4d; }
+    @media (prefers-color-scheme: dark) {
+      svg { --bg:#161b22; --fg:#e6e9ef; --muted:#9aa4b5; --line:#39414f; --accent:#8fb0ff; --warn:#e5a06a; --good:#5cc796; }
+    }
+    text { font-family: "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif; fill: var(--fg); font-size: 12.5px; }
+    .m { fill: var(--muted); }
+    .s { fill: var(--muted); font-size: 11px; }
+    .n { font-size: 11.5px; }
+    .b { font-weight: 700; }
+    .t { font-size: 15px; font-weight: 700; }
+    .mono { font-variant-ligatures: none; font-family: "JetBrains Mono",ui-monospace,"SF Mono",Consolas,monospace; font-size: 11.5px; }
+    .frame { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+    .box { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+    .acc { fill: var(--accent); fill-opacity: .12; stroke: var(--accent); stroke-width: 1.2; }
+    .bad { fill: var(--warn); fill-opacity: .12; stroke: var(--warn); stroke-width: 1.2; }
+    .good { fill: var(--good); fill-opacity: .12; stroke: var(--good); stroke-width: 1.2; }
+    .zone { fill: var(--accent); fill-opacity: .05; stroke: var(--line); stroke-width: 1.2; stroke-dasharray: 5 4; }
+    .dash { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 5 4; }
+    .hd { fill: var(--accent); fill-opacity: .14; }
+    .ln { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+    .ar { fill: var(--muted); }
+    .rule { stroke: var(--line); stroke-width: 1; }
+    .dotf { fill: var(--accent); } .dote { fill: none; stroke: var(--muted); stroke-width: 1.3; }
+  </style>
+  <defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="ar" d="M0,0 L8,4 L0,8 z"/></marker></defs>
+  <rect class="frame" x="0.6" y="0.6" width="638.8" height="538.8" rx="12"/>
+  <text class="t" x="320" y="28" text-anchor="middle">從單獨的 Skill 到全公司部署（升級路徑）</text>
+  <rect class="box" x="24" y="44" width="296" height="94" rx="8"/>
+  <text class="n b" x="36" y="68">① 個人 skill</text>
+  <text class="n m" x="36" y="90">個人的 skills 資料夾</text>
+  <text class="n" x="36" y="114">範圍：只有你</text>
+  <path class="ln" d="M320.0,91.0 L346.0,91.0" marker-end="url(#a)"/>
+  <rect class="box" x="348" y="44" width="268" height="94" rx="8"/>
+  <text class="n b" x="360" y="74">多出來的東西</text>
+  <text class="n" x="360" y="98">沒有安裝流程；叫用名稱 /名稱</text>
+  <text class="n" x="360" y="118">不需要 manifest 與 marketplace</text>
+  <path class="ln" d="M172.0,138.0 L172.0,158.0" marker-end="url(#a)"/>
+  <rect class="box" x="24" y="158" width="296" height="94" rx="8"/>
+  <text class="n b" x="36" y="182">② 專案 skill</text>
+  <text class="n m" x="36" y="204">.claude/skills/（提交進 repo）</text>
+  <text class="n" x="36" y="228">範圍：這個 repo 的人</text>
+  <path class="ln" d="M320.0,205.0 L346.0,205.0" marker-end="url(#a)"/>
+  <rect class="box" x="348" y="158" width="268" height="94" rx="8"/>
+  <text class="n b" x="360" y="188">多出來的東西</text>
+  <text class="n" x="360" y="212">靠 git 分享與審查</text>
+  <text class="n" x="360" y="232">第二個 repo 要用，得另外複製一份</text>
+  <path class="ln" d="M172.0,252.0 L172.0,272.0" marker-end="url(#a)"/>
+  <rect class="box" x="24" y="272" width="296" height="94" rx="8"/>
+  <text class="n b" x="36" y="296">③ plugin</text>
+  <text class="n m" x="36" y="318">plugin.json＋skills／agents／hooks</text>
+  <text class="n" x="36" y="342">範圍：裝了它的人</text>
+  <path class="ln" d="M320.0,319.0 L346.0,319.0" marker-end="url(#a)"/>
+  <rect class="acc" x="348" y="272" width="268" height="94" rx="8"/>
+  <text class="n b" x="360" y="302">多出來的東西</text>
+  <text class="n" x="360" y="326">命名空間；version；userConfig</text>
+  <text class="n" x="360" y="346">同一包可帶 skill、agent、hook、MCP</text>
+  <path class="ln" d="M172.0,366.0 L172.0,386.0" marker-end="url(#a)"/>
+  <rect class="box" x="24" y="386" width="296" height="94" rx="8"/>
+  <text class="n b" x="36" y="410">④ 公司 marketplace＋managed settings</text>
+  <text class="n m" x="36" y="432">extraKnownMarketplaces＋enabledPlugins</text>
+  <text class="n" x="36" y="456">範圍：全公司</text>
+  <path class="ln" d="M320.0,433.0 L346.0,433.0" marker-end="url(#a)"/>
+  <rect class="acc" x="348" y="386" width="268" height="94" rx="8"/>
+  <text class="n b" x="360" y="416">多出來的東西</text>
+  <text class="n" x="360" y="440">使用者在自己的 scope 停用也擋不住</text>
+  <text class="n" x="360" y="460">marketplace 是目錄，不是代管商店</text>
+  <text class="s" x="320" y="520" text-anchor="middle">依本庫整理的升級路徑，不是官方流程；實際取捨依團隊與風險而定</text>
+</svg>
