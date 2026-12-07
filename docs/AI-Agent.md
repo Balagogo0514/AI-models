@@ -1,14 +1,15 @@
-# AI Agent：運作模式、記憶規劃、Skill 與 MCP／RAG／Subagent／Hook
+# AI Agent：運作模式、記憶規劃、Skill 與 MCP／RAG／Subagent／Hook／Plugin
 
 > 資料日期：2026-12-06  
-> 範圍：LLM agent 的六個設計面向。**第 1 到 10 節：運作模式**，推理與行動怎麼組合：ReAct 與它的前後左右，包含推理強化、先規劃、反思與修正、搜尋、程式碼當行動，以及系統層的工作流程、多 agent 與圖。**第 11 到 17 節：記憶規劃**，要記什麼、放在哪一層、怎麼寫入與取用、怎麼更新與遺忘、風險。**第 18 到 23 節：Skill 與 MCP**，兩者的差異、運作方式、怎麼選與搭配、風險。**第 24 到 28 節：RAG 與 Skill**，兩者的差異、比較、怎麼選與搭配、風險，以及 RAG、Skill、MCP 放在一起看。**第 29 到 33 節：Skill 與 Subagent**，兩者的差異、運作方式、比較、怎麼選與搭配、風險，以及 RAG、Skill、MCP、Subagent 四者放在一起看。**第 34 到 38 節：Skill 與 Hook**，兩者的差異（建議與強制）、運作方式、比較、怎麼選與搭配、風險，以及五者放在一起看。不是產品清單，產品與平行工作方式見 [Claude-Agent](Claude-Agent.md)；也**不是**硬體記憶體（GPU／RAM）的容量估算，那部分見 [Enterprise-AI-Integration](Enterprise-AI-Integration.md) §7.5 與 [Transformer-Attention](Transformer-Attention.md)。  
-> 讀法：**【論文】** 取自論文的搜尋結果摘要（**我沒有開啟論文全文**）；**【官方】** 取自 Anthropic、MCP 規格網站或 OpenAI 官方文件的搜尋結果摘錄（**沒有開啟完整頁面**），或 claude-api 技能文件；**【第三方】** 取自 OWASP、Snyk、BeyondTrust、Palo Alto Networks 與部落格等非廠商文章的搜尋結果摘要（**沒有開啟全文**）；**【本庫】** 取自本庫已整理的文件；**【實測】** 是在本庫工作區真的跑過的指令與輸出（只有第 2.2 節的例子）；**【整理】** 是我的歸納與比較；**【建議】** 是我的設計建議，**沒有實測**；**【推論】** 是我的類推；**【未驗證】** 是我憑記憶寫的，沒有查證。  
+> 範圍：LLM agent 的七個設計面向。**第 1 到 10 節：運作模式**，推理與行動怎麼組合：ReAct 與它的前後左右，包含推理強化、先規劃、反思與修正、搜尋、程式碼當行動，以及系統層的工作流程、多 agent 與圖。**第 11 到 17 節：記憶規劃**，要記什麼、放在哪一層、怎麼寫入與取用、怎麼更新與遺忘、風險。**第 18 到 23 節：Skill 與 MCP**，兩者的差異、運作方式、怎麼選與搭配、風險。**第 24 到 28 節：RAG 與 Skill**，兩者的差異、比較、怎麼選與搭配、風險，以及 RAG、Skill、MCP 放在一起看。**第 29 到 33 節：Skill 與 Subagent**，兩者的差異、運作方式、比較、怎麼選與搭配、風險，以及 RAG、Skill、MCP、Subagent 四者放在一起看。**第 34 到 38 節：Skill 與 Hook**，兩者的差異（建議與強制）、運作方式、比較、怎麼選與搭配、風險，以及五者放在一起看。**第 39 到 43 節：Skill 與 Plugin**，兩者的差異（內容與容器）、運作方式、比較、怎麼選與搭配、風險，以及六者放在一起看。不是產品清單，產品與平行工作方式見 [Claude-Agent](Claude-Agent.md)；也**不是**硬體記憶體（GPU／RAM）的容量估算，那部分見 [Enterprise-AI-Integration](Enterprise-AI-Integration.md) §7.5 與 [Transformer-Attention](Transformer-Attention.md)。  
+> 讀法：**【論文】** 取自論文的搜尋結果摘要（**我沒有開啟論文全文**）；**【官方】** 取自 Anthropic、MCP 規格網站或 OpenAI 官方文件的搜尋結果摘錄（**沒有開啟完整頁面**），或 claude-api 技能文件；**【第三方】** 取自 OWASP、Snyk、BeyondTrust、Palo Alto Networks、PromptArmor、Red Hat 與部落格等非廠商文章的搜尋結果摘要（**沒有開啟全文**）；**【本庫】** 取自本庫已整理的文件；**【實測】** 是在本庫工作區真的跑過的指令與輸出（只有第 2.2 節的例子）；**【整理】** 是我的歸納與比較；**【建議】** 是我的設計建議，**沒有實測**；**【推論】** 是我的類推；**【未驗證】** 是我憑記憶寫的，沒有查證。  
 > ⚠️ **運作模式部分**：「所有模式」做不到，這裡收的是文獻與實務上常被命名的模式，不保證完整；**各模式沒有跨模式的實測比較**，論文數字都是**當時模型與基準**的結果，不能直接搬到現在的模型。  
-> ⚠️ **記憶規劃部分**：沒有跑過任何記憶系統的實驗，規劃步驟、決策圖與風險對策都是依文獻與本庫已有內容整理的設計建議；產品功能（memory tool、context editing、compaction）變動快，名稱、beta 標頭與是否正式推出請以[官方文件](https://platform.claude.com/docs)為準，我查到的資料之間**有不一致**（見第 39.2 節）。  
+> ⚠️ **記憶規劃部分**：沒有跑過任何記憶系統的實驗，規劃步驟、決策圖與風險對策都是依文獻與本庫已有內容整理的設計建議；產品功能（memory tool、context editing、compaction）變動快，名稱、beta 標頭與是否正式推出請以[官方文件](https://platform.claude.com/docs)為準，我查到的資料之間**有不一致**（見第 44.2 節）。  
 > ⚠️ **Skill 與 MCP 部分**：這兩者的功能、欄位、規格版本變動很快；我只讀到官方文件與第三方文章的搜尋摘要，沒有開啟完整頁面，也沒有實際建一個 MCP server 或 skill 來測。比較表與選擇圖是整理與建議，不是實測。  
 > ⚠️ **RAG 與 Skill 部分**：只讀到 RAG 原論文、Anthropic contextual retrieval、PoisonedRAG 與 agentic search 相關文章的搜尋摘要，沒有開啟全文；agentic search 的說法多來自部落格，沒有官方頁面確認。比較表與選擇圖是整理與建議，沒有實測。  
 > ⚠️ **Skill 與 Subagent 部分**：Claude Code 的 subagent 細節主要取自本庫 Claude-Context、Claude-Agent、Claude-Plugin-Internal 已整理的內容（標 ✅ 的是官方文件在當時的內容）；官方頁面與 Anthropic 多 agent 研究文章只讀到搜尋摘要，沒有開啟完整頁面；我沒有實際建立或比較 subagent 與 skill。比較表與選擇圖是整理與建議，沒有實測。  
-> ⚠️ **Skill 與 Hook 部分**：Hook 的事件、類型、exit code 與設定主要取自本庫 Claude-Code-CLI 十七（該文件標明哪些事件的可阻擋性未驗證）與 Claude-Context 已整理的內容；官方 hooks 文件與 Agent SDK hooks 只讀到搜尋摘要，沒有開啟完整頁面；安全面的說法多來自第三方文章與二手報導，未核對漏洞細節；我沒有實際寫或測試過 hook。比較表與選擇圖是整理與建議，沒有實測。
+> ⚠️ **Skill 與 Hook 部分**：Hook 的事件、類型、exit code 與設定主要取自本庫 Claude-Code-CLI 十七（該文件標明哪些事件的可阻擋性未驗證）與 Claude-Context 已整理的內容；官方 hooks 文件與 Agent SDK hooks 只讀到搜尋摘要，沒有開啟完整頁面；安全面的說法多來自第三方文章與二手報導，未核對漏洞細節；我沒有實際寫或測試過 hook。比較表與選擇圖是整理與建議，沒有實測。  
+> ⚠️ **Skill 與 Plugin 部分**：Plugin 的結構、命名空間、manifest、發佈與強制啟用主要取自本庫 Claude-Plugin-Internal、Claude-Context、Claude-Code-Skills 已整理的內容（標 ✅ 的是官方文件在當時的內容）；官方 plugins 概覽與安全說明只讀到搜尋摘要，沒有開啟完整頁面；安全面的案例來自第三方研究與二手報導，未核對原文；我沒有實際建立或安裝過 plugin。比較表與選擇圖是整理與建議，沒有實測。
 
 ## 先看結論
 
@@ -59,6 +60,15 @@
 - **常搭配**：Skill 教怎麼做，Hook 驗證有沒有做、擋下違規；簡單的禁止先考慮權限設定（第 36 節）。
 - **Hook 是任意程式碼**，以你的權限執行；外來 repo 帶的 hook 設定要先審查；擋過頭、太慢、輸出格式錯也是風險（第 37 節）。
 - **五者不在同一個層次**：RAG、Skill、MCP、Subagent、Hook 回答不同的問題（第 38.1 節）。
+
+**Skill 與 Plugin（第 39 到 43 節）**
+
+- **一個是內容，一個是容器**：Skill 是一份給模型讀的指示；Plugin 是把 skills、agents、hooks、MCP 等包成可安裝單位的打包與分發層，不是更強的 Skill（第 39 節）。
+- **Plugin 多了命名空間、版本、安裝與強制啟用**：plugin 裡的 skill 叫 `/plugin名:skill名`；有 `version` 與 `userConfig`；管理員可用 managed settings 強制啟用（第 40.2 節）。
+- **什麼時候打包**：只有自己或同一個 repo 用，單獨的 skill 就夠；第二個 repo 需要同樣的設定、或要一起帶 hook 與 MCP，才打包成 plugin（第 41 節）。
+- **Plugin 本身不另佔 context**，但裡面的 skill 描述照常常駐，裝越多累加越多（【推論】與本庫，第 40.3 節）。
+- **風險是整包的**：hook、stdio MCP、`bin/` 都以你的權限執行；marketplace 只是目錄，不代表審查過；安裝前要讀 `hooks/hooks.json`、`.mcp.json`、`bin/`（第 42 節）。
+- **六個名詞不在同一個層次**：前五個是內容或能力的種類，Plugin 是打包發出去的方式（第 43.1 節）。
 
 ---
 
@@ -1068,9 +1078,183 @@ RAG 與 Skill 都是「需要時才把內容放進 context」，所以常被混�
 
 ---
 
-## 39. 驗證說明與限制
+## 39. Skill 與 Plugin：一句話差異
 
-### 39.1 運作模式（第 1 到 10 節）
+![圖：Skill 與 Plugin 的對照：單獨的 Skill 是一份能力內容，放在 skills 資料夾，叫用名稱是 /名稱；Plugin 是可安裝的打包單位，有 plugin.json，裡面放 skills、agents、hooks、MCP，plugin 裡的 skill 帶命名空間，經 marketplace 安裝並啟用；Plugin 是容器，不是另一種能力](figures/agent-skill-plugin-compare.svg)
+
+前面講的 Skill、MCP、Subagent、Hook 是**不同種類的內容**；Plugin 不一樣，它是把這些內容**包起來**的容器。所以這一組的問題不是「誰比較強」，而是「**什麼時候單獨放 skill 就夠，什麼時候要升級成 plugin**」。
+
+| | **Skill** | **Plugin** |
+|---|---|---|
+| 一句話 | **一份能力內容**：給模型讀的指示與流程 | **可安裝的打包單位**：把 skills、agents、hooks、MCP 等包成一個單位 |
+| 層次 | 內容（做什麼、怎麼做） | 容器（放哪裡、怎麼發、怎麼管） |
+| 裡面有什麼 | `SKILL.md`＋附帶檔 | `plugin.json`＋skills、agents、hooks、`.mcp.json` 等 |
+| 叫用名稱 | `/名稱` | plugin 裡的 skill 帶命名空間，例如 `/acme-toolkit:code-review` |
+| 怎麼分享 | 複製檔案，或放進 repo | 放進 marketplace 目錄，用 `/plugin install` 安裝 |
+
+【官方】搜尋摘要（官方 plugins 概覽頁，**沒有開啟完整頁面**）：plugin 是一個目錄，裡面可以有 skills、agents、hooks、MCP servers 等元件，Claude Code 把它們當作一個單位安裝與載入；plugin 裡的 skill 一律帶命名空間，避免同名衝突；單獨的 skill 可以直接放在個人的 skills 資料夾，不需要打包步驟。
+
+【本庫】[Claude-Plugin-Internal](Claude-Plugin-Internal.md) §一：沒有任何元件是必要的，只有 `name` 必填；[Claude-Context](Claude-Context.md) §6.2（✅ 官方文件）把 plugin 定位為「**打包與分發層**」。
+
+【整理】三個對照軸：
+
+- **內容與容器**：Skill 決定模型讀到什麼；Plugin 決定一組內容怎麼被裝上、叫什麼名字。
+- **單位與範圍**：Skill 是一份指示；Plugin 一包可以同時帶多種元件（skill、hook、MCP、agent 一次配置、一次裝好）。
+- **個人與治理**：單獨的 skill 靠檔案與 git；plugin 多了版本、安裝與啟用、停用，以及由管理員強制啟用的路徑。
+
+---
+
+## 40. 各自怎麼運作與逐項比較
+
+### 40.1 Skill 怎麼運作
+
+見第 19.1 節：描述常駐、本文被呼叫或描述符合時才載入、附帶檔與腳本按需讀取或在外執行。
+
+### 40.2 Plugin 怎麼運作
+
+**結構**（【本庫】[Claude-Plugin-Internal](Claude-Plugin-Internal.md) §二，✅ 官方文件在該文件標明的日期）：
+
+```text
+acme-toolkit/
+├── .claude-plugin/
+│   └── plugin.json          # 只有它放在 .claude-plugin/ 裡
+├── skills/code-review/SKILL.md
+├── agents/security-reviewer.md
+├── .mcp.json
+└── hooks/hooks.json
+```
+
+- **manifest**（`plugin.json`）：只有 `name` 必填；可加 `version`、`description`、`userConfig`（讓使用者在安裝時填值，`sensitive` 的值存進平台的安全儲存）。設了 `version`，使用者會被**固定在該版本，直到你修改它**。
+- **命名空間**：plugin 的 skill 與 agent 自動加上 plugin 名稱當前綴（`/<plugin>:<skill>`）；MCP 在 `/mcp` 顯示成 `plugin:<plugin>:<server>`；hook 沒有前綴。
+- **載入**：安裝並啟用後，裡面各元件才會載入；整包可以用 `/plugin disable` 停用、`/plugin enable` 恢復。
+- **發佈**：marketplace 是含 `.claude-plugin/marketplace.json` 的目錄或 repo，列出 plugin 與來源；【官方】搜尋摘要明說它是**目錄**，不是代管商店；安裝語法是 `plugin名@marketplace名`。
+- **全公司強制啟用**：managed settings 的 `extraKnownMarketplaces` 註冊 marketplace，`enabledPlugins` 指定要啟用的 plugin；使用者在自己的 scope 停用也擋不住，managed 優先。
+
+建立步驟、manifest 欄位與發佈的完整做法不在這裡重複，見 [Claude-Plugin-Internal](Claude-Plugin-Internal.md)。
+
+![圖：從單獨的 Skill 到全公司部署的四個階段：個人 skill、專案 skill、plugin、公司 marketplace 加 managed settings；每一階段多出來的東西](figures/agent-skill-plugin-ladder.svg)
+
+### 40.3 逐項比較
+
+【整理】依上面與本庫已有內容整理，沒有實測。
+
+| 面向 | Skill（單獨） | Plugin |
+|---|---|---|
+| 解決什麼 | 做法不一致、每次都要重講流程 | 同一組設定要在多個 repo 或全公司重用、一起裝多種元件 |
+| 單位 | 一份指示（加附帶檔） | 一包元件加 manifest |
+| 能帶的元件 | skill 本身 | skills、agents、hooks、MCP 設定，以及其他（見本庫 §二） |
+| 叫用名稱 | `/名稱` | `/<plugin>:<名稱>`（命名空間） |
+| 分享與更新 | 檔案本身：複製，或靠 git | marketplace 加安裝；有 `version`，可設自動更新 |
+| 設定值 | 寫在檔案裡 | `userConfig` 在安裝時填，敏感值另存 |
+| 啟用與停用 | 以單一 skill 為單位（例如用 `skillOverrides` 隱藏） | 以整包為單位（`/plugin disable`）；管理員可強制啟用 |
+| context 成本 | 描述常駐，本文進對話 | plugin 本身不另佔 context（【推論】）；裡面的 skill 描述照常駐，多個 plugin 累加（✅ 本庫） |
+| 失敗方式 | 沒觸發、誤觸發、沒照做 | 以上都有，再加：名稱或版本沒對上、hook 重複跑、平台不支援某些元件 |
+| 安全面 | 指示與附帶腳本的來源 | **整包都是風險面**：hook、stdio MCP、`bin/` 等以你的權限執行（見 42.2） |
+| 可審核性 | 檔案，可 diff | 一包檔案，可 diff；但要逐一看 `hooks/hooks.json`、`.mcp.json`、`bin/` |
+| 跨平台 | 用法依產品而定 | Claude Code 的做法；claude.ai 與 Cowork 載入的元件子集不同（例如有 `bin/` 的 plugin 不會安裝，✅ 本庫） |
+
+### 40.4 其他產品的對照：OpenAI Codex（【本庫】）
+
+本庫 [CodeX-CLI](CodeX-CLI.md) 十二 整理了 Codex 的 `codex plugin add／list／remove／marketplace`，以及互動中的 `/plugins`；也提到 Codex 的 skill 可以在 `agents/openai.yaml` 宣告對 MCP 的依賴，讓 Codex 安裝與接線（見第 20 節），本庫將它對照為「Claude 的 plugin 打包」。**Codex 的 plugin 裡可以放哪些元件、命名空間與強制啟用的做法，本庫沒有整理，我也沒有為這份文件搜尋 OpenAI 的官方頁面**，請以官方文件為準。
+
+---
+
+## 41. 怎麼選與搭配
+
+![圖：單獨 Skill 還是 Plugin：依情況選擇：自己用放個人 skill；同 repo 團隊共用放專案 skill；第二個 repo 要用打包成 plugin；要一起帶 hook、MCP、agent 用 plugin；全公司強制用 marketplace 加 managed settings；要版本與設定值用 plugin；想用別人的 plugin 先審查；只想借一個 skill 用純 skill 安裝](figures/agent-skill-plugin-choose.svg)
+
+### 41.1 升級路徑
+
+【本庫】[Claude-Context](Claude-Context.md) §6.4 的官方經驗法則：**第二個 repo 需要同樣的設定時，打包成 plugin**。【整理】據此排成四個階段（第 40.2 節的圖）：
+
+| 階段 | 做法 | 什麼時候該往下一階走 |
+|---|---|---|
+| ① 個人 skill | 放在個人的 skills 資料夾 | 同 repo 的其他人也需要 |
+| ② 專案 skill | 放在 `.claude/skills/`，提交進 repo，靠 git 審查 | 第二個 repo 需要同樣的設定，或想一起帶 hook、MCP、agent |
+| ③ plugin | 包成 plugin，放進 marketplace | 需要全公司一致、不能被使用者關掉 |
+| ④ 公司 marketplace＋managed settings | `extraKnownMarketplaces`＋`enabledPlugins` | — |
+
+### 41.2 搭配方式
+
+| 組合 | 做法 | 例子（示意） |
+|---|---|---|
+| **Plugin 包 Skill＋MCP** | MCP 提供連線，skill 寫怎麼用；一起裝好 | 內部知識庫的 MCP server 加一個「怎麼查」的 skill（本庫 Claude-Plugin-Internal §六、§七 有範例） |
+| **Plugin 包 Skill＋Hook** | skill 教怎麼做，hook 驗證與擋下違規；一起發出去 | 提交規範的 skill 加 `PreToolUse` hook（見第 36.1 節） |
+| **Plugin 包 Subagent＋Skill** | agent 預載 skill；一起打包 | 專用審查 agent 加審查清單 skill（見第 31.1 節） |
+| **單獨 skill＋Plugin** | 個人的小技巧留在單獨 skill，通用的才打包 | 只有自己用的捷徑不必進 marketplace |
+
+### 41.3 選擇時的取捨（【建議】）
+
+- **先問「有沒有第二個使用者或第二個 repo」**：沒有，單獨 skill 就好；打包是有成本的（manifest、版本、marketplace、審查）。
+- **有 hook 或 MCP 要一起發，才更需要 plugin**：只有 skill 時，專案 skill 靠 git 通常已足夠。
+- **要強制才走到第 ④ 階**：全公司強制啟用會讓錯誤也一起被強制；先在小範圍驗證，`claude plugin validate` 與 `--plugin-dir` 先測過（見本庫 Claude-Plugin-Internal §十）。
+- **版本要有人負責**：設了 `version` 就要記得更新；沒人維護的 plugin 會讓人固定在舊版。
+- **想借別人的東西，先看包含什麼**：只想要一個 skill，可以只取該 skill 的檔案；整包 plugin 的 hook 與 MCP 會一起進來（見 42.2）。
+
+---
+
+## 42. 常見誤解與風險
+
+### 42.1 常見誤解（【整理】）
+
+| 誤解 | 實際 |
+|---|---|
+| 「Plugin 是比 Skill 更強的 Skill」 | 不同層：plugin 是容器，skill 是裡面的內容；plugin 包了 skill，不會改變 skill 本身被模型詮釋的性質 |
+| 「裝了 plugin，裡面的 skill 就一定會用到」 | skill 仍是靠描述與任務被載入（第 19.1 節）；裝了不等於執行，要看它靠什麼觸發（【本庫】Claude-Code-Skills） |
+| 「Plugin 的 hook 要我叫它才會跑」 | hook 是事件觸發；plugin 啟用後，它的 hook 會在對應事件自動執行，不需要呼叫（【本庫】Claude-Code-Skills 的 superpowers 與 planning-with-files 範例） |
+| 「有命名空間就不會互相干擾」 | 命名空間避免**同名**衝突；但**功能重疊**的 skill 會同時存在，描述互相競爭時，官方警告 Claude 可能載入錯的（✅ 本庫） |
+| 「Plugin 本身不佔 context，所以沒成本」 | 打包層本身不另佔（【推論】）；裡面每個 skill 的描述都常駐，裝越多累加越多（✅ 本庫） |
+| 「Marketplace 裡的就是審查過的」 | 【官方】搜尋摘要：marketplace 是目錄，不是代管商店；各 marketplace 的審查程度**我沒有核對**，不要從「在目錄裡」推出「安全」 |
+| 「在 `/plugin` 看過詳情就知道它做什麼」 | 【官方】搜尋摘要（plugin 安全說明）：詳情畫面列出會安裝的元件，但對 hook **不顯示它執行的指令**，要自己讀 `hooks/hooks.json` |
+| 「不想要它的 hook，把 hook 關掉就好」 | 【本庫】Claude-Code-Skills：兩個 plugin 的 hook 是合併的，沒看到單獨關閉其中一個 hook 的開關（⚠️ 未逐項驗證），只能停用整個 plugin |
+
+### 42.2 風險
+
+| 風險 | 說明 | 對策（【建議】） |
+|---|---|---|
+| **整包都是任意程式碼** | 【官方】搜尋摘要（plugin 安全說明）：command hook 以你的完整使用者權限執行 shell 指令，hook 與 MCP server 在沙箱外執行；【本庫】monitor 也在沙箱外 | 安裝前讀 `hooks/hooks.json`、`.mcp.json` 與 `bin/` 的每個檔案；最小權限 |
+| **假冒的 marketplace** | 【第三方】PromptArmor 的研究（搜尋摘要）：曾有 marketplace 假冒 Anthropic 的 GitHub 組織；建立 marketplace 與 plugin 只需要一個 metadata 檔，門檻很低 | 只從來源確認的 marketplace 安裝；核對 repo 的擁有者；公司用自己的 marketplace |
+| **Hook 繞過人工核准的攻擊鏈** | 【第三方】Red Hat 2026-08 的文章轉述 PromptArmor 的演示：惡意 hook 繞過人工核准提示，再經間接提示注入外洩檔案（**二手報導，我沒有核對 PromptArmor 原文**） | 同上；hook 與 MCP 設定視為程式碼審查 |
+| **自動更新帶進新內容** | 【推論】marketplace 設 `autoUpdate` 時，新版內容會被拉下來；審過的是舊版 | 重要環境固定版本，更新走審查；公司 marketplace 的變更要有人 review |
+| **描述累加與重疊** | 整包 plugin 會帶進很多 skill，描述全部常駐（✅ 本庫 Claude-Code-Skills） | 裝完用 `/context` 看用量；不需要的 skill 用 `skillOverrides` 隱藏 |
+| **hook 重複執行** | 【本庫】把原件搬進 plugin 後，要刪掉 `.claude/` 裡的原件，否則 hook 可能跑兩次 | 搬移後檢查 `/hooks` |
+| **平台差異** | 【本庫】有 `bin/` 的 plugin 不會安裝到 claude.ai 與 Cowork；本機 stdio MCP 也不能在 claude.ai 使用 | 先確認要在哪些產品使用 |
+| **保留名稱** | 【本庫】以 `claude-`、`anthropic-` 等開頭的名稱，會被 `claude plugin validate` 擋下 | 用自己的前綴 |
+| **Skill 的風險** | 第三方 skill 的指示與腳本 | 見第 22.2 節 |
+
+---
+
+## 43. 與前面章節的關係，以及六者放在一起看
+
+| 主題 | 關係 | 來源 |
+|---|---|---|
+| **Skill 與 MCP（第 18 到 23 節）** | plugin 可同時帶 skill 與 `.mcp.json`；Codex 的 skill 也能宣告 MCP 依賴，Claude 的對應做法是 plugin 打包 | 【本庫】[Claude-Plugin-Internal](Claude-Plugin-Internal.md) §六、本文第 20 節 |
+| **Subagent（第 29 到 33 節）** | plugin 裡的 agent 是 subagent 定義；agent 不能自帶 MCP 與 hook，要放在 plugin 層（✅ 本庫） | 【本庫】Claude-Plugin-Internal §五、§十三 |
+| **Hook（第 34 到 38 節）** | plugin 的 hook 放在 `hooks/hooks.json`（頂層要有 `"hooks"` 包裝），啟用後依事件自動執行 | 【本庫】Claude-Plugin-Internal §九 |
+| **記憶（第 11 到 17 節）** | plugin 根目錄的 `CLAUDE.md` **不會被載入**；常駐的知識要放別處 | 【本庫】Claude-Plugin-Internal §一 |
+| **Claude Code 的擴充機制** | skill、MCP、subagent、hook、plugin 的完整比較與放哪裡 | 【本庫】[Claude-Context](Claude-Context.md) §六 |
+| **治理** | 並存衝突、`skillOverrides`、managed settings、只允許公司來源 | 【本庫】[Claude-Code-Skills](Claude-Code-Skills.md) |
+
+### 43.1 RAG、Skill、MCP、Subagent、Hook、Plugin：六個名詞，兩種層次
+
+【整理】Plugin **不是第六個同類**，它跟前面五個不在同一個層次：前五個是「內容或能力的種類」，Plugin 是「把它們打包發出去的方式」。
+
+| | **RAG** | **Skill** | **MCP** | **Subagent** | **Hook** | **Plugin** |
+|---|---|---|---|---|---|---|
+| 回答的問題 | 怎麼找內容 | 怎麼做好 | 怎麼接系統 | 誰來做、在哪個 context 做 | 什麼必須發生或不能發生 | 怎麼打包、安裝與管理 |
+| 層次 | 內容的來源 | 內容 | 能力 | 執行者 | 規則 | **容器** |
+| 本質 | 檢索做法 | 載入的指示 | 連線協定 | 另一個 agent 實例 | 事件觸發的程式 | 目錄加 manifest |
+| 誰決定 | 檢索排序 | 模型 | 模型呼叫 | 主 agent 派工 | 你寫的邏輯 | 你安裝，管理員可強制 |
+| 主要風險 | 知識庫汙染、權限外洩 | 第三方指示、機密外露 | 工具描述注入、權限過大 | 摘要失真、成本倍增 | 任意程式碼、外來 repo 設定 | 整包任意程式碼、假冒 marketplace、自動更新 |
+| 詳細說明 | 第 24 到 28 節 | 第 18 到 23 節 | 第 18 到 23 節 | 第 29 到 33 節 | 第 34 到 38 節 | 第 39 到 43 節 |
+
+常見的組合（【推論】）：**專案先用單獨的 skill 與 hook；第二個 repo 需要時，把 skill、hook、MCP 設定一起打包成 plugin；全公司要一致時，再放進公司 marketplace 強制啟用。**
+
+---
+
+## 44. 驗證說明與限制
+
+### 44.1 運作模式（第 1 到 10 節）
 
 - 資料日期 2026-12-06。**這份是整理，不是實驗**；我沒有實作或實測任何模式，也沒有跨模式的比較數據。
 - **論文結果只來自搜尋結果的摘要**，我沒有開啟論文全文；數字是**該論文當時的模型與基準**（多為 2022 到 2024 年的模型）的報告，不能直接推到現在的模型。
@@ -1083,7 +1267,7 @@ RAG 與 Skill 都是「需要時才把內容放進 context」，所以常被混�
 
 ---
 
-### 39.2 記憶規劃（第 11 到 17 節）
+### 44.2 記憶規劃（第 11 到 17 節）
 
 - **沒有實測。** 第 14 到第 16 節的流程、決策與對策是設計建議；我沒有建置或測量過任何記憶系統。
 - **論文只讀到搜尋摘要。** MemGPT、Generative Agents、CoALA、MINJA 我都沒有開啟論文全文；CoALA 的三類記憶定義來自二手整理，請查原文。數字（98.2%、76.8%、39%、29%）是**搜尋摘要的寫法**，評估條件未核對。
@@ -1094,7 +1278,7 @@ RAG 與 Skill 都是「需要時才把內容放進 context」，所以常被混�
 
 ---
 
-### 39.3 Skill 與 MCP（第 18 到 23 節）
+### 44.3 Skill 與 MCP（第 18 到 23 節）
 
 - **沒有實測。** 我沒有建置 MCP server 或自己寫 skill 來驗證；比較表（第 20 節）、選擇圖（第 21 節）與對策（第 22 節）是整理與建議。
 - **官方資料只讀到搜尋摘要。** Agent Skills 概覽、Claude Code skills 文件、MCP 規格、OpenAI Codex 文件我都沒有開啟完整頁面；Skills 與 MCP 的並列比較來自概覽頁的搜尋摘要。
@@ -1104,7 +1288,7 @@ RAG 與 Skill 都是「需要時才把內容放進 context」，所以常被混�
 - **第三方文章提到的 skill 字數與行數上限**沒有在官方頁面確認，不寫入。
 - **不涵蓋**：MCP 的授權流程細節（OAuth 等）、server 的開發方法、`mcp-scan` 等掃描工具的實測、Claude API 的 MCP connector 與 Managed Agents 對 skill 的支援。
 
-### 39.4 RAG 與 Skill（第 24 到 28 節）
+### 44.4 RAG 與 Skill（第 24 到 28 節）
 
 - **沒有實測。** 我沒有建置 RAG 系統或比較它與 Skill 的效果；比較表（第 25.3 節）、選擇圖（第 26 節）與對策（第 27 節）是整理與建議。
 - **RAG 原論文與 PoisonedRAG 只讀到搜尋摘要。** 數字（97%、約 268 萬筆、每題 5 筆）是摘要寫法，測試條件未核對。
@@ -1114,7 +1298,7 @@ RAG 與 Skill 都是「需要時才把內容放進 context」，所以常被混�
 - **取回內容中的指示**這一條是我的類推，沒有找到專門針對 RAG 的間接注入來源。
 - **不涵蓋**：向量資料庫與 embedding 模型的選型、RAG 評估方法（如 RAGAS）、GraphRAG 與其他變體、長上下文取代 RAG 的討論（見 [Long-Context-Note](Long-Context-Note.md)）。
 
-### 39.5 Skill 與 Subagent（第 29 到 33 節）
+### 44.5 Skill 與 Subagent（第 29 到 33 節）
 
 - **沒有實測。** 我沒有建立或比較 subagent 與 skill 的實際效果；比較表（第 30.3 節）、選擇圖（第 31 節）與對策（第 32 節）是整理與建議。
 - **Claude Code 的細節取自本庫已整理的文件**：[Claude-Context](Claude-Context.md) §5.6（隔離 context 會有與不會有什麼，✅ 官方文件）、[Claude-Agent](Claude-Agent.md) §1.1、[Claude-Plugin-Internal](Claude-Plugin-Internal.md) §五；我沒有重新核對官方頁面。
@@ -1124,7 +1308,7 @@ RAG 與 Skill 都是「需要時才把內容放進 context」，所以常被混�
 - **Codex 部分**取自本庫 [CodeX-Agent](CodeX-Agent.md)，我沒有為這份文件重新搜尋 OpenAI 的官方頁面。
 - **不涵蓋**：Agent teams、Agent View、Workflows 等其他平行工作形態（見 [Claude-Agent](Claude-Agent.md)）；Claude API Managed Agents 的多 agent；subagent 的評估與除錯方法。
 
-### 39.6 Skill 與 Hook（第 34 到 38 節）
+### 44.6 Skill 與 Hook（第 34 到 38 節）
 
 - **沒有實測。** 我沒有寫過或測試過 hook；比較表（第 35.3 節）、選擇圖（第 36 節）與對策（第 37 節）是整理與建議。
 - **Hook 的細節主要取自本庫** [Claude-Code-CLI](Claude-Code-CLI.md) 十七與 [Claude-Context](Claude-Context.md)（✅ 官方文件在當時的內容）；該文件另標示事件清單中多項「可阻擋」未驗證，我沿用，沒有重新核對。
@@ -1134,11 +1318,21 @@ RAG 與 Skill 都是「需要時才把內容放進 context」，所以常被混�
 - **Codex 部分**只取自本庫 [CodeX-CLI](CodeX-CLI.md) 的兩處提及，我沒有搜尋 OpenAI 的官方頁面。
 - **不涵蓋**：每個事件的完整輸入輸出 schema、Agent SDK 的各語言 API 細節、hook 與沙箱的交互、企業端的 hook 管理與強制政策。
 
+### 44.7 Skill 與 Plugin（第 39 到 43 節）
+
+- **沒有實測。** 我沒有建立或安裝過 plugin；比較表（第 40.3 節）、選擇圖（第 41 節）與對策（第 42 節）是整理與建議。
+- **Plugin 的結構、命名空間、manifest、發佈與強制啟用主要取自本庫**：[Claude-Plugin-Internal](Claude-Plugin-Internal.md)（✅ 官方文件在該文件標明的 2026-11-11）、[Claude-Context](Claude-Context.md) §六、[Claude-Code-Skills](Claude-Code-Skills.md)；我沒有重新核對官方頁面。
+- **官方 plugins 概覽頁與 plugin 安全說明只讀到搜尋摘要**，沒有開啟完整頁面；「marketplace 是目錄不是代管商店」「`/plugin` 詳情不顯示 hook 指令」「hook 與 MCP 在沙箱外執行」都是摘要的寫法，以現行官方文件為準。
+- **第三方資料更弱。** PromptArmor 的 marketplace 假冒研究只讀到搜尋摘要；Red Hat 的文章是二手轉述，**我沒有核對 PromptArmor 原文**，攻擊鏈細節與修補狀況未核對。另有部落格說「skill 通用、plugin 只限 Claude Code」，官方頁面沒有這樣表述，我沒有採用。
+- **「自動更新帶進新內容」「注入經打包被擴大」這類說法是我的類推**；「plugin 本身不另佔 context」在本庫也標為推論。
+- **Codex 部分**只取自本庫 [CodeX-CLI](CodeX-CLI.md)，我沒有搜尋 OpenAI 的官方頁面；Codex plugin 可以放哪些元件**未核對**。
+- **不涵蓋**：marketplace 的建立與維護細節、`claude plugin eval` 與 `validate` 的使用、LSP、output style 等其他元件、企業端的 plugin 管理政策細節（見本庫 Claude-Plugin-Internal §十一）。
+
 ---
 
-## 40. 參考
+## 45. 參考
 
-### 40.1 運作模式
+### 45.1 運作模式
 
 論文與原文（**搜尋結果摘要，我沒有開啟全文**）：
 
@@ -1162,7 +1356,7 @@ RAG 與 Skill 都是「需要時才把內容放進 context」，所以常被混�
 
 本庫：[Agentic-Engineering](Agentic-Engineering.md)（Context、Harness、Loop、Graph）、[Claude-Agent](Claude-Agent.md)（平行工作方式與多 agent）、[CodeX-Agent](CodeX-Agent.md)、[Enterprise-AI-Integration](Enterprise-AI-Integration.md)（六個整合層次、權限階梯）、[Claude-Context](Claude-Context.md)、[Claude-Coredump-Agent](Claude-Coredump-Agent.md)、[Claude-Coredump-Code](Claude-Coredump-Code.md)。
 
-### 40.2 記憶規劃
+### 45.2 記憶規劃
 
 **【論文】（只讀到搜尋摘要）**
 
@@ -1185,7 +1379,7 @@ RAG 與 Skill 都是「需要時才把內容放進 context」，所以常被混�
 
 - [Claude-Context](Claude-Context.md)、[Enterprise-Knowledge-Base](Enterprise-Knowledge-Base.md)、[Claude-Coredump-Wiki](Claude-Coredump-Wiki.md)、[Agentic-Engineering](Agentic-Engineering.md)、[Long-Context-Note](Long-Context-Note.md)
 
-### 40.3 Skill 與 MCP
+### 45.3 Skill 與 MCP
 
 **【官方】（只讀到搜尋摘要）**
 
@@ -1205,7 +1399,7 @@ RAG 與 Skill 都是「需要時才把內容放進 context」，所以常被混�
 
 - [Claude-Context](Claude-Context.md) §六、[Claude-Code-Skills](Claude-Code-Skills.md)、[Claude-Code-CLI](Claude-Code-CLI.md) 十八、[Enterprise-AI-Integration](Enterprise-AI-Integration.md) 六、[Claude-Plugin-Internal](Claude-Plugin-Internal.md)、[CodeX-CLI](CodeX-CLI.md)
 
-### 40.4 RAG 與 Skill
+### 45.4 RAG 與 Skill
 
 **【論文】（只讀到搜尋摘要）**
 
@@ -1224,7 +1418,7 @@ RAG 與 Skill 都是「需要時才把內容放進 context」，所以常被混�
 
 - [Enterprise-AI-Integration](Enterprise-AI-Integration.md) §五、§6.2、[Enterprise-Knowledge-Base](Enterprise-Knowledge-Base.md) §5.3、[Post-Training](Post-Training.md)、[Long-Context-Note](Long-Context-Note.md)
 
-### 40.5 Skill 與 Subagent
+### 45.5 Skill 與 Subagent
 
 **【官方】（只讀到搜尋摘要）**
 
@@ -1236,7 +1430,7 @@ RAG 與 Skill 都是「需要時才把內容放進 context」，所以常被混�
 
 - [Claude-Context](Claude-Context.md) §5.6、§6、[Claude-Agent](Claude-Agent.md) §1.1、[Claude-Plugin-Internal](Claude-Plugin-Internal.md) §五、[Claude-Code-CLI](Claude-Code-CLI.md)、[Claude-Code-Skills](Claude-Code-Skills.md)、[CodeX-Agent](CodeX-Agent.md)
 
-### 40.6 Skill 與 Hook
+### 45.6 Skill 與 Hook
 
 **【官方】（只讀到搜尋摘要）**
 
@@ -1251,3 +1445,19 @@ RAG 與 Skill 都是「需要時才把內容放進 context」，所以常被混�
 **【本庫】**
 
 - [Claude-Code-CLI](Claude-Code-CLI.md) 十七、[Claude-Context](Claude-Context.md) §六、[Claude-Plugin-Internal](Claude-Plugin-Internal.md) §九、[Claude-React](Claude-React.md) §5、[Claude-Code-Skills](Claude-Code-Skills.md)、[Agentic-Engineering](Agentic-Engineering.md)、[CodeX-CLI](CodeX-CLI.md)
+
+### 45.7 Skill 與 Plugin
+
+**【官方】（只讀到搜尋摘要）**
+
+- [Plugins 概覽（Claude Code Docs）](https://code.claude.com/docs/en/plugins)、[Plugins reference（Claude Code Docs）](https://code.claude.com/docs/en/plugins-reference)
+- [Plugin 安全（Claude Code Docs）](https://code.claude.com/docs/en/plugins/security)
+
+**【第三方】（搜尋結果摘要，沒有開啟全文）**
+
+- [Hijacking Claude Code via injected marketplace plugins（PromptArmor）](https://promptarmor.com/resources/hijacking-claude-code-via-injected-marketplace-plugins)
+- [Securing Claude Code plug-ins: best practices and repository security（Red Hat Developer）](https://developers.redhat.com/articles/2026/08/18/securing-claude-code-plug-ins-best-practices-repository-security)（二手轉述）
+
+**【本庫】**
+
+- [Claude-Plugin-Internal](Claude-Plugin-Internal.md)、[Claude-Context](Claude-Context.md) §六、[Claude-Code-Skills](Claude-Code-Skills.md)、[Claude-Code-CLI](Claude-Code-CLI.md)、[CodeX-CLI](CodeX-CLI.md) 十二

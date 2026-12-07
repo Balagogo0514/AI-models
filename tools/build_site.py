@@ -40,7 +40,7 @@ CATS = [
     ]),
     ("Agent 與開發工具", [
         ("Agentic-Engineering", "Graph Engineering：把 Agent 執行流程建模為節點、狀態與轉移"),
-        ("AI-Agent", "運作模式（ReAct 與相關模式）、記憶規劃、Skill 與 MCP／RAG／Subagent／Hook 的差異與選擇"),
+        ("AI-Agent", "運作模式（ReAct 與相關模式）、記憶規劃、Skill 與 MCP／RAG／Subagent／Hook／Plugin 的差異與選擇"),
         ("Claude-Code-CLI", "Claude Code 指令、旗標、斜線指令、Hooks、MCP、Plugin 的完整參考"),
         ("Claude-Context", "Claude Code 送給 LLM 的 context 如何組成、記憶放在哪、彼此是否取代"),
         ("Claude-Plugin-Internal", "把 skill、agent、MCP、local knowledge 包成內部 plugin：結構、測試、發佈與強制啟用"),
