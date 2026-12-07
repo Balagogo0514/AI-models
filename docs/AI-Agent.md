@@ -1,17 +1,18 @@
-# AI Agent：運作模式、記憶規劃、Skill 與 MCP／RAG／Subagent／Hook／Plugin／CLAUDE.md／Memory
+# AI Agent：運作模式、記憶規劃、Skill 與 MCP／RAG／Subagent／Hook／Plugin／CLAUDE.md／Memory／Workflow
 
 > 資料日期：2026-12-06  
-> 範圍：LLM agent 的九個設計面向。**第 1 到 10 節：運作模式**，推理與行動怎麼組合：ReAct 與它的前後左右，包含推理強化、先規劃、反思與修正、搜尋、程式碼當行動，以及系統層的工作流程、多 agent 與圖。**第 11 到 17 節：記憶規劃**，要記什麼、放在哪一層、怎麼寫入與取用、怎麼更新與遺忘、風險。**第 18 到 23 節：Skill 與 MCP**，兩者的差異、運作方式、怎麼選與搭配、風險。**第 24 到 28 節：RAG 與 Skill**，兩者的差異、比較、怎麼選與搭配、風險，以及 RAG、Skill、MCP 放在一起看。**第 29 到 33 節：Skill 與 Subagent**，兩者的差異、運作方式、比較、怎麼選與搭配、風險，以及 RAG、Skill、MCP、Subagent 四者放在一起看。**第 34 到 38 節：Skill 與 Hook**，兩者的差異（建議與強制）、運作方式、比較、怎麼選與搭配、風險，以及五者放在一起看。**第 39 到 43 節：Skill 與 Plugin**，兩者的差異（內容與容器）、運作方式、比較、怎麼選與搭配、風險，以及六者放在一起看。**第 44 到 48 節：Skill 與 CLAUDE.md**，兩者的差異（常駐與按需）、載入時機與壓縮後的行為、比較、怎麼選與拆分、風險，以及七者依「何時進 context」放在一起看。**第 51 到 55 節：Skill 與 Memory**，兩者的差異（做法與記得什麼）、auto memory 與 memory tool 怎麼運作、比較、怎麼選與搭配（記憶畢業成 skill）、風險，以及八者依「誰寫、何時進 context」放在一起看。不是產品清單，產品與平行工作方式見 [Claude-Agent](Claude-Agent.md)；也**不是**硬體記憶體（GPU／RAM）的容量估算，那部分見 [Enterprise-AI-Integration](Enterprise-AI-Integration.md) §7.5 與 [Transformer-Attention](Transformer-Attention.md)。  
-> 讀法：**【論文】** 取自論文的搜尋結果摘要（**我沒有開啟論文全文**）；**【官方】** 取自 Anthropic、MCP 規格網站或 OpenAI 官方文件的搜尋結果摘錄（**沒有開啟完整頁面**），或 claude-api 技能文件；**【第三方】** 取自 OWASP、Snyk、BeyondTrust、Palo Alto Networks、PromptArmor、Red Hat 與部落格等非廠商文章的搜尋結果摘要（**沒有開啟全文**）；**【本庫】** 取自本庫已整理的文件；**【實測】** 是在本庫工作區真的跑過的指令與輸出（只有第 2.2 節的例子）；**【整理】** 是我的歸納與比較；**【建議】** 是我的設計建議，**沒有實測**；**【推論】** 是我的類推；**【未驗證】** 是我憑記憶寫的，沒有查證。  
+> 範圍：LLM agent 的十個設計面向。**第 1 到 10 節：運作模式**，推理與行動怎麼組合：ReAct 與它的前後左右，包含推理強化、先規劃、反思與修正、搜尋、程式碼當行動，以及系統層的工作流程、多 agent 與圖。**第 11 到 17 節：記憶規劃**，要記什麼、放在哪一層、怎麼寫入與取用、怎麼更新與遺忘、風險。**第 18 到 23 節：Skill 與 MCP**，兩者的差異、運作方式、怎麼選與搭配、風險。**第 24 到 28 節：RAG 與 Skill**，兩者的差異、比較、怎麼選與搭配、風險，以及 RAG、Skill、MCP 放在一起看。**第 29 到 33 節：Skill 與 Subagent**，兩者的差異、運作方式、比較、怎麼選與搭配、風險，以及 RAG、Skill、MCP、Subagent 四者放在一起看。**第 34 到 38 節：Skill 與 Hook**，兩者的差異（建議與強制）、運作方式、比較、怎麼選與搭配、風險，以及五者放在一起看。**第 39 到 43 節：Skill 與 Plugin**，兩者的差異（內容與容器）、運作方式、比較、怎麼選與搭配、風險，以及六者放在一起看。**第 44 到 48 節：Skill 與 CLAUDE.md**，兩者的差異（常駐與按需）、載入時機與壓縮後的行為、比較、怎麼選與拆分、風險，以及七者依「何時進 context」放在一起看。**第 51 到 55 節：Skill 與 Memory**，兩者的差異（做法與記得什麼）、auto memory 與 memory tool 怎麼運作、比較、怎麼選與搭配（記憶畢業成 skill）、風險，以及八者依「誰寫、何時進 context」放在一起看。**第 56 到 60 節：Skill 與 Workflow**，兩者的差異（指示與控制流）、Claude Code 的 Dynamic Workflow 怎麼運作、比較、怎麼選（什麼時候一份 skill 不夠）與搭配、風險，以及九者依「誰決定下一步、何時進 context」放在一起看；通用的 workflow 只簡述。不是產品清單，產品與平行工作方式見 [Claude-Agent](Claude-Agent.md)；也**不是**硬體記憶體（GPU／RAM）的容量估算，那部分見 [Enterprise-AI-Integration](Enterprise-AI-Integration.md) §7.5 與 [Transformer-Attention](Transformer-Attention.md)。  
+> 讀法：**【論文】** 取自論文的搜尋結果摘要（**我沒有開啟論文全文**）；**【官方】** 取自 Anthropic、MCP 規格網站或 OpenAI 官方文件的搜尋結果摘錄（**沒有開啟完整頁面**；Claude Code 的 workflows 頁面例外，見第 61.10 節），或 claude-api 技能文件；**【第三方】** 取自 OWASP、Snyk、BeyondTrust、Palo Alto Networks、PromptArmor、Red Hat 與部落格等非廠商文章的搜尋結果摘要（**沒有開啟全文**）；**【本庫】** 取自本庫已整理的文件；**【實測】** 是在本庫工作區真的跑過的指令與輸出（只有第 2.2 節的例子）；**【整理】** 是我的歸納與比較；**【建議】** 是我的設計建議，**沒有實測**；**【推論】** 是我的類推；**【未驗證】** 是我憑記憶寫的，沒有查證。  
 > ⚠️ **運作模式部分**：「所有模式」做不到，這裡收的是文獻與實務上常被命名的模式，不保證完整；**各模式沒有跨模式的實測比較**，論文數字都是**當時模型與基準**的結果，不能直接搬到現在的模型。  
-> ⚠️ **記憶規劃部分**：沒有跑過任何記憶系統的實驗，規劃步驟、決策圖與風險對策都是依文獻與本庫已有內容整理的設計建議；產品功能（memory tool、context editing、compaction）變動快，名稱、beta 標頭與是否正式推出請以[官方文件](https://platform.claude.com/docs)為準，我查到的資料之間**有不一致**（見第 56.2 節）。  
+> ⚠️ **記憶規劃部分**：沒有跑過任何記憶系統的實驗，規劃步驟、決策圖與風險對策都是依文獻與本庫已有內容整理的設計建議；產品功能（memory tool、context editing、compaction）變動快，名稱、beta 標頭與是否正式推出請以[官方文件](https://platform.claude.com/docs)為準，我查到的資料之間**有不一致**（見第 61.2 節）。  
 > ⚠️ **Skill 與 MCP 部分**：這兩者的功能、欄位、規格版本變動很快；我只讀到官方文件與第三方文章的搜尋摘要，沒有開啟完整頁面，也沒有實際建一個 MCP server 或 skill 來測。比較表與選擇圖是整理與建議，不是實測。  
 > ⚠️ **RAG 與 Skill 部分**：只讀到 RAG 原論文、Anthropic contextual retrieval、PoisonedRAG 與 agentic search 相關文章的搜尋摘要，沒有開啟全文；agentic search 的說法多來自部落格，沒有官方頁面確認。比較表與選擇圖是整理與建議，沒有實測。  
 > ⚠️ **Skill 與 Subagent 部分**：Claude Code 的 subagent 細節主要取自本庫 Claude-Context、Claude-Agent、Claude-Plugin-Internal 已整理的內容（標 ✅ 的是官方文件在當時的內容）；官方頁面與 Anthropic 多 agent 研究文章只讀到搜尋摘要，沒有開啟完整頁面；我沒有實際建立或比較 subagent 與 skill。比較表與選擇圖是整理與建議，沒有實測。  
 > ⚠️ **Skill 與 Hook 部分**：Hook 的事件、類型、exit code 與設定主要取自本庫 Claude-Code-CLI 十七（該文件標明哪些事件的可阻擋性未驗證）與 Claude-Context 已整理的內容；官方 hooks 文件與 Agent SDK hooks 只讀到搜尋摘要，沒有開啟完整頁面；安全面的說法多來自第三方文章與二手報導，未核對漏洞細節；我沒有實際寫或測試過 hook。比較表與選擇圖是整理與建議，沒有實測。  
 > ⚠️ **Skill 與 Plugin 部分**：Plugin 的結構、命名空間、manifest、發佈與強制啟用主要取自本庫 Claude-Plugin-Internal、Claude-Context、Claude-Code-Skills 已整理的內容（標 ✅ 的是官方文件在當時的內容）；官方 plugins 概覽與安全說明只讀到搜尋摘要，沒有開啟完整頁面；安全面的案例來自第三方研究與二手報導，未核對原文；我沒有實際建立或安裝過 plugin。比較表與選擇圖是整理與建議，沒有實測。  
 > ⚠️ **Skill 與 CLAUDE.md 部分**：載入時機、位置、`paths:`、壓縮後行為與 AGENTS.md 的規則主要取自本庫 Claude-Context、Claude-Code-Skills 已整理的內容（標 ✅ 的是官方文件在當時的內容）；官方 memory 頁面只讀到搜尋摘要，沒有開啟完整頁面；第三方部落格的說法互有出入，未核對；我沒有量測過 CLAUDE.md 長度或位置對遵守程度的影響。比較表與選擇圖是整理與建議，沒有實測。  
-> ⚠️ **Skill 與 Memory 部分**：auto memory 的位置、載入、開關與壓縮後行為主要取自本庫 Claude-Context 已整理的內容（標 ✅ 的是官方文件在當時的內容）；API memory tool 與官方 memory 頁面只讀到搜尋摘要，沒有開啟完整頁面，且各頁面對狀態與操作的寫法有出入；我沒有找到官方對「放 memory 還是放 skill」的選擇規則，判斷與「記憶畢業成 skill」的流程是我的設計建議，沒有實測。
+> ⚠️ **Skill 與 Memory 部分**：auto memory 的位置、載入、開關與壓縮後行為主要取自本庫 Claude-Context 已整理的內容（標 ✅ 的是官方文件在當時的內容）；API memory tool 與官方 memory 頁面只讀到搜尋摘要，沒有開啟完整頁面，且各頁面對狀態與操作的寫法有出入；我沒有找到官方對「放 memory 還是放 skill」的選擇規則，判斷與「記憶畢業成 skill」的流程是我的設計建議，沒有實測。  
+> ⚠️ **Skill 與 Workflow 部分**：Claude Code Dynamic Workflow 的定義、啟動方式、確認提示、並行與總量上限、儲存位置與失敗恢復，取自官方 workflows 頁面（本次有開啟，但是經抓取工具摘要，不是逐字核對）與本庫已整理的內容；沒有執行過任何 workflow，也沒有比較 skill 與 workflow 的實際結果；狀態（beta 或正式）、worktree 隔離與 hook 是否對 workflow 內的 agent 觸發，我沒有查到，標為【未驗證】。通用 workflow 與 n8n、LangGraph 只簡述。比較表與選擇圖是我的歸納與建議。
 
 ## 先看結論
 
@@ -89,6 +90,15 @@
 - **反覆出現的記憶，人審後整理成 Skill，再刪掉記憶條目**（【建議】，第 53.2 節）；個人偏好不要寫進共享的 skill。
 - **記憶是攻擊面**：記錯、過時、被注入的內容會被一再取用；來源不可信的內容不要直接寫入（第 54 節）。
 - **八者依「誰寫、何時進 context」排**，一張表看完（第 55.1 節）。
+
+**Skill 與 Workflow（第 56 到 60 節）**
+
+- **差別在「誰決定下一步」**：Skill 是 Claude 照著做的指示，由模型逐輪詮釋；Claude Code 的 Dynamic Workflow 是 Claude 寫的 JavaScript 腳本，由 runtime 在背景執行，腳本決定下一步、派哪些 subagent、何時結束（第 56 節）。
+- **兩者都能存成 `/名稱`，但本質不同**：看起來像不代表機制相同；workflow 存成指令後仍是腳本（第 57.2 節）。
+- **Workflow 的中間結果在腳本變數，不進你的 context**；預設同時最多 16 個 agent，單次最多 1,000 次 agent 呼叫；執行中不接受使用者輸入（第 57.2 節）。
+- **什麼時候一份 skill 不夠**：單位太多、不能漏、要重跑與恢復、彙整方式要固定；需要判斷、規模小、要邊做邊討論的，留在 skill（第 58.2 節）。
+- **風險**：成本倍增、Bypass 與 `-p` 不問就開跑、腳本是程式碼要審、平行 agent 沒有可靠的隔離（【未驗證】）、彙整時洗白；hook 是否適用沒有查到（第 59 節）。
+- **九者依「誰決定下一步、何時進 context」排**，一張表看完（第 60.1 節）。
 
 ---
 
@@ -1516,7 +1526,7 @@ Codex 的常駐指示是 `AGENTS.md`（見第 20.1 節的對照表）；本庫 [
 - **client-side**：記憶完全在你的應用程式裡；`/memories` 只是一個前綴，由你的程式對應到實際儲存（例如每個使用者一個目錄，或資料庫裡的 key）。
 - **操作**：Claude 在 `/memories` 下建立、讀取、更新、刪除檔案；不同頁面對操作清單的寫法不一（有的列出 rename），我沒有確認各指令的參數。
 - **安全**：所有操作限制在 `/memories` 內；處理器要檢查並正規化路徑，不能讓模型刪除 `/memories` 根目錄。
-- **狀態**：我查到的資料之間**有出入**（有的說正式推出、不需要 beta 標頭，舊版文件寫 beta），見第 56.2 節；以現行官方文件為準。
+- **狀態**：我查到的資料之間**有出入**（有的說正式推出、不需要 beta 標頭，舊版文件寫 beta），見第 61.2 節；以現行官方文件為準。
 
 ### 52.3 逐項比較
 
@@ -1646,9 +1656,207 @@ Codex 的常駐指示是 `AGENTS.md`（見第 20.1 節的對照表）；本庫 [
 
 ---
 
-## 56. 驗證說明與限制
+## 56. Skill 與 Workflow：一句話差異
 
-### 56.1 運作模式（第 1 到 10 節）
+![圖：Skill 與 Workflow 的對照：Skill 是指示，Claude 讀進同一個 context 後逐輪決定下一步，路徑與結果每次可能不同，控制權在模型；Workflow 是 Claude 寫的 JavaScript 腳本，由 runtime 在背景執行，腳本決定下一步與派哪些 subagent，中間結果存在腳本變數，規模可到數十到數百個 agent，控制權在程式碼；差別在誰決定下一步](figures/agent-skill-workflow-compare.svg)
+
+這一組最容易搞混的地方：**兩個都可以「存成一個 `/名稱` 指令」，看起來很像**，但本質不同。【官方】Claude Code 的 workflows 頁面（本次有開啟，經抓取工具摘要）用一句話區分：Skill 是 Claude 照著做的**指示**（instructions Claude follows），workflow 是 runtime 執行的**腳本**（a script the runtime executes）。
+
+| | **Skill** | **Workflow（Claude Code 的 Dynamic Workflow）** |
+|---|---|---|
+| 一句話 | **指示**：Claude 讀了之後怎麼做 | **控制流**：腳本決定誰做、做什麼、何時結束 |
+| 本質 | 內容（markdown 指示、附帶檔） | 程式碼（JavaScript 腳本） |
+| 誰決定下一步 | Claude，逐輪決定 | 腳本；runtime 照腳本執行 |
+| 在哪裡跑 | 你的 session，同一個 context | 背景，由 runtime 執行；session 仍可使用 |
+| 中間結果放哪 | 在 context 裡 | 腳本變數；只有最後結果回到 session |
+| 規模 | 一個 session 內的一串動作 | 數十到數百個 agent（預設同時最多 16 個；單次最多 1,000 次 agent 呼叫） |
+| 結果是否穩定 | 每次可能不同（模型詮釋） | 流程固定；每個 agent 內部仍是模型，所以結果不保證相同（【推論】） |
+| 存放與叫用 | `SKILL.md`；描述比對或 `/名稱` | 腳本；存成指令後用 `/名稱`（見第 57.2 節） |
+
+【整理】三個對照軸：
+
+- **誰決定下一步**：Skill 是模型詮釋指示；Workflow 是程式碼決定流程。這是最核心的差別。
+- **規模與中間結果**：Skill 的每一步都在同一個 context 裡累積；Workflow 的中間結果留在腳本變數，不灌進你的對話。
+- 「**workflow**」這個字有好幾種意思，下表先分清楚，避免把不同東西當成同一個：
+
+| 說法 | 指什麼 | 本文怎麼處理 |
+|---|---|---|
+| **Claude Code 的 Dynamic Workflow** | Claude 寫的 JavaScript 腳本，協調多個 subagent | **本節以後的主角** |
+| **Anthropic 說的 workflow（相對於 agent）** | 由預先定義的程式碼路徑編排 LLM 與工具（五種模式） | 第 8.1 節；本節只簡述 |
+| **n8n、LangGraph 這類框架的 workflow／graph** | 視覺化節點流程，或狀態、節點、邊組成的圖 | 見 [AI-Agent-Frameworks](AI-Agent-Frameworks.md)；本節不展開 |
+| **Worktree** | git 的功能，檔案隔離；**不是** workflow | [Claude-Agent](Claude-Agent.md) §2 的釐清框 |
+
+【推論】這幾種的共同點是「流程由事先定義的程式碼或設定決定，而不是模型每一步自己決定」；差別在於寫成什麼形式、由誰執行、規模多大。
+
+---
+
+## 57. 各自怎麼運作與逐項比較
+
+### 57.1 Skill 怎麼運作
+
+見第 19.1 節：描述常駐、本文被呼叫或描述符合時才載入、附帶檔與腳本按需讀取或在外執行。
+
+### 57.2 Dynamic Workflow 怎麼運作
+
+![圖：Dynamic Workflow 的執行順序：你描述任務；Claude 寫 JavaScript 腳本；確認提示依權限模式而定；runtime 在背景執行腳本；腳本派出多個 subagent，中間結果存在腳本變數；彙整成一個結果回到 session；可存成指令之後用斜線加名稱叫用](figures/agent-skill-workflow-flow.svg)
+
+以下【官方】內容取自 Claude Code 的 workflows 頁面（本次有開啟，經抓取工具摘要，**不是逐字核對**）；本庫的整理見 [Claude-Code-CLI](Claude-Code-CLI.md)、[Claude-Agent](Claude-Agent.md) §1.4、[Claude-Context](Claude-Context.md) §6.2。
+
+- **定義**：「A dynamic workflow is a JavaScript script that orchestrates many subagents at once. Claude writes the script for the task you describe, and a runtime executes it in the background while your session stays responsive.」
+- **啟動方式**：
+  - 內建的 `/deep-research <問題>`（需要 WebSearch 工具）。
+  - 在提示裡帶 `ultracode` 關鍵字，或說「use a workflow」「run a workflow」。
+  - `/effort ultracode`：整個 session 自動規劃 workflow。
+  - 關鍵字**不會**從 `-p`、非人類輸入的 SDK、排程任務、webhook 或轉述的 PR 留言觸發。
+- **確認提示（依權限模式）**：Auto 模式只在第一次問；預設與 accept edits 模式每次問（除非選了「Yes, and don't ask again」）；**Bypass 模式不問**；`claude -p` 與 Agent SDK 不會出現 Claude Code 的提示，但權限規則仍適用於 `Workflow` 呼叫。提示可選「View raw script」先看腳本（`Ctrl+G` 可在編輯器開啟）。
+- **規模**：預設同時最多 16 個 agent（CPU 少時更少；可用 `CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS` 調整，需 v2.1.269 以上）；單次執行最多 1,000 次 `agent()` 呼叫。
+- **執行中的控制**：`/workflows` 進度檢視器可暫停／恢復（`p`）、停止（`x`）、重啟單一 agent（`r`）、把腳本存成指令（`s`）。
+- **儲存與重用**：存到專案的 `.claude/workflows/` 或個人的 `~/.claude/workflows/`，之後用 `/<名稱>` 叫用；同名時專案的優先；腳本可讀全域的 `args` 取得參數；plugin 根目錄的 `workflows/` 也可放腳本，會加上命名空間（例如 `/acme-tools:release-audit`）。
+- **失敗與恢復**：agent 輸出停滯會自動重啟（最多五次）；失敗的 agent 重跑時，它之後啟動的 agent 也會重跑；已完成的 agent 在重新啟動同一個腳本時回傳已存的結果；離開 session 不會自己繼續，要重新啟動；找不到已存結果時會失敗並顯示 `nothing to resume`。
+- **隔離**：腳本跑在對話之外，**腳本本身沒有直接的檔案系統或 shell 存取**；agent 才有，並依一般的權限規則與 sandbox。執行中**不接受使用者輸入**。
+- **可用性**：付費方案、Anthropic API、Amazon Bedrock、Google Cloud 的 Agent Platform 與 Microsoft Foundry 可用；Pro 要在 `/config` 開啟；管理者可用受管設定 `disableWorkflows`（或環境變數 `CLAUDE_CODE_DISABLE_WORKFLOWS=1`）停用。
+- **狀態**：頁面本身沒有標 beta 或正式；我查到的搜尋摘要**互相不一致**（官方部落格稱正式推出、第三方文章稱研究預覽、更新日誌標 beta），見第 61.10 節。【未驗證】
+
+【本庫】Claude-Agent §1.4 與 Claude-Code-CLI 另有「`/batch`」「worktree」等相關整理；`/batch` 與 workflow 的差別（5 到 30 個單元的機械式改動，各自開 PR）見 Claude-Agent §1.4。
+
+### 57.3 通用的 workflow：簡述
+
+【官方】Anthropic 把 workflow 定義為「由預先定義的程式碼路徑編排 LLM 與工具」，相對於「模型自己動態決定流程與工具」的 agent，並列出五種模式：提示詞串接、分流、並行、orchestrator-workers、evaluator-optimizer（第 8.1 節）。Claude Code 的 Dynamic Workflow 屬於這個大類中的一種做法：**流程寫成腳本，由 runtime 執行**，只是規模放大到數十到數百個 subagent，而且腳本是 Claude 當場寫的（【推論】）。
+
+圖與狀態機（LangGraph 一類，第 8.3 節）與視覺化的 n8n 流程，是同一個方向的不同載體，見 [AI-Agent-Frameworks](AI-Agent-Frameworks.md)；它們的差別不在這一節展開。
+
+### 57.4 逐項比較
+
+【整理】依上面與本庫已有內容整理，沒有實測。
+
+| 面向 | Skill | Dynamic Workflow |
+|---|---|---|
+| 解決什麼 | 做法不一致、每次都要重講流程 | 工作太大、要平行、要固定的流程，一個 session 的 context 裝不下 |
+| 內容 | 步驟、檢查清單、領域知識 | 控制流程式碼：迴圈、平行、分階段、彙整 |
+| 誰決定下一步 | Claude | 腳本 |
+| 中間結果 | 在 context 裡累積 | 腳本變數；不進你的 context |
+| 對主 context | 增加（`/compact` 時本文會被摘要） | 只增加最後結果；腳本在 context 之外 |
+| 規模 | 單一 session | 數十到數百個 agent |
+| 平行 | 不能 | 可以（預設同時最多 16 個） |
+| 人的介入 | 隨時可以對話 | 啟動前確認；**執行中不接受輸入**；可暫停、停止 |
+| 結果是否穩定 | 每次可能不同 | 流程固定；agent 內部仍會變動 |
+| 成本 | 本文 token；描述常駐 | 每個 agent 都是獨立的一串呼叫；總量可能大很多 |
+| 失敗方式 | 沒觸發、誤觸發、沒照做 | 腳本寫錯、agent 停滯或失敗、成本失控、結果被彙整時洗白 |
+| 重用 | 檔案，可進版本控制，可打包成 plugin | 腳本，可存成指令，可放進 plugin 的 `workflows/` |
+| 可審核性 | 檔案，可 diff | 腳本是程式碼，可在執行前檢視原始腳本；執行中各 agent 的細節要靠 `/workflows` 查看 |
+| 能否保證行為 | 不能 | 流程可以固定；agent 的行為不保證，要保證用 hook 或權限設定 |
+
+### 57.5 其他產品的對照：OpenAI Codex（【本庫】）
+
+本庫 [CodeX-Agent](CodeX-Agent.md) 說明 Codex **沒有內建對應 Claude Workflows 的功能**：腳本編排大量 agent 的需求，要自己寫 `codex exec` 腳本，或用 Agents SDK。我沒有為這份文件搜尋 OpenAI 的官方頁面，**這裡只引用本庫已有的整理**。
+
+---
+
+## 58. 怎麼選與搭配
+
+![圖：Skill 還是 Workflow：依需求選擇：需要判斷、流程不固定、規模不大用 Skill；同一個流程要每次照同樣步驟跑，先把 Skill 寫清楚，要更穩把固定部分交給腳本或 hook；掃描或稽核大量檔案用 Workflow；多來源查證的研究用內建的 deep-research；重複使用的大規模流程存成指令；每個 agent 要照同一份做法，Workflow 搭配 Skill；只有幾個小任務不要用 Workflow；需要邊做邊討論用一般對話與 Skill](figures/agent-skill-workflow-choose.svg)
+
+### 58.1 先問三個問題（【建議】）
+
+| 問題 | 傾向 |
+|---|---|
+| 流程每次都該一樣，還是要靠判斷？ | 要靠判斷 → Skill；每次都該一樣、又要處理很多單位 → Workflow |
+| 規模多大？ | 一個 session 做得完 → Skill；要掃幾十個以上的單位（檔案、端點、來源）→ Workflow |
+| 中途需要你參與嗎？ | 需要 → 一般對話與 Skill（workflow 執行中不接受輸入）；不需要 → Workflow |
+
+### 58.2 什麼時候一份 Skill 不夠，要升級成 Workflow（【建議】，沒有實測）
+
+出現下列情況，就值得考慮：
+
+- **單位太多**：要對幾十個以上的檔案、端點或來源做同樣的事，一個 session 的 context 會被中間結果灌滿。
+- **不能漏**：要的是「每個單位都跑到」，而不是「Claude 覺得夠了就停」；由腳本迴圈控制，比靠指示可靠。（【推論】）
+- **要重跑、要恢復**：失敗的部分要能重跑，已完成的不用重做（見第 57.2 節的失敗與恢復）。
+- **彙整方式要固定**：每次都用同樣的方式合併結果。
+
+反過來，**需要判斷、規模小、或要邊做邊討論**的，留在 Skill；為了「看起來更自動化」就用 workflow，成本與複雜度通常不划算。
+
+### 58.3 搭配方式
+
+| 組合 | 做法 | 例子（示意，不是本庫已有的實作） |
+|---|---|---|
+| **Skill 寫做法，Workflow 負責大規模執行** | 每個 agent 的提示帶同一份做法；腳本管流程與彙整（【推論】，沒有實測） | 「審查標準」寫成 skill；workflow 對每個端點派一個 agent，照同一份標準審 |
+| **Workflow 存成指令後打包** | 腳本放進 plugin 的 `workflows/`，加上命名空間（【官方】） | 團隊共用的稽核流程，用 `/plugin:名稱` 叫用（第 39 到 43 節） |
+| **Workflow＋權限與 hook** | agent 依一般的權限規則與 sandbox（【官方】）；hook 是否對 workflow 內的 agent 觸發，**我沒有查到**（【未驗證】） | 要擋危險指令，先在小範圍確認 hook 有效再放大 |
+| **Skill 啟動多個 Subagent，再升級成 Workflow** | 規模從幾個長到幾十個時，把派工寫進腳本 | 見第 31.1 節 |
+
+### 58.4 選擇時的取捨（【建議】）
+
+- **先從 Skill 開始**：Anthropic 的建議是從簡單開始，需要時才增加複雜度（【官方】，第 8.1 節）。
+- **規模與成本一起考慮**：多 agent 會把 token 用量放大（第 59.2 節）。
+- **不要用 workflow 取代判斷**：需要在中途改方向的工作，不適合不接受輸入的流程。
+- **腳本是程式碼**：存下來重用之前，像審 hook 或 plugin 那樣審一遍（第 59.2 節）。
+
+---
+
+## 59. 常見誤解與風險
+
+### 59.1 常見誤解（【整理】）
+
+| 誤解 | 實際 |
+|---|---|
+| 「存成 `/名稱` 的 workflow 就是 skill」 | 看起來像，本質不同：skill 是指示，workflow 是腳本；叫用方式相似不代表機制相同（第 56 節） |
+| 「Workflow 比 Skill 高級，應該都用 workflow」 | 解決不同問題；小任務與需要判斷的工作用 Skill 更合適（第 58.2 節） |
+| 「Workflow 裡的 agent 會互相討論」 | 【本庫】Claude-Agent §1.4：工作者彼此不互通；要協作討論是 agent teams 的情境 |
+| 「Workflow 就是 worktree」 | 兩者層次不同：workflow 是協調層，worktree 是 git 的檔案隔離（Claude-Agent §2 釐清框） |
+| 「Workflow 的 agent 一定各自在獨立的 worktree」 | 【本庫】兩處整理不一致（一處寫各 agent 可選 worktree、一處寫檔案隔離為無）；官方 workflows 頁面沒有把它當作功能說明。**不要假設有隔離**（【未驗證】） |
+| 「流程固定，所以結果每次一樣」 | 流程由腳本固定，但每個 agent 內部仍是模型，輸出不保證相同（【推論】） |
+| 「確認提示等於有人把關」 | 提示只在部分模式出現：Bypass、`-p`、Agent SDK 不問；Auto 模式只問第一次（第 57.2 節） |
+| 「n8n 的 workflow 與 Claude Code 的 workflow 是同一種」 | 不同產品、不同載體；共同點只是流程由事先定義的東西決定（第 56 節的名詞表） |
+
+### 59.2 風險
+
+| 風險 | 說明 | 對策（【建議】） |
+|---|---|---|
+| **成本倍增** | 【官方】一次執行可能用掉「meaningfully more tokens」，並計入方案用量與速率限制；超過 25 個 agent 或預估超過 150 萬 token 時會出現「Large workflow」提醒（只是提醒，不會暫停）。Anthropic 描述自家多 agent 系統時提到約 4 到 15 倍 token（【官方】搜尋摘要，條件未核對，見第 31.2 節）；這兩組數字**不能直接互換** | 先在小範圍試跑；留意 ultracode 會讓每個任務都用 workflow，更快碰到用量上限 |
+| **不問就開跑** | Bypass 模式不問；`-p` 與 Agent SDK 沒有 Claude Code 的提示 | 重要的環境不要用 Bypass；用權限規則（`Workflow` 的 allow 規則）明確控管 |
+| **腳本是程式碼** | 重用、分享或打包的腳本，內容由誰寫、改過什麼，要審 | 執行前用「View raw script」檢視；進版本控制；打包時像審 plugin（第 42 節） |
+| **平行 agent 互相覆蓋** | 沒有可靠的隔離時，多個 agent 改同一批檔案會衝突（【推論】） | 把工作切成不重疊的單位；需要隔離時自己確認 worktree 設定 |
+| **彙整時洗白** | 中間結果在腳本變數，你只看到最後的報告；某個 agent 錯了，不一定看得出來（【推論】） | 用 `/workflows` 抽查個別 agent；要求報告附來源與可查驗的證據 |
+| **失敗與中斷** | 停滯會自動重啟，失敗的 agent 重跑時它之後的 agent 也會重跑；離開 session 不會自己繼續 | 長任務先確認可恢復；了解 `nothing to resume` 的情況 |
+| **提示注入** | agent 讀外部內容（網頁、檔案）時，可能被夾帶的指示影響；規模越大，接觸面越大（【推論】） | 沿用第 22.2 節與第 16 節的做法：不可信來源不直接當指示；高風險動作要核准 |
+| **管理與可用性** | 管理者可停用；Pro 要手動開啟 | 先確認環境是否允許（第 57.2 節） |
+
+---
+
+## 60. 與前面章節的關係，以及九者放在一起看
+
+| 主題 | 關係 | 來源 |
+|---|---|---|
+| **工作流程與 agent 的區分（第 8.1 節）** | Workflow 是這個大類中的一種做法：流程寫成腳本，由 runtime 執行 | 【官方】Anthropic；本文第 57.3 節 |
+| **多 agent（第 8.2 節）** | 腳本派出的 subagent 是多 agent 的一種形式；取捨（協調成本、錯誤傳遞）相同 | 本文第 8.2 節 |
+| **Subagent（第 29 到 33 節）** | Workflow 的工作者是 subagent；差別在誰決定派誰：Subagent 是主 agent 逐輪委派，Workflow 是腳本 | 【官方】workflows 頁面的比較表；【本庫】Claude-Agent §1.4 |
+| **Hook（第 34 到 38 節）** | 要保證行為仍然靠 hook 與權限設定；hook 是否對 workflow 內的 agent 觸發沒有查到 | 本文第 58.3 節 |
+| **Plugin（第 39 到 43 節）** | Workflow 腳本可以放在 plugin 的 `workflows/`，並有命名空間 | 【官方】workflows 頁面；【本庫】Claude-Plugin-Internal |
+| **框架（第 8.3 節）** | LangGraph、n8n 是同方向的不同載體 | [AI-Agent-Frameworks](AI-Agent-Frameworks.md) |
+
+### 60.1 RAG、Skill、MCP、Subagent、Hook、Plugin、CLAUDE.md、Memory、Workflow：誰決定、何時進 context
+
+【整理】把前面各組放在同一張表，這次加上 Workflow 與「誰決定下一步」：
+
+| | 誰寫或誰提供 | 誰決定下一步 | 什麼時候進 context | 詳細說明 |
+|---|---|---|---|---|
+| **CLAUDE.md** | 你 | 模型詮釋 | 啟動就載入，常駐 | 第 44 到 48 節 |
+| **Skill** | 人（可能是第三方） | 模型詮釋 | 名稱與描述常駐；本文按需 | 第 18 到 23 節 |
+| **Memory** | Claude 或你的應用程式 | 模型詮釋 | 索引常駐；主題檔按需 | 第 51 到 55 節 |
+| **MCP** | server 的提供者 | 模型決定是否呼叫；工具行為確定 | 工具名稱常駐，完整 schema 延後 | 第 18 到 23 節 |
+| **RAG** | 知識庫與索引的維護者 | 檢索流程（固定或由模型決定） | 查詢時取回的片段進 context | 第 24 到 28 節 |
+| **Subagent** | 你或 plugin 定義 | 主 agent 逐輪委派 | 在獨立 context，只有摘要回來 | 第 29 到 33 節 |
+| **Hook** | 你 | **事件觸發，不經模型** | 在 context 外執行；輸出才進來 | 第 34 到 38 節 |
+| **Plugin** | 作者 | 取決於包了什麼 | 打包層，本身不另佔 context（【推論】） | 第 39 到 43 節 |
+| **Workflow** | Claude 寫腳本（可存成指令重用） | **腳本** | 腳本在 context 外；只有最後結果進來 | 第 56 到 60 節 |
+
+常見的組合（【推論】）：**CLAUDE.md 與 Skill 由人寫、可審核；Memory 讓 Claude 累積個人與專案心得；一定要發生的交給 hook；要處理大量單位時，把流程交給 workflow，並以 skill 寫清楚每個單位的做法；多個 repo 共用時打包成 plugin。**
+
+---
+
+## 61. 驗證說明與限制
+
+### 61.1 運作模式（第 1 到 10 節）
 
 - 資料日期 2026-12-06。**這份是整理，不是實驗**；我沒有實作或實測任何模式，也沒有跨模式的比較數據。
 - **論文結果只來自搜尋結果的摘要**，我沒有開啟論文全文；數字是**該論文當時的模型與基準**（多為 2022 到 2024 年的模型）的報告，不能直接推到現在的模型。
@@ -1661,7 +1869,7 @@ Codex 的常駐指示是 `AGENTS.md`（見第 20.1 節的對照表）；本庫 [
 
 ---
 
-### 56.2 記憶規劃（第 11 到 17 節）
+### 61.2 記憶規劃（第 11 到 17 節）
 
 - **沒有實測。** 第 14 到第 16 節的流程、決策與對策是設計建議；我沒有建置或測量過任何記憶系統。
 - **論文只讀到搜尋摘要。** MemGPT、Generative Agents、CoALA、MINJA 我都沒有開啟論文全文；CoALA 的三類記憶定義來自二手整理，請查原文。數字（98.2%、76.8%、39%、29%）是**搜尋摘要的寫法**，評估條件未核對。
@@ -1672,7 +1880,7 @@ Codex 的常駐指示是 `AGENTS.md`（見第 20.1 節的對照表）；本庫 [
 
 ---
 
-### 56.3 Skill 與 MCP（第 18 到 23 節）
+### 61.3 Skill 與 MCP（第 18 到 23 節）
 
 - **沒有實測。** 我沒有建置 MCP server 或自己寫 skill 來驗證；比較表（第 20 節）、選擇圖（第 21 節）與對策（第 22 節）是整理與建議。
 - **官方資料只讀到搜尋摘要。** Agent Skills 概覽、Claude Code skills 文件、MCP 規格、OpenAI Codex 文件我都沒有開啟完整頁面；Skills 與 MCP 的並列比較來自概覽頁的搜尋摘要。
@@ -1682,7 +1890,7 @@ Codex 的常駐指示是 `AGENTS.md`（見第 20.1 節的對照表）；本庫 [
 - **第三方文章提到的 skill 字數與行數上限**沒有在官方頁面確認，不寫入。
 - **不涵蓋**：MCP 的授權流程細節（OAuth 等）、server 的開發方法、`mcp-scan` 等掃描工具的實測、Claude API 的 MCP connector 與 Managed Agents 對 skill 的支援。
 
-### 56.4 RAG 與 Skill（第 24 到 28 節）
+### 61.4 RAG 與 Skill（第 24 到 28 節）
 
 - **沒有實測。** 我沒有建置 RAG 系統或比較它與 Skill 的效果；比較表（第 25.3 節）、選擇圖（第 26 節）與對策（第 27 節）是整理與建議。
 - **RAG 原論文與 PoisonedRAG 只讀到搜尋摘要。** 數字（97%、約 268 萬筆、每題 5 筆）是摘要寫法，測試條件未核對。
@@ -1692,7 +1900,7 @@ Codex 的常駐指示是 `AGENTS.md`（見第 20.1 節的對照表）；本庫 [
 - **取回內容中的指示**這一條是我的類推，沒有找到專門針對 RAG 的間接注入來源。
 - **不涵蓋**：向量資料庫與 embedding 模型的選型、RAG 評估方法（如 RAGAS）、GraphRAG 與其他變體、長上下文取代 RAG 的討論（見 [Long-Context-Note](Long-Context-Note.md)）。
 
-### 56.5 Skill 與 Subagent（第 29 到 33 節）
+### 61.5 Skill 與 Subagent（第 29 到 33 節）
 
 - **沒有實測。** 我沒有建立或比較 subagent 與 skill 的實際效果；比較表（第 30.3 節）、選擇圖（第 31 節）與對策（第 32 節）是整理與建議。
 - **Claude Code 的細節取自本庫已整理的文件**：[Claude-Context](Claude-Context.md) §5.6（隔離 context 會有與不會有什麼，✅ 官方文件）、[Claude-Agent](Claude-Agent.md) §1.1、[Claude-Plugin-Internal](Claude-Plugin-Internal.md) §五；我沒有重新核對官方頁面。
@@ -1702,7 +1910,7 @@ Codex 的常駐指示是 `AGENTS.md`（見第 20.1 節的對照表）；本庫 [
 - **Codex 部分**取自本庫 [CodeX-Agent](CodeX-Agent.md)，我沒有為這份文件重新搜尋 OpenAI 的官方頁面。
 - **不涵蓋**：Agent teams、Agent View、Workflows 等其他平行工作形態（見 [Claude-Agent](Claude-Agent.md)）；Claude API Managed Agents 的多 agent；subagent 的評估與除錯方法。
 
-### 56.6 Skill 與 Hook（第 34 到 38 節）
+### 61.6 Skill 與 Hook（第 34 到 38 節）
 
 - **沒有實測。** 我沒有寫過或測試過 hook；比較表（第 35.3 節）、選擇圖（第 36 節）與對策（第 37 節）是整理與建議。
 - **Hook 的細節主要取自本庫** [Claude-Code-CLI](Claude-Code-CLI.md) 十七與 [Claude-Context](Claude-Context.md)（✅ 官方文件在當時的內容）；該文件另標示事件清單中多項「可阻擋」未驗證，我沿用，沒有重新核對。
@@ -1712,7 +1920,7 @@ Codex 的常駐指示是 `AGENTS.md`（見第 20.1 節的對照表）；本庫 [
 - **Codex 部分**只取自本庫 [CodeX-CLI](CodeX-CLI.md) 的兩處提及，我沒有搜尋 OpenAI 的官方頁面。
 - **不涵蓋**：每個事件的完整輸入輸出 schema、Agent SDK 的各語言 API 細節、hook 與沙箱的交互、企業端的 hook 管理與強制政策。
 
-### 56.7 Skill 與 Plugin（第 39 到 43 節）
+### 61.7 Skill 與 Plugin（第 39 到 43 節）
 
 - **沒有實測。** 我沒有建立或安裝過 plugin；比較表（第 40.3 節）、選擇圖（第 41 節）與對策（第 42 節）是整理與建議。
 - **Plugin 的結構、命名空間、manifest、發佈與強制啟用主要取自本庫**：[Claude-Plugin-Internal](Claude-Plugin-Internal.md)（✅ 官方文件在該文件標明的 2026-11-11）、[Claude-Context](Claude-Context.md) §六、[Claude-Code-Skills](Claude-Code-Skills.md)；我沒有重新核對官方頁面。
@@ -1722,7 +1930,7 @@ Codex 的常駐指示是 `AGENTS.md`（見第 20.1 節的對照表）；本庫 [
 - **Codex 部分**只取自本庫 [CodeX-CLI](CodeX-CLI.md)，我沒有搜尋 OpenAI 的官方頁面；Codex plugin 可以放哪些元件**未核對**。
 - **不涵蓋**：marketplace 的建立與維護細節、`claude plugin eval` 與 `validate` 的使用、LSP、output style 等其他元件、企業端的 plugin 管理政策細節（見本庫 Claude-Plugin-Internal §十一）。
 
-### 56.8 Skill 與 CLAUDE.md（第 44 到 48 節）
+### 61.8 Skill 與 CLAUDE.md（第 44 到 48 節）
 
 - **沒有實測。** 我沒有量測 CLAUDE.md 長度對遵守程度的影響，也沒有比較把規則放在 CLAUDE.md 與 skill 的實際效果；比較表（第 45.3 節）、選擇圖（第 46 節）與對策（第 47 節）是整理與建議。
 - **載入時機、位置、`paths:`、壓縮後行為、AGENTS.md 的規則主要取自本庫** [Claude-Context](Claude-Context.md)（✅ 官方文件在該文件標明的日期）與 [Claude-Code-Skills](Claude-Code-Skills.md)；我沒有重新核對官方頁面，版本與預設值（例如 AGENTS.md 的預設行為需要的 Claude Code 版本）請以現行官方文件為準。
@@ -1732,7 +1940,7 @@ Codex 的常駐指示是 `AGENTS.md`（見第 20.1 節的對照表）；本庫 [
 - **Codex 部分**只取自第 20.1 節（搜尋摘要）與本庫 Claude-Context §5.3；Codex 的階層、載入順序與大小限制**未核對**。
 - **不涵蓋**：auto memory 的細節（見第 11 到 17 節）、`claudeMdExcludes` 與組織管理的 CLAUDE.md 的部署、output style、CLAUDE.md 的寫作範本與自動產生（`/init`）。
 
-### 56.9 Skill 與 Memory（第 51 到 55 節）
+### 61.9 Skill 與 Memory（第 51 到 55 節）
 
 - **沒有實測。** 我沒有比較 skill 與記憶在實際使用中的效果，也沒有試過「記憶畢業成 skill」的流程；比較表（第 52.3 節）、選擇圖（第 53 節）與對策（第 54 節）是整理與建議。
 - **auto memory 的位置、載入、開關、與 CLAUDE.md 的關係、壓縮後與 subagent 的行為主要取自本庫** [Claude-Context](Claude-Context.md)（✅ 官方文件在該文件標明的日期）；我沒有重新核對官方頁面，版本與預設值請以現行官方文件為準。
@@ -1746,9 +1954,26 @@ Codex 的常駐指示是 `AGENTS.md`（見第 20.1 節的對照表）；本庫 [
 
 ---
 
-## 57. 參考
+### 61.10 Skill 與 Workflow（第 56 到 60 節）
 
-### 57.1 運作模式
+- **沒有實測。** 我沒有執行過任何 workflow，也沒有比較 skill 與 workflow 在實際任務中的結果、成本或穩定度；比較表（第 57.4 節）、選擇圖（第 58 節）與對策（第 59 節）是整理與建議。
+- **Claude Code workflows 頁面本次有開啟**，但是透過抓取工具回傳的**摘要**，不是我逐字核對全文；定義、啟動方式、確認提示、並行與總量上限、`/workflows` 操作、儲存位置、失敗恢復與可用性的說法取自該摘要，版本號與預設值請以現行官方頁面為準。
+- **狀態不明**：官方頁面本身沒有標 beta 或正式；搜尋摘要互相不一致（官方部落格稱正式推出、第三方文章稱研究預覽、更新日誌標 beta）；我沒有解決，標為【未驗證】。
+- **worktree 隔離不明**：本庫兩處整理不一致（Claude-Agent §1.4 一處寫各 agent 可選 worktree、一處寫檔案隔離為無），官方 workflows 頁面沒有把它當作功能說明；第 59 節要求不要假設有隔離。
+- **hook 是否對 workflow 內的 agent 觸發，我沒有查到**，第 58.3 節標為【未驗證】。
+- **「Skill 與 Workflow 搭配」（每個 agent 照同一份 skill 做事）是我的設計建議**，沒有查到官方做法，也沒有實測；是否能對 workflow 內的 agent 預載 skill，我沒有確認。
+- **「什麼時候該升級成 workflow」（第 58.2 節）是我的判斷準則**，不是官方規則。
+- **成本數字**：workflows 頁面的「Large workflow」門檻（超過 25 個 agent 或預估超過 150 萬 token）取自上述摘要；第 31.2 節的約 4 與 15 倍來自 Anthropic 的另一份描述，條件未核對；兩者不能直接比較。
+- **Codex 部分只引用本庫**（[CodeX-Agent](CodeX-Agent.md)：無內建對應）；我沒有搜尋 OpenAI 的官方頁面。
+- **通用 workflow（Anthropic 五種模式、圖與狀態機、n8n、LangGraph）只簡述**，沿用第 8 節與 [AI-Agent-Frameworks](AI-Agent-Frameworks.md) 的內容與限制，沒有重新核對。
+- **第三方資料只讀到搜尋摘要**（標題與摘錄），沒有開啟全文。
+- **不涵蓋**：workflow 腳本的撰寫語法與 API、`/workflow-authoring` 的使用細節、`/batch` 與 agent teams 的逐項比較（見 Claude-Agent）、各雲端平台上的差異。
+
+---
+
+## 62. 參考
+
+### 62.1 運作模式
 
 論文與原文（**搜尋結果摘要，我沒有開啟全文**）：
 
@@ -1772,7 +1997,7 @@ Codex 的常駐指示是 `AGENTS.md`（見第 20.1 節的對照表）；本庫 [
 
 本庫：[Agentic-Engineering](Agentic-Engineering.md)（Context、Harness、Loop、Graph）、[Claude-Agent](Claude-Agent.md)（平行工作方式與多 agent）、[CodeX-Agent](CodeX-Agent.md)、[Enterprise-AI-Integration](Enterprise-AI-Integration.md)（六個整合層次、權限階梯）、[Claude-Context](Claude-Context.md)、[Claude-Coredump-Agent](Claude-Coredump-Agent.md)、[Claude-Coredump-Code](Claude-Coredump-Code.md)。
 
-### 57.2 記憶規劃
+### 62.2 記憶規劃
 
 **【論文】（只讀到搜尋摘要）**
 
@@ -1795,7 +2020,7 @@ Codex 的常駐指示是 `AGENTS.md`（見第 20.1 節的對照表）；本庫 [
 
 - [Claude-Context](Claude-Context.md)、[Enterprise-Knowledge-Base](Enterprise-Knowledge-Base.md)、[Claude-Coredump-Wiki](Claude-Coredump-Wiki.md)、[Agentic-Engineering](Agentic-Engineering.md)、[Long-Context-Note](Long-Context-Note.md)
 
-### 57.3 Skill 與 MCP
+### 62.3 Skill 與 MCP
 
 **【官方】（只讀到搜尋摘要）**
 
@@ -1815,7 +2040,7 @@ Codex 的常駐指示是 `AGENTS.md`（見第 20.1 節的對照表）；本庫 [
 
 - [Claude-Context](Claude-Context.md) §六、[Claude-Code-Skills](Claude-Code-Skills.md)、[Claude-Code-CLI](Claude-Code-CLI.md) 十八、[Enterprise-AI-Integration](Enterprise-AI-Integration.md) 六、[Claude-Plugin-Internal](Claude-Plugin-Internal.md)、[CodeX-CLI](CodeX-CLI.md)
 
-### 57.4 RAG 與 Skill
+### 62.4 RAG 與 Skill
 
 **【論文】（只讀到搜尋摘要）**
 
@@ -1834,7 +2059,7 @@ Codex 的常駐指示是 `AGENTS.md`（見第 20.1 節的對照表）；本庫 [
 
 - [Enterprise-AI-Integration](Enterprise-AI-Integration.md) §五、§6.2、[Enterprise-Knowledge-Base](Enterprise-Knowledge-Base.md) §5.3、[Post-Training](Post-Training.md)、[Long-Context-Note](Long-Context-Note.md)
 
-### 57.5 Skill 與 Subagent
+### 62.5 Skill 與 Subagent
 
 **【官方】（只讀到搜尋摘要）**
 
@@ -1846,7 +2071,7 @@ Codex 的常駐指示是 `AGENTS.md`（見第 20.1 節的對照表）；本庫 [
 
 - [Claude-Context](Claude-Context.md) §5.6、§6、[Claude-Agent](Claude-Agent.md) §1.1、[Claude-Plugin-Internal](Claude-Plugin-Internal.md) §五、[Claude-Code-CLI](Claude-Code-CLI.md)、[Claude-Code-Skills](Claude-Code-Skills.md)、[CodeX-Agent](CodeX-Agent.md)
 
-### 57.6 Skill 與 Hook
+### 62.6 Skill 與 Hook
 
 **【官方】（只讀到搜尋摘要）**
 
@@ -1862,7 +2087,7 @@ Codex 的常駐指示是 `AGENTS.md`（見第 20.1 節的對照表）；本庫 [
 
 - [Claude-Code-CLI](Claude-Code-CLI.md) 十七、[Claude-Context](Claude-Context.md) §六、[Claude-Plugin-Internal](Claude-Plugin-Internal.md) §九、[Claude-React](Claude-React.md) §5、[Claude-Code-Skills](Claude-Code-Skills.md)、[Agentic-Engineering](Agentic-Engineering.md)、[CodeX-CLI](CodeX-CLI.md)
 
-### 57.7 Skill 與 Plugin
+### 62.7 Skill 與 Plugin
 
 **【官方】（只讀到搜尋摘要）**
 
@@ -1878,7 +2103,7 @@ Codex 的常駐指示是 `AGENTS.md`（見第 20.1 節的對照表）；本庫 [
 
 - [Claude-Plugin-Internal](Claude-Plugin-Internal.md)、[Claude-Context](Claude-Context.md) §六、[Claude-Code-Skills](Claude-Code-Skills.md)、[Claude-Code-CLI](Claude-Code-CLI.md)、[CodeX-CLI](CodeX-CLI.md) 十二
 
-### 57.8 Skill 與 CLAUDE.md
+### 62.8 Skill 與 CLAUDE.md
 
 **【官方】（只讀到搜尋摘要）**
 
@@ -1894,7 +2119,7 @@ Codex 的常駐指示是 `AGENTS.md`（見第 20.1 節的對照表）；本庫 [
 
 - [Claude-Context](Claude-Context.md) §二、§四、§五、§六、[Claude-Code-Skills](Claude-Code-Skills.md)、[Claude-Plugin-Internal](Claude-Plugin-Internal.md) §一、[Agentic-Engineering](Agentic-Engineering.md)、[CodeX-CLI](CodeX-CLI.md)
 
-### 57.9 Skill 與 Memory
+### 62.9 Skill 與 Memory
 
 **【官方】（只讀到搜尋摘要）**
 
@@ -1908,3 +2133,20 @@ Codex 的常駐指示是 `AGENTS.md`（見第 20.1 節的對照表）；本庫 [
 **【本庫】**
 
 - 第 11 到 17 節、[Claude-Context](Claude-Context.md) §四、§五、[Claude-Code-Skills](Claude-Code-Skills.md)、[Enterprise-Knowledge-Base](Enterprise-Knowledge-Base.md)、[Agentic-Engineering](Agentic-Engineering.md)
+
+### 62.10 Skill 與 Workflow
+
+**【官方】**
+
+- [Run workflows（Claude Code Docs）](https://code.claude.com/docs/en/workflows)（本次有開啟，經抓取工具摘要）
+- [Introducing dynamic workflows in Claude Code（Claude 部落格）](https://claude.com/blog/introducing-dynamic-workflows-in-claude-code)（只讀到搜尋摘要）
+- [Dynamic workflows（Claude 更新日誌）](https://claude.com/changelog/claude-code-dynamic-workflows)（只讀到搜尋結果標題）
+- Anthropic〈Building effective agents〉：見第 62.1 節
+
+**【第三方】（搜尋結果摘要，沒有開啟全文）**
+
+- [Dynamic workflows in Claude Code（InfoQ）](https://infoq.com/news/2026/06/dynamic-workflows-claude-code)
+
+**【本庫】**
+
+- 第 8 節、[Claude-Agent](Claude-Agent.md) §1.4 與 §2、[Claude-Code-CLI](Claude-Code-CLI.md)、[Claude-Context](Claude-Context.md) §六、[Claude-Plugin-Internal](Claude-Plugin-Internal.md)、[CodeX-Agent](CodeX-Agent.md)、[AI-Agent-Frameworks](AI-Agent-Frameworks.md)

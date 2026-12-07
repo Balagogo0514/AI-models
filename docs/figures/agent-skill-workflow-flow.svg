@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 620" role="img" aria-labelledby="t d">
+  <title id="t">Dynamic Workflow 怎麼跑：從描述任務到儲存成指令</title>
+  <desc id="d">Claude Code Dynamic Workflow 的執行流程。第一步，你描述任務，用 deep-research 指令、在提示中要求使用 workflow，或開啟 ultracode effort。第二步，Claude 寫一份 JavaScript 腳本。第三步，確認提示：依權限模式而定，預設與 accept edits 模式每次會問，Auto 模式只問第一次，Bypass 模式與非互動執行不問。第四步，runtime 在背景執行腳本，你的 session 仍可使用；用 workflows 指令可以檢視進度、暫停、恢復、停止。第五步，腳本派出多個 subagent，預設最多同時 16 個，單次執行最多 1000 次 agent 呼叫；中間結果存在腳本變數。第六步，最後彙整成一個結果回到你的 session。第七步，可以把腳本存成專案或個人的指令，之後用斜線加名稱再次叫用。資料來自本庫與官方 workflows 頁面的摘要，沒有實測。</desc>
+  <style>
+    svg { --bg:#ffffff; --fg:#1c2330; --muted:#5b6678; --line:#c9cfda; --accent:#2f5fd0; --warn:#b4531a; --good:#1f7a4d; }
+    @media (prefers-color-scheme: dark) {
+      svg { --bg:#161b22; --fg:#e6e9ef; --muted:#9aa4b5; --line:#39414f; --accent:#8fb0ff; --warn:#e5a06a; --good:#5cc796; }
+    }
+    text { font-family: "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif; fill: var(--fg); font-size: 12.5px; }
+    .m { fill: var(--muted); }
+    .s { fill: var(--muted); font-size: 11px; }
+    .n { font-size: 11.5px; }
+    .b { font-weight: 700; }
+    .t { font-size: 15px; font-weight: 700; }
+    .mono { font-variant-ligatures: none; font-family: "JetBrains Mono",ui-monospace,"SF Mono",Consolas,monospace; font-size: 11.5px; }
+    .frame { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+    .box { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+    .acc { fill: var(--accent); fill-opacity: .12; stroke: var(--accent); stroke-width: 1.2; }
+    .bad { fill: var(--warn); fill-opacity: .12; stroke: var(--warn); stroke-width: 1.2; }
+    .good { fill: var(--good); fill-opacity: .12; stroke: var(--good); stroke-width: 1.2; }
+    .zone { fill: var(--accent); fill-opacity: .05; stroke: var(--line); stroke-width: 1.2; stroke-dasharray: 5 4; }
+    .dash { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 5 4; }
+    .hd { fill: var(--accent); fill-opacity: .14; }
+    .ln { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+    .ar { fill: var(--muted); }
+    .rule { stroke: var(--line); stroke-width: 1; }
+    .dotf { fill: var(--accent); } .dote { fill: none; stroke: var(--muted); stroke-width: 1.3; }
+  </style>
+  <defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="ar" d="M0,0 L8,4 L0,8 z"/></marker></defs>
+  <rect class="frame" x="0.6" y="0.6" width="638.8" height="618.8" rx="12"/>
+  <text class="t" x="320" y="28" text-anchor="middle">Dynamic Workflow 怎麼跑（依官方說明整理）</text>
+  <rect class="box" x="40.0" y="48.0" width="300" height="44" rx="8"/>
+  <text x="190" y="66" text-anchor="middle">① 你描述任務</text>
+  <text x="190" y="82" text-anchor="middle">/deep-research、提示帶 workflow、ultracode</text>
+  <rect class="acc" x="40.0" y="124.0" width="300" height="44" rx="8"/>
+  <text x="190" y="142" text-anchor="middle">② Claude 寫一份 JavaScript 腳本</text>
+  <text x="190" y="158" text-anchor="middle">腳本是程式碼，不是對話</text>
+  <rect class="box" x="40.0" y="200.0" width="300" height="44" rx="8"/>
+  <text x="190" y="218" text-anchor="middle">③ 確認提示（依權限模式）</text>
+  <text x="190" y="234" text-anchor="middle">可先檢視原始腳本再決定</text>
+  <rect class="good" x="40.0" y="276.0" width="300" height="44" rx="8"/>
+  <text x="190" y="294" text-anchor="middle">④ runtime 在背景執行腳本</text>
+  <text x="190" y="310" text-anchor="middle">session 仍可使用；/workflows 檢視進度</text>
+  <rect class="good" x="40.0" y="352.0" width="300" height="44" rx="8"/>
+  <text x="190" y="370" text-anchor="middle">⑤ 腳本派出多個 subagent</text>
+  <text x="190" y="386" text-anchor="middle">中間結果存在腳本變數</text>
+  <rect class="good" x="40.0" y="428.0" width="300" height="44" rx="8"/>
+  <text x="190" y="446" text-anchor="middle">⑥ 彙整成一個結果</text>
+  <text x="190" y="462" text-anchor="middle">回到你的 session</text>
+  <rect class="box" x="40.0" y="504.0" width="300" height="44" rx="8"/>
+  <text x="190" y="522" text-anchor="middle">⑦ 可存成指令</text>
+  <text x="190" y="538" text-anchor="middle">之後用 /名稱 再叫用</text>
+  <path class="ln" d="M190.0,92.0 L190.0,124.0" marker-end="url(#a)"/>
+  <path class="ln" d="M190.0,168.0 L190.0,200.0" marker-end="url(#a)"/>
+  <path class="ln" d="M190.0,244.0 L190.0,276.0" marker-end="url(#a)"/>
+  <path class="ln" d="M190.0,320.0 L190.0,352.0" marker-end="url(#a)"/>
+  <path class="ln" d="M190.0,396.0 L190.0,428.0" marker-end="url(#a)"/>
+  <path class="ln" d="M190.0,472.0 L190.0,504.0" marker-end="url(#a)"/>
+  <rect class="box" x="356" y="52" width="268" height="112" rx="8"/>
+  <text class="n b" x="368" y="74">啟動方式</text>
+  <text class="n m" x="368" y="94">/deep-research &lt;問題&gt;</text>
+  <text class="n m" x="368" y="112">提示帶 workflow 或 ultracode</text>
+  <text class="n m" x="368" y="130">/effort ultracode：整個 session</text>
+  <text class="n m" x="368" y="148">-p 模式不會觸發關鍵字</text>
+  <rect class="bad" x="356" y="204" width="268" height="112" rx="8"/>
+  <text class="n b" x="368" y="226">確認提示依權限模式</text>
+  <text class="n m" x="368" y="246">預設、accept edits：每次問</text>
+  <text class="n m" x="368" y="264">Auto：第一次問</text>
+  <text class="n m" x="368" y="282">Bypass、-p、Agent SDK：不問</text>
+  <text class="n m" x="368" y="300">不問不等於沒有風險</text>
+  <rect class="box" x="356" y="340" width="268" height="112" rx="8"/>
+  <text class="n b" x="368" y="362">規模與控制</text>
+  <text class="n m" x="368" y="382">預設最多同時 16 個 agent</text>
+  <text class="n m" x="368" y="400">單次最多 1,000 次 agent() 呼叫</text>
+  <text class="n m" x="368" y="418">/workflows：暫停、恢復、停止</text>
+  <text class="n m" x="368" y="436">也可重啟單一 agent</text>
+  <rect class="box" x="356" y="478" width="268" height="92" rx="8"/>
+  <text class="n b" x="368" y="500">儲存位置</text>
+  <text class="n m" x="368" y="520">.claude/workflows/（專案）</text>
+  <text class="n m" x="368" y="538">~/.claude/workflows/（個人）</text>
+  <text class="n m" x="368" y="556">存下來的是腳本，不是 SKILL.md</text>
+  <text class="s" x="320" y="604" text-anchor="middle">依本庫與官方 workflows 頁面摘要整理；沒有實測</text>
+</svg>
