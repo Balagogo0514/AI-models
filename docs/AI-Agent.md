@@ -298,6 +298,8 @@ Anthropic 列出的五種工作流程模式（【官方】，搜尋結果摘錄�
 
 這與 [Agentic-Engineering](Agentic-Engineering.md) 的 **Graph Engineering** 是同一個方向：它適合多步驟、長時間、需人工核准或有成本與安全限制的任務（【本庫】）。
 
+LangChain、LangGraph 與 n8n 各自是什麼、差在哪裡、什麼時候選哪個，見 [AI-Agent-Frameworks](AI-Agent-Frameworks.md)。
+
 ---
 
 ## 9. 比較與選擇

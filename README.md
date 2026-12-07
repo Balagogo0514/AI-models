@@ -38,6 +38,7 @@ AI 模型、Agent 工程與開發工具的中文筆記集，涵蓋模型原理�
 | [Codex CLI](docs/CodeX-CLI.md) | OpenAI Codex CLI 的指令、sandbox、approval、設定的完整參考 |
 | [Codex 多 Agent 與 Code Review](docs/CodeX-Agent.md) | Codex 的 Subagents、Cloud、`codex exec` 平行與 code review 做法 |
 | [Python + OpenAI coredump 分析 Agent](docs/OpenAI-Python-Agent.md) | 以 Python 控制的 coredump 自動分析流程設計 |
+| [LangChain、LangGraph 與 n8n：差異與怎麼選](docs/AI-Agent-Frameworks.md) | 三者不在同一層：LangChain（元件與 agent 建構，`create_agent` 跑在 LangGraph 上）、LangGraph（有狀態、可暫停續跑的編排執行期）、n8n（流程自動化平台，含人工核准與授權注意事項）；加上第四個選項「自寫迴圈或 Claude Agent SDK」；逐項比較、決策圖、n8n 在外層搭配 orchestrator 的架構、誤解與風險；官方頁面讀不到，只用搜尋摘要，沒有實測 |
 | [Claude coredump 自動分析：工具選型](docs/Claude-Coredump-Agent.md) | 開發 coredump auto parser 時，Claude Code、n8n、LangChain、Claude SDK 等工具各自的角色、建議架構、成本估算與槓桿、訂閱／setup-token／API key／月度 credits 的差異、限制與決策、Jira 事件整合（含是否需要 n8n、Python 常駐服務、只用 Claude Code）、安全邊界與導入順序；區分官方、本庫設計與推論 |
 | [Claude coredump parser 最小實作計畫](docs/Claude-Coredump-MVP.md) | 階段 0 到 2：案例集、用 Claude Code 互動驗證、Python ＋ Messages API 最小版本（3 個唯讀工具、CaseBudget、報告 schema、評測 harness）、驗收與閘門決策；不給準確率門檻，區分官方、本庫設計與推論 |
 | [Claude coredump parser 範例程式碼](docs/Claude-Coredump-Code.md) | Jira webhook 到 Claude 工具迴圈再回寫 Jira 的可執行 Python 範例（約 660 行、24 個測試）；用真實 gdb 與 mock 驗證，標明未測真實 Jira 與 Claude API |

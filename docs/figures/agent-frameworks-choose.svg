@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 610" role="img" aria-labelledby="t d">
+  <title id="t">LangChain、LangGraph、n8n 或不用框架：怎麼選</title>
+  <desc id="d">依需求選擇。流程固定，主要是串 API、觸發與通知：n8n，或簡單腳本。非工程師要調整流程、要連很多 SaaS：n8n。一個 agent 加幾個工具，單次完成：LangChain 的 create_agent，或直接用模型 API 或 Agent SDK。多步驟、有分支與迴圈、要暫停等人批准、失敗後要續跑：LangGraph。團隊已熟 LangGraph：可以用它取代自寫狀態機，但預算與權限仍要在工具層強制。要 Claude Code 那套迴圈、內建工具與 hooks，用在自己的服務：Claude Agent SDK。預算、權限、稽核要硬性強制：自寫 orchestrator，在工具層強制。還在做原型：先用最簡單的做法，需要時才加框架。這是設計建議，沒有實測。</desc>
+  <style>
+    svg { --bg:#ffffff; --fg:#1c2330; --muted:#5b6678; --line:#c9cfda; --accent:#2f5fd0; --warn:#b4531a; --good:#1f7a4d; }
+    @media (prefers-color-scheme: dark) {
+      svg { --bg:#161b22; --fg:#e6e9ef; --muted:#9aa4b5; --line:#39414f; --accent:#8fb0ff; --warn:#e5a06a; --good:#5cc796; }
+    }
+    text { font-family: "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif; fill: var(--fg); font-size: 12.5px; }
+    .m { fill: var(--muted); }
+    .s { fill: var(--muted); font-size: 11px; }
+    .n { font-size: 11.5px; }
+    .b { font-weight: 700; }
+    .t { font-size: 15px; font-weight: 700; }
+    .mono { font-variant-ligatures: none; font-family: "JetBrains Mono",ui-monospace,"SF Mono",Consolas,monospace; font-size: 11.5px; }
+    .frame { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+    .box { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+    .acc { fill: var(--accent); fill-opacity: .12; stroke: var(--accent); stroke-width: 1.2; }
+    .bad { fill: var(--warn); fill-opacity: .12; stroke: var(--warn); stroke-width: 1.2; }
+    .good { fill: var(--good); fill-opacity: .12; stroke: var(--good); stroke-width: 1.2; }
+    .zone { fill: var(--accent); fill-opacity: .05; stroke: var(--line); stroke-width: 1.2; stroke-dasharray: 5 4; }
+    .dash { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 5 4; }
+    .hd { fill: var(--accent); fill-opacity: .14; }
+    .ln { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+    .ar { fill: var(--muted); }
+    .rule { stroke: var(--line); stroke-width: 1; }
+    .dotf { fill: var(--accent); } .dote { fill: none; stroke: var(--muted); stroke-width: 1.3; }
+  </style>
+  <defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="ar" d="M0,0 L8,4 L0,8 z"/></marker></defs>
+  <rect class="frame" x="0.6" y="0.6" width="638.8" height="608.8" rx="12"/>
+  <text class="t" x="320" y="28" text-anchor="middle">框架還是自己寫：怎麼選（設計建議）</text>
+  <rect class="box" x="24" y="44" width="250" height="56" rx="8"/>
+  <text class="n" x="34" y="68">流程固定，主要是串 API、</text>
+  <text class="n" x="34" y="85">觸發與通知</text>
+  <path class="ln" d="M274.0,72.0 L300.0,72.0" marker-end="url(#a)"/>
+  <rect class="acc" x="302" y="44" width="314" height="56" rx="8"/>
+  <text class="n b" x="312" y="68">n8n，或簡單腳本</text>
+  <text class="n m" x="312" y="85">不需要 agent 框架</text>
+  <rect class="box" x="24" y="110" width="250" height="56" rx="8"/>
+  <text class="n" x="34" y="134">非工程師要調整流程，</text>
+  <text class="n" x="34" y="151">要連很多 SaaS</text>
+  <path class="ln" d="M274.0,138.0 L300.0,138.0" marker-end="url(#a)"/>
+  <rect class="acc" x="302" y="110" width="314" height="56" rx="8"/>
+  <text class="n b" x="312" y="134">n8n</text>
+  <text class="n m" x="312" y="151">低程式碼，有人工核准步驟</text>
+  <rect class="box" x="24" y="176" width="250" height="56" rx="8"/>
+  <text class="n" x="34" y="200">一個 agent 加幾個工具，</text>
+  <text class="n" x="34" y="217">單次完成</text>
+  <path class="ln" d="M274.0,204.0 L300.0,204.0" marker-end="url(#a)"/>
+  <rect class="box" x="302" y="176" width="314" height="56" rx="8"/>
+  <text class="n b" x="312" y="200">LangChain 的 create_agent</text>
+  <text class="n m" x="312" y="217">或直接用模型 API／Agent SDK</text>
+  <rect class="box" x="24" y="242" width="250" height="56" rx="8"/>
+  <text class="n" x="34" y="266">多步驟、有分支與迴圈、</text>
+  <text class="n" x="34" y="283">要暫停等人批准、失敗後續跑</text>
+  <path class="ln" d="M274.0,270.0 L300.0,270.0" marker-end="url(#a)"/>
+  <rect class="good" x="302" y="242" width="314" height="56" rx="8"/>
+  <text class="n b" x="312" y="266">LangGraph</text>
+  <text class="n m" x="312" y="283">狀態、checkpoint、暫停與續跑</text>
+  <rect class="box" x="24" y="308" width="250" height="56" rx="8"/>
+  <text class="n" x="34" y="341">團隊已熟 LangGraph</text>
+  <path class="ln" d="M274.0,336.0 L300.0,336.0" marker-end="url(#a)"/>
+  <rect class="good" x="302" y="308" width="314" height="56" rx="8"/>
+  <text class="n b" x="312" y="332">可取代自寫狀態機</text>
+  <text class="n m" x="312" y="349">預算與權限仍在工具層強制</text>
+  <rect class="box" x="24" y="374" width="250" height="56" rx="8"/>
+  <text class="n" x="34" y="398">要 Claude Code 的迴圈、</text>
+  <text class="n" x="34" y="415">工具與 hooks，用在自己的服務</text>
+  <path class="ln" d="M274.0,402.0 L300.0,402.0" marker-end="url(#a)"/>
+  <rect class="box" x="302" y="374" width="314" height="56" rx="8"/>
+  <text class="n b" x="312" y="398">Claude Agent SDK</text>
+  <text class="n m" x="312" y="415">函式庫形式</text>
+  <rect class="box" x="24" y="440" width="250" height="56" rx="8"/>
+  <text class="n" x="34" y="464">預算、權限、稽核</text>
+  <text class="n" x="34" y="481">要硬性強制</text>
+  <path class="ln" d="M274.0,468.0 L300.0,468.0" marker-end="url(#a)"/>
+  <rect class="bad" x="302" y="440" width="314" height="56" rx="8"/>
+  <text class="n b" x="312" y="464">自寫 orchestrator</text>
+  <text class="n m" x="312" y="481">在工具層強制，框架不替你做</text>
+  <rect class="box" x="24" y="506" width="250" height="56" rx="8"/>
+  <text class="n" x="34" y="539">還在做原型</text>
+  <path class="ln" d="M274.0,534.0 L300.0,534.0" marker-end="url(#a)"/>
+  <rect class="box" x="302" y="506" width="314" height="56" rx="8"/>
+  <text class="n b" x="312" y="530">先用最簡單的做法</text>
+  <text class="n m" x="312" y="547">需要時才加框架</text>
+  <text class="s" x="320" y="596" text-anchor="middle">依設計整理的建議；沒有實測，實際取捨依團隊與風險而定</text>
+</svg>
