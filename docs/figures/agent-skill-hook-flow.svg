@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 600" role="img" aria-labelledby="t d">
+  <title id="t">Hook 在 agent 迴圈的哪些時間點觸發</title>
+  <desc id="d">Hook 觸發的時間點，依本庫整理的事件表。Session 開始時有 SessionStart。使用者送出提示時有 UserPromptSubmit，可阻擋。模型決定下一步；Skill 在這裡由模型依描述決定載入，是建議，不是強制。工具執行前有 PreToolUse，可阻擋，也可放行、拒絕或要求確認。工具執行。工具成功後有 PostToolUse，不可阻擋，可補充 context 或自動 lint；失敗後有 PostToolUseFailure。這一段是迴圈，直到模型沒有更多工具呼叫。模型完成回應時有 Stop，可阻擋，也就是要求繼續，例如測試沒過就回傳 block 讓 Claude 繼續修。最後 SessionEnd。這是依本庫整理的時序圖，事件清單與可阻擋與否以現行官方文件為準。</desc>
+  <style>
+    svg { --bg:#ffffff; --fg:#1c2330; --muted:#5b6678; --line:#c9cfda; --accent:#2f5fd0; --warn:#b4531a; --good:#1f7a4d; }
+    @media (prefers-color-scheme: dark) {
+      svg { --bg:#161b22; --fg:#e6e9ef; --muted:#9aa4b5; --line:#39414f; --accent:#8fb0ff; --warn:#e5a06a; --good:#5cc796; }
+    }
+    text { font-family: "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif; fill: var(--fg); font-size: 12.5px; }
+    .m { fill: var(--muted); }
+    .s { fill: var(--muted); font-size: 11px; }
+    .n { font-size: 11.5px; }
+    .b { font-weight: 700; }
+    .t { font-size: 15px; font-weight: 700; }
+    .mono { font-variant-ligatures: none; font-family: "JetBrains Mono",ui-monospace,"SF Mono",Consolas,monospace; font-size: 11.5px; }
+    .frame { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+    .box { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+    .acc { fill: var(--accent); fill-opacity: .12; stroke: var(--accent); stroke-width: 1.2; }
+    .bad { fill: var(--warn); fill-opacity: .12; stroke: var(--warn); stroke-width: 1.2; }
+    .good { fill: var(--good); fill-opacity: .12; stroke: var(--good); stroke-width: 1.2; }
+    .zone { fill: var(--accent); fill-opacity: .05; stroke: var(--line); stroke-width: 1.2; stroke-dasharray: 5 4; }
+    .dash { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 5 4; }
+    .hd { fill: var(--accent); fill-opacity: .14; }
+    .ln { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+    .ar { fill: var(--muted); }
+    .rule { stroke: var(--line); stroke-width: 1; }
+    .dotf { fill: var(--accent); } .dote { fill: none; stroke: var(--muted); stroke-width: 1.3; }
+  </style>
+  <defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="ar" d="M0,0 L8,4 L0,8 z"/></marker></defs>
+  <rect class="frame" x="0.6" y="0.6" width="638.8" height="598.8" rx="12"/>
+  <text class="t" x="320" y="28" text-anchor="middle">Hook 在 agent 迴圈的觸發時間點</text>
+  <rect class="box" x="35.0" y="52.0" width="230" height="36" rx="8"/>
+  <text x="150" y="66" text-anchor="middle">SessionStart</text>
+  <text x="150" y="82" text-anchor="middle">session 開始或恢復</text>
+  <rect class="acc" x="35.0" y="114.0" width="230" height="40" rx="8"/>
+  <text x="150" y="130" text-anchor="middle">UserPromptSubmit</text>
+  <text x="150" y="146" text-anchor="middle">使用者送出提示（可阻擋）</text>
+  <rect class="box" x="35.0" y="184.0" width="230" height="40" rx="8"/>
+  <text x="150" y="200" text-anchor="middle">模型決定下一步</text>
+  <text x="150" y="216" text-anchor="middle">想：要不要呼叫工具</text>
+  <rect class="acc" x="35.0" y="254.0" width="230" height="40" rx="8"/>
+  <text class="b" x="150" y="270" text-anchor="middle">PreToolUse</text>
+  <text x="150" y="286" text-anchor="middle">工具執行前（可阻擋）</text>
+  <rect class="box" x="35.0" y="326.0" width="230" height="36" rx="8"/>
+  <text x="150" y="348" text-anchor="middle">工具執行</text>
+  <rect class="acc" x="35.0" y="394.0" width="230" height="40" rx="8"/>
+  <text x="150" y="410" text-anchor="middle">PostToolUse</text>
+  <text x="150" y="426" text-anchor="middle">成功後（不可阻擋）</text>
+  <rect class="acc" x="35.0" y="474.0" width="230" height="40" rx="8"/>
+  <text class="b" x="150" y="490" text-anchor="middle">Stop</text>
+  <text x="150" y="506" text-anchor="middle">完成回應時（可要求繼續）</text>
+  <rect class="box" x="35.0" y="544.0" width="230" height="36" rx="8"/>
+  <text x="150" y="566" text-anchor="middle">SessionEnd</text>
+  <path class="ln" d="M150.0,88.0 L150.0,114.0" marker-end="url(#a)"/>
+  <path class="ln" d="M150.0,154.0 L150.0,184.0" marker-end="url(#a)"/>
+  <path class="ln" d="M150.0,224.0 L150.0,254.0" marker-end="url(#a)"/>
+  <path class="ln" d="M150.0,294.0 L150.0,326.0" marker-end="url(#a)"/>
+  <path class="ln" d="M150.0,362.0 L150.0,394.0" marker-end="url(#a)"/>
+  <path class="ln" d="M150.0,434.0 L150.0,474.0" marker-end="url(#a)"/>
+  <path class="ln" d="M150.0,514.0 L150.0,544.0" marker-end="url(#a)"/>
+  <path class="dash" d="M265.0,414.0 L292.0,414.0 L292.0,204.0 L265.0,204.0" marker-end="url(#a)"/>
+  <text class="s" x="300" y="312">有工具呼叫就</text>
+  <text class="s" x="300" y="326">繼續迴圈</text>
+  <path class="dash" d="M265.0,134.0 L338.0,134.0"/>
+  <rect class="box" x="338" y="112" width="290" height="44" rx="8"/>
+  <text class="n b" x="350" y="131">exit 2 或 decision: block</text>
+  <text class="n m" x="350" y="148">可擋下這次提交</text>
+  <rect class="good" x="338" y="182" width="290" height="44" rx="8"/>
+  <text class="n b" x="350" y="201">Skill 在這裡</text>
+  <text class="n m" x="350" y="218">模型依描述決定載入（建議，不強制）</text>
+  <path class="dash" d="M265.0,274.0 L338.0,274.0"/>
+  <rect class="box" x="338" y="252" width="290" height="44" rx="8"/>
+  <text class="n b" x="350" y="271">可放行、拒絕或要求確認</text>
+  <text class="n m" x="350" y="288">原因會回饋給模型</text>
+  <rect class="box" x="338" y="392" width="290" height="44" rx="8"/>
+  <text class="n b" x="350" y="411">工具已經執行，來不及擋</text>
+  <text class="n m" x="350" y="428">可補充 context、自動 lint</text>
+  <path class="dash" d="M265.0,494.0 L338.0,494.0"/>
+  <rect class="box" x="338" y="472" width="290" height="44" rx="8"/>
+  <text class="n b" x="350" y="491">例：測試沒過就回傳 block</text>
+  <text class="n m" x="350" y="508">讓 Claude 繼續修，通過才停</text>
+  <text class="s" x="320" y="594"></text>
+</svg>
