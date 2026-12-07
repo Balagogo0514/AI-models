@@ -1,13 +1,14 @@
-# AI Agent：運作模式、記憶規劃、Skill／MCP、RAG 與 Subagent
+# AI Agent：運作模式、記憶規劃、Skill 與 MCP／RAG／Subagent／Hook
 
 > 資料日期：2026-12-06  
-> 範圍：LLM agent 的五個設計面向。**第 1 到 10 節：運作模式**，推理與行動怎麼組合：ReAct 與它的前後左右，包含推理強化、先規劃、反思與修正、搜尋、程式碼當行動，以及系統層的工作流程、多 agent 與圖。**第 11 到 17 節：記憶規劃**，要記什麼、放在哪一層、怎麼寫入與取用、怎麼更新與遺忘、風險。**第 18 到 23 節：Skill 與 MCP**，兩者的差異、運作方式、怎麼選與搭配、風險。**第 24 到 28 節：RAG 與 Skill**，兩者的差異、比較、怎麼選與搭配、風險，以及 RAG、Skill、MCP 放在一起看。**第 29 到 33 節：Skill 與 Subagent**，兩者的差異、運作方式、比較、怎麼選與搭配、風險，以及 RAG、Skill、MCP、Subagent 四者放在一起看。不是產品清單，產品與平行工作方式見 [Claude-Agent](Claude-Agent.md)；也**不是**硬體記憶體（GPU／RAM）的容量估算，那部分見 [Enterprise-AI-Integration](Enterprise-AI-Integration.md) §7.5 與 [Transformer-Attention](Transformer-Attention.md)。  
-> 讀法：**【論文】** 取自論文的搜尋結果摘要（**我沒有開啟論文全文**）；**【官方】** 取自 Anthropic、MCP 規格網站或 OpenAI 官方文件的搜尋結果摘錄（**沒有開啟完整頁面**），或 claude-api 技能文件；**【第三方】** 取自 OWASP、Snyk 與部落格等非廠商文章的搜尋結果摘要（**沒有開啟全文**）；**【本庫】** 取自本庫已整理的文件；**【實測】** 是在本庫工作區真的跑過的指令與輸出（只有第 2.2 節的例子）；**【整理】** 是我的歸納與比較；**【建議】** 是我的設計建議，**沒有實測**；**【推論】** 是我的類推；**【未驗證】** 是我憑記憶寫的，沒有查證。  
+> 範圍：LLM agent 的六個設計面向。**第 1 到 10 節：運作模式**，推理與行動怎麼組合：ReAct 與它的前後左右，包含推理強化、先規劃、反思與修正、搜尋、程式碼當行動，以及系統層的工作流程、多 agent 與圖。**第 11 到 17 節：記憶規劃**，要記什麼、放在哪一層、怎麼寫入與取用、怎麼更新與遺忘、風險。**第 18 到 23 節：Skill 與 MCP**，兩者的差異、運作方式、怎麼選與搭配、風險。**第 24 到 28 節：RAG 與 Skill**，兩者的差異、比較、怎麼選與搭配、風險，以及 RAG、Skill、MCP 放在一起看。**第 29 到 33 節：Skill 與 Subagent**，兩者的差異、運作方式、比較、怎麼選與搭配、風險，以及 RAG、Skill、MCP、Subagent 四者放在一起看。**第 34 到 38 節：Skill 與 Hook**，兩者的差異（建議與強制）、運作方式、比較、怎麼選與搭配、風險，以及五者放在一起看。不是產品清單，產品與平行工作方式見 [Claude-Agent](Claude-Agent.md)；也**不是**硬體記憶體（GPU／RAM）的容量估算，那部分見 [Enterprise-AI-Integration](Enterprise-AI-Integration.md) §7.5 與 [Transformer-Attention](Transformer-Attention.md)。  
+> 讀法：**【論文】** 取自論文的搜尋結果摘要（**我沒有開啟論文全文**）；**【官方】** 取自 Anthropic、MCP 規格網站或 OpenAI 官方文件的搜尋結果摘錄（**沒有開啟完整頁面**），或 claude-api 技能文件；**【第三方】** 取自 OWASP、Snyk、BeyondTrust、Palo Alto Networks 與部落格等非廠商文章的搜尋結果摘要（**沒有開啟全文**）；**【本庫】** 取自本庫已整理的文件；**【實測】** 是在本庫工作區真的跑過的指令與輸出（只有第 2.2 節的例子）；**【整理】** 是我的歸納與比較；**【建議】** 是我的設計建議，**沒有實測**；**【推論】** 是我的類推；**【未驗證】** 是我憑記憶寫的，沒有查證。  
 > ⚠️ **運作模式部分**：「所有模式」做不到，這裡收的是文獻與實務上常被命名的模式，不保證完整；**各模式沒有跨模式的實測比較**，論文數字都是**當時模型與基準**的結果，不能直接搬到現在的模型。  
-> ⚠️ **記憶規劃部分**：沒有跑過任何記憶系統的實驗，規劃步驟、決策圖與風險對策都是依文獻與本庫已有內容整理的設計建議；產品功能（memory tool、context editing、compaction）變動快，名稱、beta 標頭與是否正式推出請以[官方文件](https://platform.claude.com/docs)為準，我查到的資料之間**有不一致**（見第 34.2 節）。  
+> ⚠️ **記憶規劃部分**：沒有跑過任何記憶系統的實驗，規劃步驟、決策圖與風險對策都是依文獻與本庫已有內容整理的設計建議；產品功能（memory tool、context editing、compaction）變動快，名稱、beta 標頭與是否正式推出請以[官方文件](https://platform.claude.com/docs)為準，我查到的資料之間**有不一致**（見第 39.2 節）。  
 > ⚠️ **Skill 與 MCP 部分**：這兩者的功能、欄位、規格版本變動很快；我只讀到官方文件與第三方文章的搜尋摘要，沒有開啟完整頁面，也沒有實際建一個 MCP server 或 skill 來測。比較表與選擇圖是整理與建議，不是實測。  
 > ⚠️ **RAG 與 Skill 部分**：只讀到 RAG 原論文、Anthropic contextual retrieval、PoisonedRAG 與 agentic search 相關文章的搜尋摘要，沒有開啟全文；agentic search 的說法多來自部落格，沒有官方頁面確認。比較表與選擇圖是整理與建議，沒有實測。  
-> ⚠️ **Skill 與 Subagent 部分**：Claude Code 的 subagent 細節主要取自本庫 Claude-Context、Claude-Agent、Claude-Plugin-Internal 已整理的內容（標 ✅ 的是官方文件在當時的內容）；官方頁面與 Anthropic 多 agent 研究文章只讀到搜尋摘要，沒有開啟完整頁面；我沒有實際建立或比較 subagent 與 skill。比較表與選擇圖是整理與建議，沒有實測。
+> ⚠️ **Skill 與 Subagent 部分**：Claude Code 的 subagent 細節主要取自本庫 Claude-Context、Claude-Agent、Claude-Plugin-Internal 已整理的內容（標 ✅ 的是官方文件在當時的內容）；官方頁面與 Anthropic 多 agent 研究文章只讀到搜尋摘要，沒有開啟完整頁面；我沒有實際建立或比較 subagent 與 skill。比較表與選擇圖是整理與建議，沒有實測。  
+> ⚠️ **Skill 與 Hook 部分**：Hook 的事件、類型、exit code 與設定主要取自本庫 Claude-Code-CLI 十七（該文件標明哪些事件的可阻擋性未驗證）與 Claude-Context 已整理的內容；官方 hooks 文件與 Agent SDK hooks 只讀到搜尋摘要，沒有開啟完整頁面；安全面的說法多來自第三方文章與二手報導，未核對漏洞細節；我沒有實際寫或測試過 hook。比較表與選擇圖是整理與建議，沒有實測。
 
 ## 先看結論
 
@@ -50,6 +51,14 @@
 - **派工有成本**：Anthropic 描述自家多 agent 系統約用到一般對話 15 倍 token（內部評估，條件未核對）；小任務直接做，旁支輸出很多或要平行才派（第 31 節）。
 - **常搭配**：Subagent 預載 Skill、Skill 啟動多個 Subagent（第 31.1 節）。
 - **風險**：摘要失真、權限預設繼承、外部內容的注入經摘要被「洗白」（第 32 節）。
+
+**Skill 與 Hook（第 34 到 38 節）**
+
+- **Skill 是建議，Hook 是強制**：Skill 是給模型讀的指示，由模型詮釋、結果會變；Hook 是事件觸發的程式，由 harness 在 context 外執行、不經模型判斷（第 34 節）。
+- **Hook 只能擋「可阻擋」的事件**：例如 `PreToolUse` 可擋，`PostToolUse` 時工具已執行，來不及擋（第 35.2 節）。
+- **常搭配**：Skill 教怎麼做，Hook 驗證有沒有做、擋下違規；簡單的禁止先考慮權限設定（第 36 節）。
+- **Hook 是任意程式碼**，以你的權限執行；外來 repo 帶的 hook 設定要先審查；擋過頭、太慢、輸出格式錯也是風險（第 37 節）。
+- **五者不在同一個層次**：RAG、Skill、MCP、Subagent、Hook 回答不同的問題（第 38.1 節）。
 
 ---
 
@@ -893,9 +902,175 @@ RAG 與 Skill 都是「需要時才把內容放進 context」，所以常被混�
 
 ---
 
-## 34. 驗證說明與限制
+## 34. Skill 與 Hook：一句話差異
 
-### 34.1 運作模式（第 1 到 10 節）
+![圖：Skill 與 Hook 的對照：Skill 是給模型讀的指示，由模型詮釋，結果會變，是建議；Hook 是事件觸發的程式，由 harness 在 context 外執行，不經模型判斷，是強制；兩者可以搭配](figures/agent-skill-hook-compare.svg)
+
+前面幾節反覆提到「要保證行為，用 hook 或權限設定，不是 Skill」。這一部分把這句話展開：**Skill 是建議，Hook 是強制**。
+
+| | **Skill** | **Hook** |
+|---|---|---|
+| 一句話 | **給模型讀的指示**：由模型詮釋，結果會變 | **事件觸發的程式**：由 harness 執行，不經模型判斷 |
+| 性質 | 建議 | 強制（限於可阻擋的事件，見 35.2） |
+| 誰決定做不做 | 模型 | 程式（你寫的邏輯） |
+| 執行位置 | 內容在 context 裡，被模型讀 | 在 context 外執行；只有輸出可能回到模型 |
+| 預設的 context 成本 | 描述常駐，本文按需進來 | 零，除非 hook 回傳內容給模型 |
+
+【本庫】[Claude-Context](Claude-Context.md) §6.4 與 §一（✅ 官方文件）：hook 在事件發生時**確定執行**，不經 Claude 判斷；skill 是 Claude **讀了再詮釋**的指示，結果會變。「絕不編輯 `.env`」寫在 CLAUDE.md 或 skill 裡只是請求，官方建議要強制就用 `PreToolUse` hook，或 `permissions.deny` 這類設定。
+
+【整理】三個對照軸：
+
+- **建議與強制**：Skill 影響模型怎麼想；Hook 直接決定動作能不能發生。
+- **讀與執行**：Skill 是被模型**讀**的文字；Hook 是被 harness **執行**的程式，模型不參與判斷。
+- **任務驅動與事件驅動**：Skill 依任務或描述載入；Hook 依生命週期事件觸發（送出提示、工具執行前後、完成回應等）。
+
+---
+
+## 35. 各自怎麼運作與逐項比較
+
+### 35.1 Skill 怎麼運作
+
+見第 19.1 節：描述常駐、本文被呼叫或描述符合時才載入、附帶檔與腳本按需讀取或在外執行。
+
+### 35.2 Hook 怎麼運作
+
+![圖：Hook 在 agent 迴圈的觸發時間點：SessionStart、UserPromptSubmit 可阻擋、模型決定下一步、PreToolUse 可阻擋、工具執行、PostToolUse 不可阻擋、迴圈、Stop 可要求繼續、SessionEnd；Skill 在模型決定下一步時由模型依描述載入](figures/agent-skill-hook-flow.svg)
+
+**觸發時機**（【本庫】[Claude-Code-CLI](Claude-Code-CLI.md) 十七，主要事件；該文件另列約 20 個其他事件，其中「可阻擋」欄多標未驗證）：
+
+| 事件 | 觸發時機 | 可阻擋？ |
+|---|---|---|
+| `SessionStart` | session 開始或恢復 | 否 |
+| `UserPromptSubmit` | 使用者送出提示 | 是 |
+| `PreToolUse` | 工具執行**前** | 是 |
+| `PostToolUse` | 工具執行**成功後** | 否 |
+| `PostToolUseFailure` | 工具執行**失敗後** | 否 |
+| `PermissionRequest` | Claude 請求工具權限時 | 是（可自動批准或拒絕） |
+| `Stop` | Claude 完成回應時 | 是（可要求繼續下一輪） |
+| `SessionEnd` | session 結束 | 否 |
+
+**類型**（【本庫】同上）：`command`（執行 shell 指令，經 stdin 收到 JSON）、`http`（POST JSON 到 URL）、`mcp_tool`（呼叫 MCP 工具）、`prompt`（送 prompt 給模型做 yes／no 評估）、`agent`（派生 subagent 驗證）。【官方】搜尋摘要提到 command、HTTP、prompt、MCP tool 這幾種，**我沒有在搜尋結果中確認 `agent` 類型**，以現行文件為準。
+
+**輸入與輸出**：
+
+- **輸入**：command hook 從 stdin 收到 JSON（例如 `tool_input.command`）。
+- **exit code**（【本庫】）：`0` 成功，解析 stdout 的 JSON；`2` 阻擋錯誤，stderr 當作錯誤訊息；其他為非阻擋錯誤，繼續執行。【官方】搜尋摘要：`PreToolUse` 時 exit 2 會**擋下這次工具呼叫**並把 stderr 回饋給 Claude；`PostToolUse` 時工具已經執行，exit 2 只是把 stderr 顯示給 Claude。
+- **JSON 輸出**（【本庫】）：`decision`（例如 `block`）、`reason`、`additionalContext`（給 Claude 的補充 context）、`systemMessage`（顯示給使用者）、`hookSpecificOutput.permissionDecision`（例如 `deny`）。【官方】Agent SDK 文件搜尋摘要：`PreToolUse` 回呼可決定 allow、deny、ask 或 defer，並可修改輸入；`PostToolUse` 回呼可補充 `additionalContext` 或替換 Claude 看到的輸出。
+- **matcher**：用工具名稱或正規表示式決定何時觸發（例如 `Bash`、`Edit|Write`、`mcp__.*__write.*`）。
+
+**設定位置**（【本庫】）：`~/.claude/settings.json`（個人、所有專案）、`.claude/settings.json`（專案，可提交共享）、`.claude/settings.local.json`（專案本機）、plugin 的 `hooks/hooks.json`、skill 或 agent 的 frontmatter（該 skill 或 agent 執行時）。用 `/hooks` 在 session 內查看。其他欄位如 `timeout`（預設 600 秒）、`async`、`once` 等，本庫已標明各欄位適用的 handler 類型未逐一驗證。
+
+### 35.3 逐項比較
+
+【整理】依上面與本庫已有內容整理，沒有實測。
+
+| 面向 | Skill | Hook |
+|---|---|---|
+| 解決什麼 | 做法不一致、每次都要重講流程 | 某些事必須每次發生，或必須不能發生 |
+| 內容形態 | markdown 指示、參考檔、腳本 | 設定（事件、matcher）加一段程式或呼叫 |
+| 誰決定 | 模型 | 你寫的邏輯 |
+| 確定性 | 低：模型可能沒觸發、沒照做 | 高：事件發生就執行（限於該事件有效） |
+| 能否擋下動作 | 不能 | 可以（限於可阻擋的事件） |
+| context 成本 | 描述常駐；本文進對話 | 預設零；`additionalContext` 或回饋才進 context |
+| 失敗方式 | 沒觸發、誤觸發、沒照做 | 腳本出錯（非 2 的 exit code 通常不擋）、太慢、擋過頭、輸出格式錯誤 |
+| 安全面 | 指示與附帶腳本的來源 | **hook 是任意程式碼，以你的使用者權限執行**（見 37.2） |
+| 可審核性 | 檔案，可 diff | 設定與腳本，可 diff；專案 hook 要特別審查 |
+| 寫法與除錯 | 寫文字，反覆調整描述 | 寫程式，可單獨測試輸入輸出 |
+| 能否保證行為 | 不能 | 在可阻擋的事件上可以；`PostToolUse` 之後已無法擋 |
+
+### 35.4 其他產品的對照：OpenAI Codex（【本庫】）
+
+本庫 [CodeX-CLI](CodeX-CLI.md) 提到 Codex 也有生命週期 hook：`/hooks` 可查看與管理，並有 hook trust 的概念（旗標 `--dangerously-bypass-hook-trust` 跳過它，標明極危險）。**其餘細節（事件清單、哪些可阻擋、設定格式）本庫沒有整理，我也沒有為這份文件搜尋 OpenAI 的官方頁面**，請以官方文件為準。
+
+---
+
+## 36. 怎麼選與搭配
+
+![圖：Skill 還是 Hook：依需求選擇：標準做法用 Skill；一定要發生用 Hook；一定不能發生用 PreToolUse hook 或權限設定；完成前要通過檢查用 Stop hook；標準做法加驗證用兩者搭配；通知與紀錄用 Hook；只是提醒寫進 CLAUDE.md 或 Skill；外來專案的 hook 先審查再信任](figures/agent-skill-hook-choose.svg)
+
+### 36.1 搭配方式
+
+【本庫】[Claude-Context](Claude-Context.md) §6.6 已有搭配表，這裡只列和本文相關的：
+
+| 組合 | 做法 | 例子（示意，不是本庫已有的實作） |
+|---|---|---|
+| **Skill＋Hook** | Skill 教怎麼做，Hook 驗證有沒有做、擋下違規 | Skill 寫提交規範；`PreToolUse` hook 擋下不合規的提交指令 |
+| **Hook＋Stop 驗證** | 完成前跑檢查，沒過就要求繼續 | `Stop` hook 跑測試，失敗就回傳 block 並附上輸出（本庫 Claude-Code-CLI 十七 有範例） |
+| **Hook＋MCP** | 事件發生時透過 MCP 觸發外部動作 | 編輯重要檔案後，hook 透過 MCP 發通知 |
+| **Hook＋權限設定** | 簡單的禁止用權限設定，需要邏輯判斷的才用 hook | 禁止讀某檔用 `permissions.deny`；依指令內容判斷才寫 hook |
+| **Hook＋Subagent** | 用 subagent 做驗證（`agent` 類型 hook，見 35.2 的但書） | 事件觸發後派一個唯讀 subagent 審查變更 |
+
+### 36.2 選擇時的取捨（【建議】）
+
+- **先問「是希望，還是必須」**：希望模型照做，寫 Skill；必須發生或必須不發生，用 hook 或權限設定。
+- **能用權限設定表達的，先用權限設定**：它比寫腳本簡單、較不易出錯；hook 留給需要邏輯判斷的規則。
+- **hook 要快、要確定**：每次事件都會跑；慢的 hook 拖延整個迴圈，建議設 `timeout`，非必要的檢查用非阻塞方式。
+- **輸出要簡短**：回到模型的內容（`additionalContext`、錯誤訊息）會進 context，太長就是成本。
+- **hook 要像程式碼一樣測試**：單獨餵 stdin 的 JSON，檢查 exit code 與輸出，再接進 Claude Code。
+- **擋下時要給原因**：`reason` 或 stderr 要讓模型知道為什麼被擋、該怎麼改，否則它會反覆嘗試。
+- **版本控制**：專案 hook 放在 `.claude/settings.json` 提交共享，需要有人審查變更。
+
+---
+
+## 37. 常見誤解與風險
+
+### 37.1 常見誤解（【整理】）
+
+| 誤解 | 實際 |
+|---|---|
+| 「寫在 Skill 裡就等於強制」 | Skill 是被模型詮釋的指示，不是強制（【本庫】Claude-Context §6.1）；要強制用 hook 或權限設定 |
+| 「Hook 是模型的一部分，會被模型左右」 | Hook 在 context 外由 harness 執行，不經模型判斷；模型只會收到它回饋的內容 |
+| 「有 hook 就一定擋得住」 | 只有標示可阻擋的事件能擋；`PostToolUse` 時工具已執行；matcher 沒涵蓋到的路徑也不會觸發 |
+| 「擋了 Bash 就沒事」 | 【推論】matcher 比對的是工具名稱；模型可能改用別的工具（例如直接寫檔）達成同一目的，所以規則要涵蓋所有可能的路徑，或用權限設定 |
+| 「Skill 與 Hook 擇一」 | 解決不同問題，常搭配（第 36.1 節） |
+
+### 37.2 風險
+
+| 風險 | 說明 | 對策（【建議】） |
+|---|---|---|
+| **hook 是任意程式碼** | 【第三方】多篇資料（BeyondTrust、Palo Alto Networks 等）指出，hook 以啟動 Claude Code 的使用者的完整權限執行 shell 指令（搜尋摘要） | 最小權限；腳本用絕對路徑、驗證輸入、變數加引號；保留稽核紀錄 |
+| **外來專案帶的 hook** | 【第三方】Palo Alto Networks 摘要：repo 可以附帶 `.claude/settings.json`，其中含 hook 與環境變數；另有二手報導（DEV Community）提到 Check Point 揭露過經由 repo 層級設定（hook、MCP、環境變數）造成遠端程式執行與憑證外洩的漏洞（**我沒有核對漏洞細節與修補版本**） | 打開不熟的 repo 前，先看它的 `.claude/` 設定；保持 Claude Code 更新；對照官方的安全公告 |
+| **擋過頭或卡住** | 【推論】例如 `Stop` hook 一直回傳 block，模型就一直重試 | 設最大輪數；擋下時給明確原因；讓 hook 在無法解決時放行並通知人 |
+| **太慢** | 每次事件都跑；預設逾時很長（本庫記為 600 秒） | 設較短的 `timeout`；非必要檢查用非阻塞方式 |
+| **回饋內容被當成指示** | 【推論】`additionalContext` 若含外部內容（工具輸出、網頁），可能夾帶注入 | 回饋視為不可信輸入；只回傳摘要與結論，不要原樣轉貼外部內容 |
+| **輸出格式錯誤** | 用字串拼接組 JSON，輸出含引號或換行就壞（【推論】；本庫的 Stop 範例是直接把測試輸出放進字串） | 用 `jq` 等工具組 JSON |
+| **exit code 行為不一致** | 【第三方】搜尋摘要提到不同事件、不同版本對 exit 2 的行為有差異，部分文章與官方文字有出入 | 以官方文件為準；上線前實測每個事件 |
+| **Skill 的風險** | 第三方 skill 的指示與腳本 | 見第 22.2 節 |
+
+---
+
+## 38. 與前面章節的關係，以及五者放在一起看
+
+| 主題 | 關係 | 來源 |
+|---|---|---|
+| **護欄（第 2.4 節）** | 最大輪數、成本、重複偵測、高風險人工核准，在 Claude Code 裡常由 hook 與權限設定實現 | 【推論】 |
+| **Harness 層** | Hook、權限、`allowed-tools` 屬 harness 規則，決定 agent 能做什麼；Skill 屬 Context 層的內容 | 【本庫】[Agentic-Engineering](Agentic-Engineering.md) |
+| **Subagent（第 29 到 33 節）** | 有 `SubagentStart`、`SubagentStop` 這類事件（本庫標示是否可阻擋為未驗證）；hook 也可以派 subagent 做驗證 | 【本庫】[Claude-Code-CLI](Claude-Code-CLI.md) 十七 |
+| **MCP（第 18 到 23 節）** | `mcp_tool` 類型的 hook 可呼叫 MCP 工具；matcher 可比對 `mcp__*` 工具名稱 | 【本庫】同上 |
+| **記憶（第 11 到 17 節）** | `PreCompact`、`InstructionsLoaded` 等事件與 context 載入有關；寫入記憶可以用 hook 加審核 | 【本庫】同上、【推論】 |
+| **Claude Code 的擴充機制** | skill、MCP、subagent、hook、plugin 的完整比較 | 【本庫】[Claude-Context](Claude-Context.md) §六 |
+| **打包與分發** | plugin 的 `hooks/hooks.json`（頂層要有 `"hooks"` 包裝） | 【本庫】[Claude-Plugin-Internal](Claude-Plugin-Internal.md) §九 |
+
+### 38.1 RAG、Skill、MCP、Subagent、Hook：五個回答不同的問題
+
+【整理】它們**不在同一個層次**，沒有誰取代誰：
+
+| | **RAG** | **Skill** | **MCP** | **Subagent** | **Hook** |
+|---|---|---|---|---|---|
+| 回答的問題 | 怎麼找內容 | 怎麼做好 | 怎麼接系統 | 誰來做、在哪個 context 做 | 什麼必須發生或不能發生 |
+| 本質 | 檢索做法 | 載入的指示 | 連線協定 | 另一個 agent 實例 | 事件觸發的程式 |
+| 誰決定 | 檢索排序 | 模型 | 模型呼叫 | 主 agent 派工 | 你寫的邏輯 |
+| 能否保證行為 | 不能 | 不能 | 工具確定，是否呼叫不確定 | 不能 | 在可阻擋事件上可以 |
+| 主要風險 | 知識庫汙染、權限外洩 | 第三方指示、機密外露 | 工具描述注入、權限過大 | 摘要失真、成本倍增 | 任意程式碼、外來 repo 設定、擋過頭 |
+| 詳細說明 | 第 24 到 28 節 | 第 18 到 23 節 | 第 18 到 23 節 | 第 29 到 33 節 | 第 34 到 38 節 |
+
+常見的組合（【推論】）：**Skill 寫標準做法，Hook 驗證與擋下違規；主 agent 派 subagent 做大量探索，MCP 與 RAG 提供資料。**
+
+---
+
+## 39. 驗證說明與限制
+
+### 39.1 運作模式（第 1 到 10 節）
 
 - 資料日期 2026-12-06。**這份是整理，不是實驗**；我沒有實作或實測任何模式，也沒有跨模式的比較數據。
 - **論文結果只來自搜尋結果的摘要**，我沒有開啟論文全文；數字是**該論文當時的模型與基準**（多為 2022 到 2024 年的模型）的報告，不能直接推到現在的模型。
@@ -908,7 +1083,7 @@ RAG 與 Skill 都是「需要時才把內容放進 context」，所以常被混�
 
 ---
 
-### 34.2 記憶規劃（第 11 到 17 節）
+### 39.2 記憶規劃（第 11 到 17 節）
 
 - **沒有實測。** 第 14 到第 16 節的流程、決策與對策是設計建議；我沒有建置或測量過任何記憶系統。
 - **論文只讀到搜尋摘要。** MemGPT、Generative Agents、CoALA、MINJA 我都沒有開啟論文全文；CoALA 的三類記憶定義來自二手整理，請查原文。數字（98.2%、76.8%、39%、29%）是**搜尋摘要的寫法**，評估條件未核對。
@@ -919,7 +1094,7 @@ RAG 與 Skill 都是「需要時才把內容放進 context」，所以常被混�
 
 ---
 
-### 34.3 Skill 與 MCP（第 18 到 23 節）
+### 39.3 Skill 與 MCP（第 18 到 23 節）
 
 - **沒有實測。** 我沒有建置 MCP server 或自己寫 skill 來驗證；比較表（第 20 節）、選擇圖（第 21 節）與對策（第 22 節）是整理與建議。
 - **官方資料只讀到搜尋摘要。** Agent Skills 概覽、Claude Code skills 文件、MCP 規格、OpenAI Codex 文件我都沒有開啟完整頁面；Skills 與 MCP 的並列比較來自概覽頁的搜尋摘要。
@@ -929,7 +1104,7 @@ RAG 與 Skill 都是「需要時才把內容放進 context」，所以常被混�
 - **第三方文章提到的 skill 字數與行數上限**沒有在官方頁面確認，不寫入。
 - **不涵蓋**：MCP 的授權流程細節（OAuth 等）、server 的開發方法、`mcp-scan` 等掃描工具的實測、Claude API 的 MCP connector 與 Managed Agents 對 skill 的支援。
 
-### 34.4 RAG 與 Skill（第 24 到 28 節）
+### 39.4 RAG 與 Skill（第 24 到 28 節）
 
 - **沒有實測。** 我沒有建置 RAG 系統或比較它與 Skill 的效果；比較表（第 25.3 節）、選擇圖（第 26 節）與對策（第 27 節）是整理與建議。
 - **RAG 原論文與 PoisonedRAG 只讀到搜尋摘要。** 數字（97%、約 268 萬筆、每題 5 筆）是摘要寫法，測試條件未核對。
@@ -939,7 +1114,7 @@ RAG 與 Skill 都是「需要時才把內容放進 context」，所以常被混�
 - **取回內容中的指示**這一條是我的類推，沒有找到專門針對 RAG 的間接注入來源。
 - **不涵蓋**：向量資料庫與 embedding 模型的選型、RAG 評估方法（如 RAGAS）、GraphRAG 與其他變體、長上下文取代 RAG 的討論（見 [Long-Context-Note](Long-Context-Note.md)）。
 
-### 34.5 Skill 與 Subagent（第 29 到 33 節）
+### 39.5 Skill 與 Subagent（第 29 到 33 節）
 
 - **沒有實測。** 我沒有建立或比較 subagent 與 skill 的實際效果；比較表（第 30.3 節）、選擇圖（第 31 節）與對策（第 32 節）是整理與建議。
 - **Claude Code 的細節取自本庫已整理的文件**：[Claude-Context](Claude-Context.md) §5.6（隔離 context 會有與不會有什麼，✅ 官方文件）、[Claude-Agent](Claude-Agent.md) §1.1、[Claude-Plugin-Internal](Claude-Plugin-Internal.md) §五；我沒有重新核對官方頁面。
@@ -949,11 +1124,21 @@ RAG 與 Skill 都是「需要時才把內容放進 context」，所以常被混�
 - **Codex 部分**取自本庫 [CodeX-Agent](CodeX-Agent.md)，我沒有為這份文件重新搜尋 OpenAI 的官方頁面。
 - **不涵蓋**：Agent teams、Agent View、Workflows 等其他平行工作形態（見 [Claude-Agent](Claude-Agent.md)）；Claude API Managed Agents 的多 agent；subagent 的評估與除錯方法。
 
+### 39.6 Skill 與 Hook（第 34 到 38 節）
+
+- **沒有實測。** 我沒有寫過或測試過 hook；比較表（第 35.3 節）、選擇圖（第 36 節）與對策（第 37 節）是整理與建議。
+- **Hook 的細節主要取自本庫** [Claude-Code-CLI](Claude-Code-CLI.md) 十七與 [Claude-Context](Claude-Context.md)（✅ 官方文件在當時的內容）；該文件另標示事件清單中多項「可阻擋」未驗證，我沿用，沒有重新核對。
+- **官方 hooks 文件與 Agent SDK hooks 只讀到搜尋摘要。** `agent` 類型 hook 我沒有在搜尋結果中確認；`PostToolUse` 的 exit 2 行為，第三方文章與官方文字有出入，以官方為準。
+- **安全面的說法多來自第三方文章**（BeyondTrust、Palo Alto Networks、DEV Community 等的搜尋摘要）；Check Point 的漏洞揭露只有二手報導，**未核對漏洞編號、影響範圍與修補版本**。
+- **「模型改用別的工具繞過 matcher」「Stop hook 卡住」「回饋內容被當成指示」「JSON 拼接出錯」這幾條是我的類推**，沒有找到專門的來源。
+- **Codex 部分**只取自本庫 [CodeX-CLI](CodeX-CLI.md) 的兩處提及，我沒有搜尋 OpenAI 的官方頁面。
+- **不涵蓋**：每個事件的完整輸入輸出 schema、Agent SDK 的各語言 API 細節、hook 與沙箱的交互、企業端的 hook 管理與強制政策。
+
 ---
 
-## 35. 參考
+## 40. 參考
 
-### 35.1 運作模式
+### 40.1 運作模式
 
 論文與原文（**搜尋結果摘要，我沒有開啟全文**）：
 
@@ -977,7 +1162,7 @@ RAG 與 Skill 都是「需要時才把內容放進 context」，所以常被混�
 
 本庫：[Agentic-Engineering](Agentic-Engineering.md)（Context、Harness、Loop、Graph）、[Claude-Agent](Claude-Agent.md)（平行工作方式與多 agent）、[CodeX-Agent](CodeX-Agent.md)、[Enterprise-AI-Integration](Enterprise-AI-Integration.md)（六個整合層次、權限階梯）、[Claude-Context](Claude-Context.md)、[Claude-Coredump-Agent](Claude-Coredump-Agent.md)、[Claude-Coredump-Code](Claude-Coredump-Code.md)。
 
-### 35.2 記憶規劃
+### 40.2 記憶規劃
 
 **【論文】（只讀到搜尋摘要）**
 
@@ -1000,7 +1185,7 @@ RAG 與 Skill 都是「需要時才把內容放進 context」，所以常被混�
 
 - [Claude-Context](Claude-Context.md)、[Enterprise-Knowledge-Base](Enterprise-Knowledge-Base.md)、[Claude-Coredump-Wiki](Claude-Coredump-Wiki.md)、[Agentic-Engineering](Agentic-Engineering.md)、[Long-Context-Note](Long-Context-Note.md)
 
-### 35.3 Skill 與 MCP
+### 40.3 Skill 與 MCP
 
 **【官方】（只讀到搜尋摘要）**
 
@@ -1020,7 +1205,7 @@ RAG 與 Skill 都是「需要時才把內容放進 context」，所以常被混�
 
 - [Claude-Context](Claude-Context.md) §六、[Claude-Code-Skills](Claude-Code-Skills.md)、[Claude-Code-CLI](Claude-Code-CLI.md) 十八、[Enterprise-AI-Integration](Enterprise-AI-Integration.md) 六、[Claude-Plugin-Internal](Claude-Plugin-Internal.md)、[CodeX-CLI](CodeX-CLI.md)
 
-### 35.4 RAG 與 Skill
+### 40.4 RAG 與 Skill
 
 **【論文】（只讀到搜尋摘要）**
 
@@ -1039,7 +1224,7 @@ RAG 與 Skill 都是「需要時才把內容放進 context」，所以常被混�
 
 - [Enterprise-AI-Integration](Enterprise-AI-Integration.md) §五、§6.2、[Enterprise-Knowledge-Base](Enterprise-Knowledge-Base.md) §5.3、[Post-Training](Post-Training.md)、[Long-Context-Note](Long-Context-Note.md)
 
-### 35.5 Skill 與 Subagent
+### 40.5 Skill 與 Subagent
 
 **【官方】（只讀到搜尋摘要）**
 
@@ -1050,3 +1235,19 @@ RAG 與 Skill 都是「需要時才把內容放進 context」，所以常被混�
 **【本庫】**
 
 - [Claude-Context](Claude-Context.md) §5.6、§6、[Claude-Agent](Claude-Agent.md) §1.1、[Claude-Plugin-Internal](Claude-Plugin-Internal.md) §五、[Claude-Code-CLI](Claude-Code-CLI.md)、[Claude-Code-Skills](Claude-Code-Skills.md)、[CodeX-Agent](CodeX-Agent.md)
+
+### 40.6 Skill 與 Hook
+
+**【官方】（只讀到搜尋摘要）**
+
+- [Hooks reference（Claude Code Docs）](https://code.claude.com/docs/en/hooks)、[Hooks guide（Claude Code Docs）](https://code.claude.com/docs/en/hooks-guide)
+- [Hooks in the SDK（Claude Agent SDK Docs）](https://code.claude.com/docs/en/agent-sdk/hooks)
+
+**【第三方】（搜尋結果摘要，沒有開啟全文）**
+
+- [Weaponizing Claude Code Hooks: Building a C2 Through The Skill Lifecycle（BeyondTrust）](https://www.beyondtrust.com/blog/entry/claude-code-hooks-c2-skill-security)
+- [What is Claude Code Security?（Palo Alto Networks）](https://www.paloaltonetworks.com/cyberpedia/what-is-claude-code-security)
+
+**【本庫】**
+
+- [Claude-Code-CLI](Claude-Code-CLI.md) 十七、[Claude-Context](Claude-Context.md) §六、[Claude-Plugin-Internal](Claude-Plugin-Internal.md) §九、[Claude-React](Claude-React.md) §5、[Claude-Code-Skills](Claude-Code-Skills.md)、[Agentic-Engineering](Agentic-Engineering.md)、[CodeX-CLI](CodeX-CLI.md)
