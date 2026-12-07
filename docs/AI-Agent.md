@@ -1,16 +1,17 @@
-# AI Agent：運作模式、記憶規劃、Skill 與 MCP／RAG／Subagent／Hook／Plugin／CLAUDE.md
+# AI Agent：運作模式、記憶規劃、Skill 與 MCP／RAG／Subagent／Hook／Plugin／CLAUDE.md／Memory
 
 > 資料日期：2026-12-06  
-> 範圍：LLM agent 的八個設計面向。**第 1 到 10 節：運作模式**，推理與行動怎麼組合：ReAct 與它的前後左右，包含推理強化、先規劃、反思與修正、搜尋、程式碼當行動，以及系統層的工作流程、多 agent 與圖。**第 11 到 17 節：記憶規劃**，要記什麼、放在哪一層、怎麼寫入與取用、怎麼更新與遺忘、風險。**第 18 到 23 節：Skill 與 MCP**，兩者的差異、運作方式、怎麼選與搭配、風險。**第 24 到 28 節：RAG 與 Skill**，兩者的差異、比較、怎麼選與搭配、風險，以及 RAG、Skill、MCP 放在一起看。**第 29 到 33 節：Skill 與 Subagent**，兩者的差異、運作方式、比較、怎麼選與搭配、風險，以及 RAG、Skill、MCP、Subagent 四者放在一起看。**第 34 到 38 節：Skill 與 Hook**，兩者的差異（建議與強制）、運作方式、比較、怎麼選與搭配、風險，以及五者放在一起看。**第 39 到 43 節：Skill 與 Plugin**，兩者的差異（內容與容器）、運作方式、比較、怎麼選與搭配、風險，以及六者放在一起看。**第 44 到 48 節：Skill 與 CLAUDE.md**，兩者的差異（常駐與按需）、載入時機與壓縮後的行為、比較、怎麼選與拆分、風險，以及七者依「何時進 context」放在一起看。不是產品清單，產品與平行工作方式見 [Claude-Agent](Claude-Agent.md)；也**不是**硬體記憶體（GPU／RAM）的容量估算，那部分見 [Enterprise-AI-Integration](Enterprise-AI-Integration.md) §7.5 與 [Transformer-Attention](Transformer-Attention.md)。  
+> 範圍：LLM agent 的九個設計面向。**第 1 到 10 節：運作模式**，推理與行動怎麼組合：ReAct 與它的前後左右，包含推理強化、先規劃、反思與修正、搜尋、程式碼當行動，以及系統層的工作流程、多 agent 與圖。**第 11 到 17 節：記憶規劃**，要記什麼、放在哪一層、怎麼寫入與取用、怎麼更新與遺忘、風險。**第 18 到 23 節：Skill 與 MCP**，兩者的差異、運作方式、怎麼選與搭配、風險。**第 24 到 28 節：RAG 與 Skill**，兩者的差異、比較、怎麼選與搭配、風險，以及 RAG、Skill、MCP 放在一起看。**第 29 到 33 節：Skill 與 Subagent**，兩者的差異、運作方式、比較、怎麼選與搭配、風險，以及 RAG、Skill、MCP、Subagent 四者放在一起看。**第 34 到 38 節：Skill 與 Hook**，兩者的差異（建議與強制）、運作方式、比較、怎麼選與搭配、風險，以及五者放在一起看。**第 39 到 43 節：Skill 與 Plugin**，兩者的差異（內容與容器）、運作方式、比較、怎麼選與搭配、風險，以及六者放在一起看。**第 44 到 48 節：Skill 與 CLAUDE.md**，兩者的差異（常駐與按需）、載入時機與壓縮後的行為、比較、怎麼選與拆分、風險，以及七者依「何時進 context」放在一起看。**第 51 到 55 節：Skill 與 Memory**，兩者的差異（做法與記得什麼）、auto memory 與 memory tool 怎麼運作、比較、怎麼選與搭配（記憶畢業成 skill）、風險，以及八者依「誰寫、何時進 context」放在一起看。不是產品清單，產品與平行工作方式見 [Claude-Agent](Claude-Agent.md)；也**不是**硬體記憶體（GPU／RAM）的容量估算，那部分見 [Enterprise-AI-Integration](Enterprise-AI-Integration.md) §7.5 與 [Transformer-Attention](Transformer-Attention.md)。  
 > 讀法：**【論文】** 取自論文的搜尋結果摘要（**我沒有開啟論文全文**）；**【官方】** 取自 Anthropic、MCP 規格網站或 OpenAI 官方文件的搜尋結果摘錄（**沒有開啟完整頁面**），或 claude-api 技能文件；**【第三方】** 取自 OWASP、Snyk、BeyondTrust、Palo Alto Networks、PromptArmor、Red Hat 與部落格等非廠商文章的搜尋結果摘要（**沒有開啟全文**）；**【本庫】** 取自本庫已整理的文件；**【實測】** 是在本庫工作區真的跑過的指令與輸出（只有第 2.2 節的例子）；**【整理】** 是我的歸納與比較；**【建議】** 是我的設計建議，**沒有實測**；**【推論】** 是我的類推；**【未驗證】** 是我憑記憶寫的，沒有查證。  
 > ⚠️ **運作模式部分**：「所有模式」做不到，這裡收的是文獻與實務上常被命名的模式，不保證完整；**各模式沒有跨模式的實測比較**，論文數字都是**當時模型與基準**的結果，不能直接搬到現在的模型。  
-> ⚠️ **記憶規劃部分**：沒有跑過任何記憶系統的實驗，規劃步驟、決策圖與風險對策都是依文獻與本庫已有內容整理的設計建議；產品功能（memory tool、context editing、compaction）變動快，名稱、beta 標頭與是否正式推出請以[官方文件](https://platform.claude.com/docs)為準，我查到的資料之間**有不一致**（見第 49.2 節）。  
+> ⚠️ **記憶規劃部分**：沒有跑過任何記憶系統的實驗，規劃步驟、決策圖與風險對策都是依文獻與本庫已有內容整理的設計建議；產品功能（memory tool、context editing、compaction）變動快，名稱、beta 標頭與是否正式推出請以[官方文件](https://platform.claude.com/docs)為準，我查到的資料之間**有不一致**（見第 56.2 節）。  
 > ⚠️ **Skill 與 MCP 部分**：這兩者的功能、欄位、規格版本變動很快；我只讀到官方文件與第三方文章的搜尋摘要，沒有開啟完整頁面，也沒有實際建一個 MCP server 或 skill 來測。比較表與選擇圖是整理與建議，不是實測。  
 > ⚠️ **RAG 與 Skill 部分**：只讀到 RAG 原論文、Anthropic contextual retrieval、PoisonedRAG 與 agentic search 相關文章的搜尋摘要，沒有開啟全文；agentic search 的說法多來自部落格，沒有官方頁面確認。比較表與選擇圖是整理與建議，沒有實測。  
 > ⚠️ **Skill 與 Subagent 部分**：Claude Code 的 subagent 細節主要取自本庫 Claude-Context、Claude-Agent、Claude-Plugin-Internal 已整理的內容（標 ✅ 的是官方文件在當時的內容）；官方頁面與 Anthropic 多 agent 研究文章只讀到搜尋摘要，沒有開啟完整頁面；我沒有實際建立或比較 subagent 與 skill。比較表與選擇圖是整理與建議，沒有實測。  
 > ⚠️ **Skill 與 Hook 部分**：Hook 的事件、類型、exit code 與設定主要取自本庫 Claude-Code-CLI 十七（該文件標明哪些事件的可阻擋性未驗證）與 Claude-Context 已整理的內容；官方 hooks 文件與 Agent SDK hooks 只讀到搜尋摘要，沒有開啟完整頁面；安全面的說法多來自第三方文章與二手報導，未核對漏洞細節；我沒有實際寫或測試過 hook。比較表與選擇圖是整理與建議，沒有實測。  
 > ⚠️ **Skill 與 Plugin 部分**：Plugin 的結構、命名空間、manifest、發佈與強制啟用主要取自本庫 Claude-Plugin-Internal、Claude-Context、Claude-Code-Skills 已整理的內容（標 ✅ 的是官方文件在當時的內容）；官方 plugins 概覽與安全說明只讀到搜尋摘要，沒有開啟完整頁面；安全面的案例來自第三方研究與二手報導，未核對原文；我沒有實際建立或安裝過 plugin。比較表與選擇圖是整理與建議，沒有實測。  
-> ⚠️ **Skill 與 CLAUDE.md 部分**：載入時機、位置、`paths:`、壓縮後行為與 AGENTS.md 的規則主要取自本庫 Claude-Context、Claude-Code-Skills 已整理的內容（標 ✅ 的是官方文件在當時的內容）；官方 memory 頁面只讀到搜尋摘要，沒有開啟完整頁面；第三方部落格的說法互有出入，未核對；我沒有量測過 CLAUDE.md 長度或位置對遵守程度的影響。比較表與選擇圖是整理與建議，沒有實測。
+> ⚠️ **Skill 與 CLAUDE.md 部分**：載入時機、位置、`paths:`、壓縮後行為與 AGENTS.md 的規則主要取自本庫 Claude-Context、Claude-Code-Skills 已整理的內容（標 ✅ 的是官方文件在當時的內容）；官方 memory 頁面只讀到搜尋摘要，沒有開啟完整頁面；第三方部落格的說法互有出入，未核對；我沒有量測過 CLAUDE.md 長度或位置對遵守程度的影響。比較表與選擇圖是整理與建議，沒有實測。  
+> ⚠️ **Skill 與 Memory 部分**：auto memory 的位置、載入、開關與壓縮後行為主要取自本庫 Claude-Context 已整理的內容（標 ✅ 的是官方文件在當時的內容）；API memory tool 與官方 memory 頁面只讀到搜尋摘要，沒有開啟完整頁面，且各頁面對狀態與操作的寫法有出入；我沒有找到官方對「放 memory 還是放 skill」的選擇規則，判斷與「記憶畢業成 skill」的流程是我的設計建議，沒有實測。
 
 ## 先看結論
 
@@ -79,6 +80,15 @@
 - **CLAUDE.md 太長就拆**：先刪，流程搬到 Skill，只對某些檔案適用的搬到 rules，個人偏好搬到 `CLAUDE.local.md`；`@` 匯入不省 context（第 46.2 節）。
 - **壓縮後不是都還在**：根 CLAUDE.md 與無條件 rules 會重新注入；子目錄 CLAUDE.md 與有 `paths:` 的 rules 會被摘要掉（第 45.2 節）。
 - **七者依「何時進 context」排**，一張表看完（第 48.1 節）。
+
+**Skill 與 Memory（第 51 到 55 節）**
+
+- **載入方式很像，差別在誰寫、寫什麼、怎麼更新**：Skill 是人寫的做法（程序性記憶）；Memory（以 auto memory 為例）是 Claude 自己累積的偏好、慣例與專案心得（語意與情節）（第 51 節）。
+- **auto memory 在本機，不跨機器**，與 CLAUDE.md 互補、共用同一個 context 預算；不載入 subagent；你可以檢視、編輯與刪除（第 52.2 節）。
+- **API memory tool 是 client-side**：儲存與路徑驗證由你的應用程式負責（第 52.2 節）。
+- **反覆出現的記憶，人審後整理成 Skill，再刪掉記憶條目**（【建議】，第 53.2 節）；個人偏好不要寫進共享的 skill。
+- **記憶是攻擊面**：記錯、過時、被注入的內容會被一再取用；來源不可信的內容不要直接寫入（第 54 節）。
+- **八者依「誰寫、何時進 context」排**，一張表看完（第 55.1 節）。
 
 ---
 
@@ -1445,9 +1455,198 @@ Codex 的常駐指示是 `AGENTS.md`（見第 20.1 節的對照表）；本庫 [
 
 ---
 
-## 49. 驗證說明與限制
+## 51. Skill 與 Memory：一句話差異
 
-### 49.1 運作模式（第 1 到 10 節）
+![圖：Skill 與 Memory 的對照：Skill 是做法，人寫，名稱與描述常駐、本文按需，可進 git 與打包；Memory 是記得什麼，Claude 自己寫，MEMORY.md 索引常駐、主題檔按需，存在本機、會隨使用增長也會記錯；兩者載入方式很像，差別在誰寫、寫什麼、怎麼更新](figures/agent-skill-memory-compare.svg)
+
+這一組的特別之處：**載入方式其實很像**。Skill 是「描述常駐、本文按需」，Claude Code 的 auto memory 是「`MEMORY.md` 索引常駐、主題檔按需」。所以差別不在怎麼載入，而在**誰寫、寫什麼、怎麼更新**。
+
+| | **Skill** | **Memory（以 Claude Code 的 auto memory 為例）** |
+|---|---|---|
+| 一句話 | **做法**：怎麼做這類事 | **記得什麼**：偏好、慣例、專案心得 |
+| 記憶類型（第 12.2 節） | 程序性 | 語意與情節 |
+| 誰寫 | 人（或審過的人） | Claude 自己 |
+| 載入 | 名稱與描述常駐；本文用到才載入 | `MEMORY.md` 索引常駐（前 200 行或 25KB）；主題檔按需讀取 |
+| 怎麼更新 | 人改檔案，可 diff、可審核 | Claude 在對話中寫入；你也可以直接編輯或刪除 |
+| 範圍 | 可複製、進 git、打包成 plugin | 存在本機，不跨機器 |
+| 會不會自己增長 | 不會（除非有人改） | 會，隨使用累積 |
+
+【本庫】第 12.2 節已把 Skill 歸為**程序性記憶**（怎麼做）；[Claude-Context](Claude-Context.md) §4.2（✅ 官方文件）說明 auto memory 是 Claude 自己寫的筆記，`MEMORY.md` 當索引，主題檔需要時才讀，存在 `~/.claude/projects/<project>/memory/`，本機，不跨機器。
+
+【官方】搜尋摘要（官方 Claude Code memory 頁面，**沒有開啟完整頁面**）：有兩套互補的記憶機制，CLAUDE.md 是你寫的指示，auto memory 讓 Claude 從你的糾正中累積筆記；Skill 是另一套機制（見第 18 節以後）。我**沒有找到官方對「什麼放 memory、什麼放 skill」的選擇規則**，下面的判斷是我的整理與建議。
+
+【整理】三個對照軸：
+
+- **做法與記得什麼**：Skill 回答「這類事怎麼做」；Memory 回答「我知道你什麼、這個專案有什麼」。
+- **誰寫與誰審**：Skill 由人寫，改動可審核；Memory 由 Claude 寫，錯了不一定有人看到。
+- **可攜與本機**：Skill 是檔案，可以分享與打包（第 39 到 43 節）；auto memory 在本機，不隨 repo 走。
+
+---
+
+## 52. 各自怎麼運作與逐項比較
+
+### 52.1 Skill 怎麼運作
+
+見第 19.1 節：描述常駐、本文被呼叫或描述符合時才載入、附帶檔與腳本按需讀取或在外執行。
+
+### 52.2 Memory 怎麼運作
+
+**Claude Code 的 auto memory**（【本庫】[Claude-Context](Claude-Context.md) §4.2、§5.2、§5.4，✅ 官方文件在該文件標明的日期）：
+
+```text
+~/.claude/projects/<project>/memory/
+├── MEMORY.md          # 索引，啟動時載入前 200 行或 25KB
+├── user_role.md       # 主題檔，不在啟動時載入，需要時才讀
+└── feedback_testing.md
+```
+
+- `<project>` 取自 **git repo**：同一個 repo 的所有 worktree 與子目錄共用一份。
+- **機器本機**：不會跨機器、跨雲端環境共享。
+- **開關**：`/memory` 裡切換，或設定 `autoMemoryEnabled`；位置可用 `autoMemoryDirectory` 改。
+- **你可以直接編輯或刪除**這些 markdown 檔；看到 "Saved N memories" 就是 Claude 在寫這個資料夾。
+- **與 CLAUDE.md 互補，共用同一個 context 預算**（見第 44 到 48 節）。
+- **`/compact` 之後**從磁碟重新注入，不會被摘要掉。
+- **不載入 subagent**（`fork` 例外）：subagent 要靠任務訊息或共用檔案拿到資訊（見第 30.2 節）。
+- **啟動時只載入索引的前 200 行或 25KB**（本庫；搜尋摘要中的一篇第三方文章也提到前 200 行）；搜尋摘要提到可用 `autoMemoryEnabled` 設定或環境變數關閉。
+
+**API 的 memory tool**（【官方】搜尋摘要，**沒有開啟完整頁面**）：
+
+- **client-side**：記憶完全在你的應用程式裡；`/memories` 只是一個前綴，由你的程式對應到實際儲存（例如每個使用者一個目錄，或資料庫裡的 key）。
+- **操作**：Claude 在 `/memories` 下建立、讀取、更新、刪除檔案；不同頁面對操作清單的寫法不一（有的列出 rename），我沒有確認各指令的參數。
+- **安全**：所有操作限制在 `/memories` 內；處理器要檢查並正規化路徑，不能讓模型刪除 `/memories` 根目錄。
+- **狀態**：我查到的資料之間**有出入**（有的說正式推出、不需要 beta 標頭，舊版文件寫 beta），見第 56.2 節；以現行官方文件為準。
+
+### 52.3 逐項比較
+
+【整理】依上面與本庫已有內容整理，沒有實測。
+
+| 面向 | Skill | Memory（auto memory／memory tool） |
+|---|---|---|
+| 解決什麼 | 做法不一致、每次都要重講流程 | 每次對話都要重新告訴 Claude 同樣的偏好與背景 |
+| 內容 | 步驟、檢查清單、領域知識 | 偏好、慣例、專案心得、做過什麼 |
+| 誰寫 | 人（可能是第三方） | Claude（或你的應用程式） |
+| 載入 | 描述常駐；本文按需 | 索引常駐；主題檔按需（auto memory） |
+| 更新 | 人改檔案；可 diff | 對話中自動寫；也可手改 |
+| 範圍與分享 | 進 git、打包成 plugin | 本機；memory tool 由你的應用程式決定 |
+| 壓縮後 | 本文重新注入，有大小上限 | 從磁碟重新注入 |
+| Subagent | 可預載到 subagent | 不載入 subagent（`fork` 例外） |
+| context 成本 | 描述累加；本文用到才付費 | 索引每次都在；超過上限的部分不載入 |
+| 失敗方式 | 沒觸發、誤觸發、沒照做 | 記錯、過時、雜訊、被注入、索引塞滿 |
+| 安全面 | 第三方指示與腳本（第 22.2 節） | **寫入是攻擊面**（第 16 節：記憶注入） |
+| 可審核性 | 檔案，可 diff；版本明確 | 檔案可檢視，但是誰在何時為何寫的，不一定有紀錄 |
+| 能否保證行為 | 不能 | 不能 |
+
+### 52.4 其他產品的對照
+
+本庫沒有整理 Codex 的記憶機制，我也沒有為這份文件搜尋 OpenAI 的官方頁面，**這裡不做 Codex 對照**；請以官方文件為準。
+
+---
+
+## 53. 怎麼選與搭配
+
+![圖：Memory 還是 Skill：依需求選擇：偏好與慣例用 Memory；多步驟流程用 Skill；做過什麼用 Memory 或工作紀錄；反覆出現的記憶整理成 Skill；給團隊用 Skill 或 plugin；永遠遵守的規則用 CLAUDE.md；自己開發的 agent 用 memory tool；不可信來源不要直接寫入記憶](figures/agent-skill-memory-choose.svg)
+
+### 53.1 先問三個問題（【建議】）
+
+| 問題 | 傾向 |
+|---|---|
+| 這是「怎麼做」，還是「記得什麼」？ | 怎麼做 → Skill；記得什麼 → Memory |
+| 要不要給別人（團隊、其他 repo）用？ | 要 → Skill（進 git）或 plugin；auto memory 在本機，不共享 |
+| 這份內容錯了的代價，要不要有人審？ | 要 → Skill 或 CLAUDE.md（人寫、可 diff）；可以容忍 → Memory |
+
+### 53.2 記憶畢業成 Skill（【建議】，沒有實測）
+
+![圖：從記憶到 Skill：做法先留在記憶；同一件事反覆出現；判斷要不要穩定、可審核、可分享；是的話人審；整理成 Skill；刪掉記憶裡對應條目；之後靠描述載入，可進 git 與打包](figures/agent-skill-memory-flow.svg)
+
+做法一開始常是 Claude 從你的糾正裡學到的，先留在記憶裡很自然。當**同一件事反覆出現、每次都要取用**，而且需要穩定、可審核、可分享時，就值得整理成 skill：
+
+1. **人審**：內容正確嗎？適用範圍是什麼？（記憶可能記錯，也可能被注入，見第 16 節。）
+2. **整理成 skill**：寫描述（決定何時載入）、步驟、適用範圍。
+3. **刪掉記憶裡對應的條目**：避免兩份互相矛盾；【推論】兩邊都是 context 裡的指示，沒有仲裁。
+4. **之後靠 skill 載入**；需要分享就進 git 或打包成 plugin。
+
+不需要穩定或分享的，就留在記憶，並定期檢視是否過時（第 14.4 節）。
+
+### 53.3 搭配方式
+
+| 組合 | 做法 | 例子（示意） |
+|---|---|---|
+| **Skill 寫做法，Memory 記個人偏好** | skill 是通用流程；偏好放記憶，不改 skill | 發版流程是 skill；「我偏好 squash merge」是記憶 |
+| **CLAUDE.md 寫規則，Memory 記心得** | 人寫的規則與 Claude 自己記的筆記分開，才能分別審核（第 14.3 節） | 第 44 到 48 節 |
+| **Memory 提案，人審核後進 Skill 或 CLAUDE.md** | 把記憶當成候選來源，不直接當規範 | 見 53.2 |
+| **API memory tool＋Skill** | 自己開發的 agent：memory tool 存跨 session 狀態，skill 放流程 | 客服 agent：skill 寫處理流程，memory 存這位客戶的偏好 |
+
+### 53.4 選擇時的取捨（【建議】）
+
+- **別把「做法」只放記憶**：它不好審核、不能分享，也可能被之後的寫入蓋掉。
+- **別把「個人偏好」寫進共享的 skill**：偏好是個人的，放記憶或 `CLAUDE.local.md`。
+- **記憶要定期整理**：刪過時的、合併重複的、把穩定的升級；索引有上限，塞滿就載不完（第 52.2 節）。
+- **來源不可信的內容不要直接寫入記憶**：工具輸出與網頁可能夾帶注入，寫入前要審核或只存摘要（第 16 節）。
+
+---
+
+## 54. 常見誤解與風險
+
+### 54.1 常見誤解（【整理】）
+
+| 誤解 | 實際 |
+|---|---|
+| 「有 Memory，模型就學會了」 | 記憶是存在模型外面、用時再放回 context 的文字，不改模型權重（見第 11 節、第 12.2 節 Reflexion 的說明） |
+| 「Memory 會跨機器同步」 | auto memory 在機器本機，不跨機器、跨雲端環境（✅ 本庫） |
+| 「Subagent 看得到主對話的 memory」 | 不載入 subagent（`fork` 例外）；要靠任務訊息或共用檔案 |
+| 「寫進記憶就一定會被取用」 | `MEMORY.md` 只有前 200 行或 25KB 在啟動時載入，主題檔要 Claude 判斷需要才讀 |
+| 「Skill 會從使用中自己學」 | 【推論】Skill 是檔案，不會自動改；要改得有人改（或明確請 Claude 改，再由人審） |
+| 「有了 Memory 就不需要 Skill」 | 解決不同問題：記得什麼與怎麼做；常搭配（第 53.3 節） |
+| 「記越多越好」 | 索引有上限；過時與雜訊會被一再取用，比沒有記憶更糟（第 16 節） |
+| 「記憶與 CLAUDE.md 是同一個東西」 | 人寫與 Claude 寫，互補、共用預算（Claude-Context §5.2） |
+
+### 54.2 風險
+
+| 風險 | 說明 | 對策（【建議】） |
+|---|---|---|
+| **記憶被汙染或注入** | 【論文】第 16 節的 MINJA 描述不需要直接寫入權限就能讓惡意紀錄進入記憶庫（搜尋摘要，條件未核對） | 寫入當成有權限的動作；來源不可信的不直接寫；定期檢視 |
+| **記錯、過時被一再取用** | 記憶是 agent 自己寫的，沒有人審就沒有校正 | 附來源、日期、適用範圍（第 14.1 節）；定期整理 |
+| **機密寫進記憶** | 【推論】Claude 可能把你貼進對話的 token 或個資記下來 | 不要把機密貼進對話；定期檢視記憶檔；必要時關閉 auto memory |
+| **跨專案或跨 worktree 共用** | auto memory 依 git repo 共用，同一個 repo 的所有 worktree 與子目錄共用一份（✅ 本庫） | 知道它的範圍；敏感專案另外處理 |
+| **索引塞滿** | 超過上限的部分啟動時不載入（✅ 本庫） | 定期整理，保持索引精簡 |
+| **memory tool 的路徑穿越** | 【官方】搜尋摘要：處理器必須檢查並正規化路徑，並限制在 `/memories` 內 | 你的應用程式驗證路徑；不要讓模型能刪根目錄 |
+| **記憶與 Skill 互相矛盾** | 【推論】兩邊都是 context 裡的指示，沒有仲裁 | 升級成 skill 後刪掉記憶條目（第 53.2 節） |
+| **Skill 的風險** | 第三方 skill 的指示與腳本 | 見第 22.2 節 |
+
+---
+
+## 55. 與前面章節的關係，以及八者放在一起看
+
+| 主題 | 關係 | 來源 |
+|---|---|---|
+| **記憶規劃（第 11 到 17 節）** | 本節是它的延伸：第 12.2 節把 Skill 歸為程序性記憶；第 14 節講寫入、取用與更新；第 16 節講記憶注入 | 本文 |
+| **CLAUDE.md（第 44 到 48 節）** | CLAUDE.md 是人寫的規則，auto memory 是 Claude 寫的筆記；兩者互補、共用預算 | 【本庫】Claude-Context §5.2 |
+| **Subagent（第 29 到 33 節）** | Subagent 不載入主對話的 auto memory（`fork` 例外） | 【本庫】Claude-Context §5.6 |
+| **RAG（第 24 到 28 節）** | 記憶放在向量索引時，就是 RAG 取用記憶的一種做法（第 13 節） | 本文第 13 節 |
+| **Plugin（第 39 到 43 節）** | Skill 可以打包分發；auto memory 在本機，不隨 plugin 走 | 【本庫】Claude-Context §4.2、Claude-Plugin-Internal |
+
+### 55.1 RAG、Skill、MCP、Subagent、Hook、Plugin、CLAUDE.md、Memory：誰寫、何時進 context
+
+【整理】把前面各組放在同一張表，這次加上「誰寫或誰提供」：
+
+| | 誰寫或誰提供 | 什麼時候進 context | 能否保證行為 | 詳細說明 |
+|---|---|---|---|---|
+| **CLAUDE.md** | 你 | 啟動就載入，常駐 | 不能 | 第 44 到 48 節 |
+| **Skill** | 人（可能是第三方） | 名稱與描述常駐；本文按需 | 不能 | 第 18 到 23 節 |
+| **Memory** | Claude（auto memory）或你的應用程式（memory tool） | 索引常駐；主題檔按需 | 不能 | 第 51 到 55 節 |
+| **MCP** | server 的提供者 | 工具名稱常駐，完整 schema 延後；呼叫結果進 context | 工具行為確定，是否呼叫不確定 | 第 18 到 23 節 |
+| **RAG** | 知識庫與索引的維護者 | 查詢時取回的片段進 context | 不能 | 第 24 到 28 節 |
+| **Subagent** | 你或 plugin 定義 | 在獨立 context，只有摘要回來 | 不能 | 第 29 到 33 節 |
+| **Hook** | 你 | 在 context 外執行；輸出才進來 | 在可阻擋事件上可以 | 第 34 到 38 節 |
+| **Plugin** | 作者 | 打包層，本身不另佔 context（【推論】） | 取決於包了什麼 | 第 39 到 43 節 |
+
+常見的組合（【推論】）：**CLAUDE.md 與 Skill 由人寫、可審核；Memory 讓 Claude 累積個人與專案心得；穩定的做法從記憶畢業成 Skill；一定要發生的交給 hook；多個 repo 共用時打包成 plugin。**
+
+---
+
+## 56. 驗證說明與限制
+
+### 56.1 運作模式（第 1 到 10 節）
 
 - 資料日期 2026-12-06。**這份是整理，不是實驗**；我沒有實作或實測任何模式，也沒有跨模式的比較數據。
 - **論文結果只來自搜尋結果的摘要**，我沒有開啟論文全文；數字是**該論文當時的模型與基準**（多為 2022 到 2024 年的模型）的報告，不能直接推到現在的模型。
@@ -1460,7 +1659,7 @@ Codex 的常駐指示是 `AGENTS.md`（見第 20.1 節的對照表）；本庫 [
 
 ---
 
-### 49.2 記憶規劃（第 11 到 17 節）
+### 56.2 記憶規劃（第 11 到 17 節）
 
 - **沒有實測。** 第 14 到第 16 節的流程、決策與對策是設計建議；我沒有建置或測量過任何記憶系統。
 - **論文只讀到搜尋摘要。** MemGPT、Generative Agents、CoALA、MINJA 我都沒有開啟論文全文；CoALA 的三類記憶定義來自二手整理，請查原文。數字（98.2%、76.8%、39%、29%）是**搜尋摘要的寫法**，評估條件未核對。
@@ -1471,7 +1670,7 @@ Codex 的常駐指示是 `AGENTS.md`（見第 20.1 節的對照表）；本庫 [
 
 ---
 
-### 49.3 Skill 與 MCP（第 18 到 23 節）
+### 56.3 Skill 與 MCP（第 18 到 23 節）
 
 - **沒有實測。** 我沒有建置 MCP server 或自己寫 skill 來驗證；比較表（第 20 節）、選擇圖（第 21 節）與對策（第 22 節）是整理與建議。
 - **官方資料只讀到搜尋摘要。** Agent Skills 概覽、Claude Code skills 文件、MCP 規格、OpenAI Codex 文件我都沒有開啟完整頁面；Skills 與 MCP 的並列比較來自概覽頁的搜尋摘要。
@@ -1481,7 +1680,7 @@ Codex 的常駐指示是 `AGENTS.md`（見第 20.1 節的對照表）；本庫 [
 - **第三方文章提到的 skill 字數與行數上限**沒有在官方頁面確認，不寫入。
 - **不涵蓋**：MCP 的授權流程細節（OAuth 等）、server 的開發方法、`mcp-scan` 等掃描工具的實測、Claude API 的 MCP connector 與 Managed Agents 對 skill 的支援。
 
-### 49.4 RAG 與 Skill（第 24 到 28 節）
+### 56.4 RAG 與 Skill（第 24 到 28 節）
 
 - **沒有實測。** 我沒有建置 RAG 系統或比較它與 Skill 的效果；比較表（第 25.3 節）、選擇圖（第 26 節）與對策（第 27 節）是整理與建議。
 - **RAG 原論文與 PoisonedRAG 只讀到搜尋摘要。** 數字（97%、約 268 萬筆、每題 5 筆）是摘要寫法，測試條件未核對。
@@ -1491,7 +1690,7 @@ Codex 的常駐指示是 `AGENTS.md`（見第 20.1 節的對照表）；本庫 [
 - **取回內容中的指示**這一條是我的類推，沒有找到專門針對 RAG 的間接注入來源。
 - **不涵蓋**：向量資料庫與 embedding 模型的選型、RAG 評估方法（如 RAGAS）、GraphRAG 與其他變體、長上下文取代 RAG 的討論（見 [Long-Context-Note](Long-Context-Note.md)）。
 
-### 49.5 Skill 與 Subagent（第 29 到 33 節）
+### 56.5 Skill 與 Subagent（第 29 到 33 節）
 
 - **沒有實測。** 我沒有建立或比較 subagent 與 skill 的實際效果；比較表（第 30.3 節）、選擇圖（第 31 節）與對策（第 32 節）是整理與建議。
 - **Claude Code 的細節取自本庫已整理的文件**：[Claude-Context](Claude-Context.md) §5.6（隔離 context 會有與不會有什麼，✅ 官方文件）、[Claude-Agent](Claude-Agent.md) §1.1、[Claude-Plugin-Internal](Claude-Plugin-Internal.md) §五；我沒有重新核對官方頁面。
@@ -1501,7 +1700,7 @@ Codex 的常駐指示是 `AGENTS.md`（見第 20.1 節的對照表）；本庫 [
 - **Codex 部分**取自本庫 [CodeX-Agent](CodeX-Agent.md)，我沒有為這份文件重新搜尋 OpenAI 的官方頁面。
 - **不涵蓋**：Agent teams、Agent View、Workflows 等其他平行工作形態（見 [Claude-Agent](Claude-Agent.md)）；Claude API Managed Agents 的多 agent；subagent 的評估與除錯方法。
 
-### 49.6 Skill 與 Hook（第 34 到 38 節）
+### 56.6 Skill 與 Hook（第 34 到 38 節）
 
 - **沒有實測。** 我沒有寫過或測試過 hook；比較表（第 35.3 節）、選擇圖（第 36 節）與對策（第 37 節）是整理與建議。
 - **Hook 的細節主要取自本庫** [Claude-Code-CLI](Claude-Code-CLI.md) 十七與 [Claude-Context](Claude-Context.md)（✅ 官方文件在當時的內容）；該文件另標示事件清單中多項「可阻擋」未驗證，我沿用，沒有重新核對。
@@ -1511,7 +1710,7 @@ Codex 的常駐指示是 `AGENTS.md`（見第 20.1 節的對照表）；本庫 [
 - **Codex 部分**只取自本庫 [CodeX-CLI](CodeX-CLI.md) 的兩處提及，我沒有搜尋 OpenAI 的官方頁面。
 - **不涵蓋**：每個事件的完整輸入輸出 schema、Agent SDK 的各語言 API 細節、hook 與沙箱的交互、企業端的 hook 管理與強制政策。
 
-### 49.7 Skill 與 Plugin（第 39 到 43 節）
+### 56.7 Skill 與 Plugin（第 39 到 43 節）
 
 - **沒有實測。** 我沒有建立或安裝過 plugin；比較表（第 40.3 節）、選擇圖（第 41 節）與對策（第 42 節）是整理與建議。
 - **Plugin 的結構、命名空間、manifest、發佈與強制啟用主要取自本庫**：[Claude-Plugin-Internal](Claude-Plugin-Internal.md)（✅ 官方文件在該文件標明的 2026-11-11）、[Claude-Context](Claude-Context.md) §六、[Claude-Code-Skills](Claude-Code-Skills.md)；我沒有重新核對官方頁面。
@@ -1521,7 +1720,7 @@ Codex 的常駐指示是 `AGENTS.md`（見第 20.1 節的對照表）；本庫 [
 - **Codex 部分**只取自本庫 [CodeX-CLI](CodeX-CLI.md)，我沒有搜尋 OpenAI 的官方頁面；Codex plugin 可以放哪些元件**未核對**。
 - **不涵蓋**：marketplace 的建立與維護細節、`claude plugin eval` 與 `validate` 的使用、LSP、output style 等其他元件、企業端的 plugin 管理政策細節（見本庫 Claude-Plugin-Internal §十一）。
 
-### 49.8 Skill 與 CLAUDE.md（第 44 到 48 節）
+### 56.8 Skill 與 CLAUDE.md（第 44 到 48 節）
 
 - **沒有實測。** 我沒有量測 CLAUDE.md 長度對遵守程度的影響，也沒有比較把規則放在 CLAUDE.md 與 skill 的實際效果；比較表（第 45.3 節）、選擇圖（第 46 節）與對策（第 47 節）是整理與建議。
 - **載入時機、位置、`paths:`、壓縮後行為、AGENTS.md 的規則主要取自本庫** [Claude-Context](Claude-Context.md)（✅ 官方文件在該文件標明的日期）與 [Claude-Code-Skills](Claude-Code-Skills.md)；我沒有重新核對官方頁面，版本與預設值（例如 AGENTS.md 的預設行為需要的 Claude Code 版本）請以現行官方文件為準。
@@ -1531,11 +1730,23 @@ Codex 的常駐指示是 `AGENTS.md`（見第 20.1 節的對照表）；本庫 [
 - **Codex 部分**只取自第 20.1 節（搜尋摘要）與本庫 Claude-Context §5.3；Codex 的階層、載入順序與大小限制**未核對**。
 - **不涵蓋**：auto memory 的細節（見第 11 到 17 節）、`claudeMdExcludes` 與組織管理的 CLAUDE.md 的部署、output style、CLAUDE.md 的寫作範本與自動產生（`/init`）。
 
+### 56.9 Skill 與 Memory（第 51 到 55 節）
+
+- **沒有實測。** 我沒有比較 skill 與記憶在實際使用中的效果，也沒有試過「記憶畢業成 skill」的流程；比較表（第 52.3 節）、選擇圖（第 53 節）與對策（第 54 節）是整理與建議。
+- **auto memory 的位置、載入、開關、與 CLAUDE.md 的關係、壓縮後與 subagent 的行為主要取自本庫** [Claude-Context](Claude-Context.md)（✅ 官方文件在該文件標明的日期）；我沒有重新核對官方頁面，版本與預設值請以現行官方文件為準。
+- **API memory tool 與官方 memory 頁面只讀到搜尋摘要**，沒有開啟完整頁面；操作清單（是否有 rename）、各指令參數、正式推出或 beta 的狀態，各頁面之間**有出入**，我沒有解決。
+- **我沒有找到官方對「什麼放 memory、什麼放 skill」的選擇規則**；第 53.1 節的三個問題與第 53.2 節的流程是我的設計建議，不是官方做法。
+- **第三方資料只讀到搜尋摘要**，多為部落格與鏡像頁，彼此說法不完全一致，我只用在標明的地方。
+- **「記憶可能記下機密」「記憶與 skill 互相矛盾」「skill 不會自己學」是我的類推**，沒有找到專門來源。
+- **記憶注入的數字（MINJA 等）沿用第 16 節**，條件未核對，這裡不重複展開。
+- **Codex 部分沒有做**：本庫沒有整理 Codex 的記憶機制，我也沒有搜尋 OpenAI 的官方頁面。
+- **不涵蓋**：Claude API 的 context editing 與 compaction 細節（見第 14.5 節）、向量庫與 Wiki 式記憶（見第 13 節與第 24 到 28 節）、多使用者記憶隔離的實作、記憶的自動評估。
+
 ---
 
-## 50. 參考
+## 57. 參考
 
-### 50.1 運作模式
+### 57.1 運作模式
 
 論文與原文（**搜尋結果摘要，我沒有開啟全文**）：
 
@@ -1559,7 +1770,7 @@ Codex 的常駐指示是 `AGENTS.md`（見第 20.1 節的對照表）；本庫 [
 
 本庫：[Agentic-Engineering](Agentic-Engineering.md)（Context、Harness、Loop、Graph）、[Claude-Agent](Claude-Agent.md)（平行工作方式與多 agent）、[CodeX-Agent](CodeX-Agent.md)、[Enterprise-AI-Integration](Enterprise-AI-Integration.md)（六個整合層次、權限階梯）、[Claude-Context](Claude-Context.md)、[Claude-Coredump-Agent](Claude-Coredump-Agent.md)、[Claude-Coredump-Code](Claude-Coredump-Code.md)。
 
-### 50.2 記憶規劃
+### 57.2 記憶規劃
 
 **【論文】（只讀到搜尋摘要）**
 
@@ -1582,7 +1793,7 @@ Codex 的常駐指示是 `AGENTS.md`（見第 20.1 節的對照表）；本庫 [
 
 - [Claude-Context](Claude-Context.md)、[Enterprise-Knowledge-Base](Enterprise-Knowledge-Base.md)、[Claude-Coredump-Wiki](Claude-Coredump-Wiki.md)、[Agentic-Engineering](Agentic-Engineering.md)、[Long-Context-Note](Long-Context-Note.md)
 
-### 50.3 Skill 與 MCP
+### 57.3 Skill 與 MCP
 
 **【官方】（只讀到搜尋摘要）**
 
@@ -1602,7 +1813,7 @@ Codex 的常駐指示是 `AGENTS.md`（見第 20.1 節的對照表）；本庫 [
 
 - [Claude-Context](Claude-Context.md) §六、[Claude-Code-Skills](Claude-Code-Skills.md)、[Claude-Code-CLI](Claude-Code-CLI.md) 十八、[Enterprise-AI-Integration](Enterprise-AI-Integration.md) 六、[Claude-Plugin-Internal](Claude-Plugin-Internal.md)、[CodeX-CLI](CodeX-CLI.md)
 
-### 50.4 RAG 與 Skill
+### 57.4 RAG 與 Skill
 
 **【論文】（只讀到搜尋摘要）**
 
@@ -1621,7 +1832,7 @@ Codex 的常駐指示是 `AGENTS.md`（見第 20.1 節的對照表）；本庫 [
 
 - [Enterprise-AI-Integration](Enterprise-AI-Integration.md) §五、§6.2、[Enterprise-Knowledge-Base](Enterprise-Knowledge-Base.md) §5.3、[Post-Training](Post-Training.md)、[Long-Context-Note](Long-Context-Note.md)
 
-### 50.5 Skill 與 Subagent
+### 57.5 Skill 與 Subagent
 
 **【官方】（只讀到搜尋摘要）**
 
@@ -1633,7 +1844,7 @@ Codex 的常駐指示是 `AGENTS.md`（見第 20.1 節的對照表）；本庫 [
 
 - [Claude-Context](Claude-Context.md) §5.6、§6、[Claude-Agent](Claude-Agent.md) §1.1、[Claude-Plugin-Internal](Claude-Plugin-Internal.md) §五、[Claude-Code-CLI](Claude-Code-CLI.md)、[Claude-Code-Skills](Claude-Code-Skills.md)、[CodeX-Agent](CodeX-Agent.md)
 
-### 50.6 Skill 與 Hook
+### 57.6 Skill 與 Hook
 
 **【官方】（只讀到搜尋摘要）**
 
@@ -1649,7 +1860,7 @@ Codex 的常駐指示是 `AGENTS.md`（見第 20.1 節的對照表）；本庫 [
 
 - [Claude-Code-CLI](Claude-Code-CLI.md) 十七、[Claude-Context](Claude-Context.md) §六、[Claude-Plugin-Internal](Claude-Plugin-Internal.md) §九、[Claude-React](Claude-React.md) §5、[Claude-Code-Skills](Claude-Code-Skills.md)、[Agentic-Engineering](Agentic-Engineering.md)、[CodeX-CLI](CodeX-CLI.md)
 
-### 50.7 Skill 與 Plugin
+### 57.7 Skill 與 Plugin
 
 **【官方】（只讀到搜尋摘要）**
 
@@ -1665,7 +1876,7 @@ Codex 的常駐指示是 `AGENTS.md`（見第 20.1 節的對照表）；本庫 [
 
 - [Claude-Plugin-Internal](Claude-Plugin-Internal.md)、[Claude-Context](Claude-Context.md) §六、[Claude-Code-Skills](Claude-Code-Skills.md)、[Claude-Code-CLI](Claude-Code-CLI.md)、[CodeX-CLI](CodeX-CLI.md) 十二
 
-### 50.8 Skill 與 CLAUDE.md
+### 57.8 Skill 與 CLAUDE.md
 
 **【官方】（只讀到搜尋摘要）**
 
@@ -1680,3 +1891,18 @@ Codex 的常駐指示是 `AGENTS.md`（見第 20.1 節的對照表）；本庫 [
 **【本庫】**
 
 - [Claude-Context](Claude-Context.md) §二、§四、§五、§六、[Claude-Code-Skills](Claude-Code-Skills.md)、[Claude-Plugin-Internal](Claude-Plugin-Internal.md) §一、[Agentic-Engineering](Agentic-Engineering.md)、[CodeX-CLI](CodeX-CLI.md)
+
+### 57.9 Skill 與 Memory
+
+**【官方】（只讀到搜尋摘要）**
+
+- [Memory tool（Claude Platform Docs）](https://platform.claude.com/docs/en/agents-and-tools/tool-use/memory-tool)
+- [How Claude remembers your project（Claude Code Docs）](https://code.claude.com/docs/en/memory)
+
+**【第三方】（搜尋結果摘要，沒有開啟全文）**
+
+- [Claude's Memory Tool: Files, Not a Bigger Context Window（Level Up Coding）](https://levelup.gitconnected.com/claudes-memory-tool-files-not-a-bigger-context-window-bc3f079d2521)
+
+**【本庫】**
+
+- 第 11 到 17 節、[Claude-Context](Claude-Context.md) §四、§五、[Claude-Code-Skills](Claude-Code-Skills.md)、[Enterprise-Knowledge-Base](Enterprise-Knowledge-Base.md)、[Agentic-Engineering](Agentic-Engineering.md)

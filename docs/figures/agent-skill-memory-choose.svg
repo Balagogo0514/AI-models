@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 610" role="img" aria-labelledby="t d">
+  <title id="t">Memory 還是 Skill：怎麼選</title>
+  <desc id="d">依需求選擇。使用者偏好與專案慣例，Claude 自己學到的：Memory，也就是 auto memory，由 Claude 累積，你可以檢視與編輯。要重複執行的多步驟流程：Skill，人寫、可審核、按需載入。這次任務做過什麼與失敗原因：Memory 或工作紀錄，屬情節性內容，會過時，要定期整理。同一個做法在記憶裡反覆出現：整理成 Skill，人審後再刪掉記憶條目。要給團隊或其他 repo 用：Skill 進 git 或打包成 plugin，auto memory 在本機，不共享。永遠要遵守的規則：CLAUDE.md，不是 memory，也不是 skill。自己開發的 agent 要跨 session 記東西：API memory tool，儲存與路徑驗證由你的程式負責。記憶來源不可信，例如工具輸出與網頁：不要直接寫入記憶，先審核。這是設計建議，沒有實測。</desc>
+  <style>
+    svg { --bg:#ffffff; --fg:#1c2330; --muted:#5b6678; --line:#c9cfda; --accent:#2f5fd0; --warn:#b4531a; --good:#1f7a4d; }
+    @media (prefers-color-scheme: dark) {
+      svg { --bg:#161b22; --fg:#e6e9ef; --muted:#9aa4b5; --line:#39414f; --accent:#8fb0ff; --warn:#e5a06a; --good:#5cc796; }
+    }
+    text { font-family: "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif; fill: var(--fg); font-size: 12.5px; }
+    .m { fill: var(--muted); }
+    .s { fill: var(--muted); font-size: 11px; }
+    .n { font-size: 11.5px; }
+    .b { font-weight: 700; }
+    .t { font-size: 15px; font-weight: 700; }
+    .mono { font-variant-ligatures: none; font-family: "JetBrains Mono",ui-monospace,"SF Mono",Consolas,monospace; font-size: 11.5px; }
+    .frame { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+    .box { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+    .acc { fill: var(--accent); fill-opacity: .12; stroke: var(--accent); stroke-width: 1.2; }
+    .bad { fill: var(--warn); fill-opacity: .12; stroke: var(--warn); stroke-width: 1.2; }
+    .good { fill: var(--good); fill-opacity: .12; stroke: var(--good); stroke-width: 1.2; }
+    .zone { fill: var(--accent); fill-opacity: .05; stroke: var(--line); stroke-width: 1.2; stroke-dasharray: 5 4; }
+    .dash { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 5 4; }
+    .hd { fill: var(--accent); fill-opacity: .14; }
+    .ln { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+    .ar { fill: var(--muted); }
+    .rule { stroke: var(--line); stroke-width: 1; }
+    .dotf { fill: var(--accent); } .dote { fill: none; stroke: var(--muted); stroke-width: 1.3; }
+  </style>
+  <defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="ar" d="M0,0 L8,4 L0,8 z"/></marker></defs>
+  <rect class="frame" x="0.6" y="0.6" width="638.8" height="608.8" rx="12"/>
+  <text class="t" x="320" y="28" text-anchor="middle">Memory 還是 Skill：怎麼選（設計建議）</text>
+  <rect class="box" x="24" y="44" width="250" height="56" rx="8"/>
+  <text class="n" x="34" y="68">使用者偏好、專案慣例</text>
+  <text class="n" x="34" y="85">（Claude 自己學到的）</text>
+  <path class="ln" d="M274.0,72.0 L300.0,72.0" marker-end="url(#a)"/>
+  <rect class="acc" x="302" y="44" width="314" height="56" rx="8"/>
+  <text class="n b" x="312" y="68">Memory（auto memory）</text>
+  <text class="n m" x="312" y="85">由 Claude 累積，你可檢視與編輯</text>
+  <rect class="box" x="24" y="110" width="250" height="56" rx="8"/>
+  <text class="n" x="34" y="134">要重複執行的</text>
+  <text class="n" x="34" y="151">多步驟流程</text>
+  <path class="ln" d="M274.0,138.0 L300.0,138.0" marker-end="url(#a)"/>
+  <rect class="good" x="302" y="110" width="314" height="56" rx="8"/>
+  <text class="n b" x="312" y="134">Skill</text>
+  <text class="n m" x="312" y="151">人寫、可審核、按需載入</text>
+  <rect class="box" x="24" y="176" width="250" height="56" rx="8"/>
+  <text class="n" x="34" y="200">這次任務做過什麼、</text>
+  <text class="n" x="34" y="217">失敗的原因</text>
+  <path class="ln" d="M274.0,204.0 L300.0,204.0" marker-end="url(#a)"/>
+  <rect class="acc" x="302" y="176" width="314" height="56" rx="8"/>
+  <text class="n b" x="312" y="200">Memory 或工作紀錄</text>
+  <text class="n m" x="312" y="217">情節性內容，會過時，要定期整理</text>
+  <rect class="box" x="24" y="242" width="250" height="56" rx="8"/>
+  <text class="n" x="34" y="266">同一個做法在記憶裡</text>
+  <text class="n" x="34" y="283">反覆出現</text>
+  <path class="ln" d="M274.0,270.0 L300.0,270.0" marker-end="url(#a)"/>
+  <rect class="good" x="302" y="242" width="314" height="56" rx="8"/>
+  <text class="n b" x="312" y="266">整理成 Skill</text>
+  <text class="n m" x="312" y="283">人審後，再刪掉記憶裡的條目</text>
+  <rect class="box" x="24" y="308" width="250" height="56" rx="8"/>
+  <text class="n" x="34" y="341">要給團隊或其他 repo 用</text>
+  <path class="ln" d="M274.0,336.0 L300.0,336.0" marker-end="url(#a)"/>
+  <rect class="good" x="302" y="308" width="314" height="56" rx="8"/>
+  <text class="n b" x="312" y="332">Skill（進 git）或 plugin</text>
+  <text class="n m" x="312" y="349">auto memory 在本機，不共享</text>
+  <rect class="box" x="24" y="374" width="250" height="56" rx="8"/>
+  <text class="n" x="34" y="407">永遠要遵守的規則</text>
+  <path class="ln" d="M274.0,402.0 L300.0,402.0" marker-end="url(#a)"/>
+  <rect class="box" x="302" y="374" width="314" height="56" rx="8"/>
+  <text class="n b" x="312" y="398">CLAUDE.md</text>
+  <text class="n m" x="312" y="415">不是 memory，也不是 skill</text>
+  <rect class="box" x="24" y="440" width="250" height="56" rx="8"/>
+  <text class="n" x="34" y="464">自己開發的 agent</text>
+  <text class="n" x="34" y="481">要跨 session 記東西</text>
+  <path class="ln" d="M274.0,468.0 L300.0,468.0" marker-end="url(#a)"/>
+  <rect class="acc" x="302" y="440" width="314" height="56" rx="8"/>
+  <text class="n b" x="312" y="464">API memory tool</text>
+  <text class="n m" x="312" y="481">儲存與路徑驗證由你的程式負責</text>
+  <rect class="box" x="24" y="506" width="250" height="56" rx="8"/>
+  <text class="n" x="34" y="530">記憶來源不可信</text>
+  <text class="n" x="34" y="547">（工具輸出、網頁）</text>
+  <path class="ln" d="M274.0,534.0 L300.0,534.0" marker-end="url(#a)"/>
+  <rect class="bad" x="302" y="506" width="314" height="56" rx="8"/>
+  <text class="n b" x="312" y="530">不要直接寫入記憶</text>
+  <text class="n m" x="312" y="547">先審核；寫入是有權限的動作</text>
+  <text class="s" x="320" y="596" text-anchor="middle">依設計整理的建議；沒有實測，實際取捨依風險與維護成本而定</text>
+</svg>

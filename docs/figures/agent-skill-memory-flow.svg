@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 600" role="img" aria-labelledby="t d">
+  <title id="t">從記憶到 Skill：反覆出現的做法怎麼畢業</title>
+  <desc id="d">設計建議：記憶畢業成 Skill 的流程。第一步，做法先留在記憶裡，例如 Claude 學到你的糾正或慣例。第二步，同一件事反覆出現，每次都要取用。判斷：需要穩定、可審核、可分享嗎。如果不需要，留在記憶，定期檢視是否過時。如果需要，第三步由人審：內容正確嗎，適用範圍是什麼，因為記憶可能記錯，也可能被注入。第四步，整理成 Skill，寫描述、步驟與適用範圍。第五步，刪掉記憶裡對應的條目，避免兩份互相矛盾。第六步，之後由描述比對時載入，可以進 git、打包成 plugin。這是設計建議，不是官方流程，沒有實測。</desc>
+  <style>
+    svg { --bg:#ffffff; --fg:#1c2330; --muted:#5b6678; --line:#c9cfda; --accent:#2f5fd0; --warn:#b4531a; --good:#1f7a4d; }
+    @media (prefers-color-scheme: dark) {
+      svg { --bg:#161b22; --fg:#e6e9ef; --muted:#9aa4b5; --line:#39414f; --accent:#8fb0ff; --warn:#e5a06a; --good:#5cc796; }
+    }
+    text { font-family: "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif; fill: var(--fg); font-size: 12.5px; }
+    .m { fill: var(--muted); }
+    .s { fill: var(--muted); font-size: 11px; }
+    .n { font-size: 11.5px; }
+    .b { font-weight: 700; }
+    .t { font-size: 15px; font-weight: 700; }
+    .mono { font-variant-ligatures: none; font-family: "JetBrains Mono",ui-monospace,"SF Mono",Consolas,monospace; font-size: 11.5px; }
+    .frame { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+    .box { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+    .acc { fill: var(--accent); fill-opacity: .12; stroke: var(--accent); stroke-width: 1.2; }
+    .bad { fill: var(--warn); fill-opacity: .12; stroke: var(--warn); stroke-width: 1.2; }
+    .good { fill: var(--good); fill-opacity: .12; stroke: var(--good); stroke-width: 1.2; }
+    .zone { fill: var(--accent); fill-opacity: .05; stroke: var(--line); stroke-width: 1.2; stroke-dasharray: 5 4; }
+    .dash { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 5 4; }
+    .hd { fill: var(--accent); fill-opacity: .14; }
+    .ln { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+    .ar { fill: var(--muted); }
+    .rule { stroke: var(--line); stroke-width: 1; }
+    .dotf { fill: var(--accent); } .dote { fill: none; stroke: var(--muted); stroke-width: 1.3; }
+  </style>
+  <defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="ar" d="M0,0 L8,4 L0,8 z"/></marker></defs>
+  <rect class="frame" x="0.6" y="0.6" width="638.8" height="598.8" rx="12"/>
+  <text class="t" x="320" y="28" text-anchor="middle">從記憶到 Skill：反覆出現的做法怎麼畢業（建議）</text>
+  <rect class="box" x="50.0" y="54.0" width="300" height="44" rx="8"/>
+  <text x="200" y="72" text-anchor="middle">① 做法先留在記憶</text>
+  <text x="200" y="88" text-anchor="middle">Claude 學到你的糾正或慣例</text>
+  <rect class="box" x="50.0" y="130.0" width="300" height="44" rx="8"/>
+  <text x="200" y="148" text-anchor="middle">② 同一件事反覆出現</text>
+  <text x="200" y="164" text-anchor="middle">每次都要取用</text>
+  <polygon class="acc" points="200,202.0 340.0,240 200,278.0 60.0,240"/>
+  <text class="b" x="200" y="236" text-anchor="middle">要穩定、可審核、</text>
+  <text x="200" y="252" text-anchor="middle">可分享嗎？</text>
+  <rect class="acc" x="50.0" y="308.0" width="300" height="44" rx="8"/>
+  <text x="200" y="326" text-anchor="middle">③ 人審</text>
+  <text x="200" y="342" text-anchor="middle">正確嗎？適用範圍是什麼？</text>
+  <rect class="good" x="50.0" y="388.0" width="300" height="44" rx="8"/>
+  <text x="200" y="406" text-anchor="middle">④ 整理成 Skill</text>
+  <text x="200" y="422" text-anchor="middle">寫描述、步驟、適用範圍</text>
+  <rect class="box" x="50.0" y="468.0" width="300" height="44" rx="8"/>
+  <text x="200" y="486" text-anchor="middle">⑤ 刪掉記憶裡對應條目</text>
+  <text x="200" y="502" text-anchor="middle">避免兩份互相矛盾</text>
+  <rect class="good" x="50.0" y="548.0" width="300" height="36" rx="8"/>
+  <text x="200" y="570" text-anchor="middle">⑥ 之後靠描述比對載入；可進 git、打包</text>
+  <path class="ln" d="M200.0,98.0 L200.0,130.0" marker-end="url(#a)"/>
+  <path class="ln" d="M200.0,174.0 L200.0,202.0" marker-end="url(#a)"/>
+  <path class="ln" d="M200.0,278.0 L200.0,308.0" marker-end="url(#a)"/>
+  <text class="s" x="214" y="296" text-anchor="middle">是</text>
+  <path class="ln" d="M200.0,352.0 L200.0,388.0" marker-end="url(#a)"/>
+  <path class="ln" d="M200.0,432.0 L200.0,468.0" marker-end="url(#a)"/>
+  <path class="ln" d="M200.0,512.0 L200.0,548.0" marker-end="url(#a)"/>
+  <path class="ln" d="M340.0,240.0 L440.0,240.0" marker-end="url(#a)"/>
+  <text class="s" x="390" y="232" text-anchor="middle">否</text>
+  <rect class="box" x="445.0" y="212.0" width="170" height="56" rx="8"/>
+  <text x="530" y="236" text-anchor="middle">留在記憶</text>
+  <text x="530" y="252" text-anchor="middle">定期檢視是否過時</text>
+  <rect class="box" x="372" y="296" width="244" height="120" rx="8"/>
+  <text class="n b" x="384" y="318">為什麼要人審</text>
+  <text class="n m" x="384" y="340">記憶是 agent 自己寫的，</text>
+  <text class="n m" x="384" y="358">可能記錯、過時，</text>
+  <text class="n m" x="384" y="376">也可能被注入（見第 16 節）。</text>
+  <text class="n m" x="384" y="396">Skill 是被反覆使用的做法。</text>
+  <rect class="box" x="372" y="432" width="244" height="68" rx="8"/>
+  <text class="n b" x="384" y="454">Skill 不該被隨手改寫</text>
+  <text class="n m" x="384" y="474">改動要經過人，</text>
+  <text class="n m" x="384" y="492">才有可審核的版本。</text>
+</svg>
