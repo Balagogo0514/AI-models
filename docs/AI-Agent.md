@@ -1,12 +1,13 @@
-# AI Agent：運作模式、記憶規劃、Skill／MCP 與 RAG
+# AI Agent：運作模式、記憶規劃、Skill／MCP、RAG 與 Subagent
 
 > 資料日期：2026-12-06  
-> 範圍：LLM agent 的四個設計面向。**第 1 到 10 節：運作模式**，推理與行動怎麼組合：ReAct 與它的前後左右，包含推理強化、先規劃、反思與修正、搜尋、程式碼當行動，以及系統層的工作流程、多 agent 與圖。**第 11 到 17 節：記憶規劃**，要記什麼、放在哪一層、怎麼寫入與取用、怎麼更新與遺忘、風險。**第 18 到 23 節：Skill 與 MCP**，兩者的差異、運作方式、怎麼選與搭配、風險。**第 24 到 28 節：RAG 與 Skill**，兩者的差異、比較、怎麼選與搭配、風險，以及 RAG、Skill、MCP 放在一起看。不是產品清單，產品與平行工作方式見 [Claude-Agent](Claude-Agent.md)；也**不是**硬體記憶體（GPU／RAM）的容量估算，那部分見 [Enterprise-AI-Integration](Enterprise-AI-Integration.md) §7.5 與 [Transformer-Attention](Transformer-Attention.md)。  
+> 範圍：LLM agent 的五個設計面向。**第 1 到 10 節：運作模式**，推理與行動怎麼組合：ReAct 與它的前後左右，包含推理強化、先規劃、反思與修正、搜尋、程式碼當行動，以及系統層的工作流程、多 agent 與圖。**第 11 到 17 節：記憶規劃**，要記什麼、放在哪一層、怎麼寫入與取用、怎麼更新與遺忘、風險。**第 18 到 23 節：Skill 與 MCP**，兩者的差異、運作方式、怎麼選與搭配、風險。**第 24 到 28 節：RAG 與 Skill**，兩者的差異、比較、怎麼選與搭配、風險，以及 RAG、Skill、MCP 放在一起看。**第 29 到 33 節：Skill 與 Subagent**，兩者的差異、運作方式、比較、怎麼選與搭配、風險，以及 RAG、Skill、MCP、Subagent 四者放在一起看。不是產品清單，產品與平行工作方式見 [Claude-Agent](Claude-Agent.md)；也**不是**硬體記憶體（GPU／RAM）的容量估算，那部分見 [Enterprise-AI-Integration](Enterprise-AI-Integration.md) §7.5 與 [Transformer-Attention](Transformer-Attention.md)。  
 > 讀法：**【論文】** 取自論文的搜尋結果摘要（**我沒有開啟論文全文**）；**【官方】** 取自 Anthropic、MCP 規格網站或 OpenAI 官方文件的搜尋結果摘錄（**沒有開啟完整頁面**），或 claude-api 技能文件；**【第三方】** 取自 OWASP、Snyk 與部落格等非廠商文章的搜尋結果摘要（**沒有開啟全文**）；**【本庫】** 取自本庫已整理的文件；**【實測】** 是在本庫工作區真的跑過的指令與輸出（只有第 2.2 節的例子）；**【整理】** 是我的歸納與比較；**【建議】** 是我的設計建議，**沒有實測**；**【推論】** 是我的類推；**【未驗證】** 是我憑記憶寫的，沒有查證。  
 > ⚠️ **運作模式部分**：「所有模式」做不到，這裡收的是文獻與實務上常被命名的模式，不保證完整；**各模式沒有跨模式的實測比較**，論文數字都是**當時模型與基準**的結果，不能直接搬到現在的模型。  
-> ⚠️ **記憶規劃部分**：沒有跑過任何記憶系統的實驗，規劃步驟、決策圖與風險對策都是依文獻與本庫已有內容整理的設計建議；產品功能（memory tool、context editing、compaction）變動快，名稱、beta 標頭與是否正式推出請以[官方文件](https://platform.claude.com/docs)為準，我查到的資料之間**有不一致**（見第 29.2 節）。  
+> ⚠️ **記憶規劃部分**：沒有跑過任何記憶系統的實驗，規劃步驟、決策圖與風險對策都是依文獻與本庫已有內容整理的設計建議；產品功能（memory tool、context editing、compaction）變動快，名稱、beta 標頭與是否正式推出請以[官方文件](https://platform.claude.com/docs)為準，我查到的資料之間**有不一致**（見第 34.2 節）。  
 > ⚠️ **Skill 與 MCP 部分**：這兩者的功能、欄位、規格版本變動很快；我只讀到官方文件與第三方文章的搜尋摘要，沒有開啟完整頁面，也沒有實際建一個 MCP server 或 skill 來測。比較表與選擇圖是整理與建議，不是實測。  
-> ⚠️ **RAG 與 Skill 部分**：只讀到 RAG 原論文、Anthropic contextual retrieval、PoisonedRAG 與 agentic search 相關文章的搜尋摘要，沒有開啟全文；agentic search 的說法多來自部落格，沒有官方頁面確認。比較表與選擇圖是整理與建議，沒有實測。
+> ⚠️ **RAG 與 Skill 部分**：只讀到 RAG 原論文、Anthropic contextual retrieval、PoisonedRAG 與 agentic search 相關文章的搜尋摘要，沒有開啟全文；agentic search 的說法多來自部落格，沒有官方頁面確認。比較表與選擇圖是整理與建議，沒有實測。  
+> ⚠️ **Skill 與 Subagent 部分**：Claude Code 的 subagent 細節主要取自本庫 Claude-Context、Claude-Agent、Claude-Plugin-Internal 已整理的內容（標 ✅ 的是官方文件在當時的內容）；官方頁面與 Anthropic 多 agent 研究文章只讀到搜尋摘要，沒有開啟完整頁面；我沒有實際建立或比較 subagent 與 skill。比較表與選擇圖是整理與建議，沒有實測。
 
 ## 先看結論
 
@@ -41,6 +42,14 @@
 - **參考資料只有幾頁，放 Skill 的附帶檔就好**；要精確字串，不要只靠向量檢索；agent 也可以不用 RAG，改用 grep 這類即時搜尋（第 26 節、第 25.1 節）。
 - **三者不在同一個層次**：RAG 是怎麼找內容、MCP 是怎麼接系統、Skill 是怎麼做好；常見組合是 Skill 寫查法，RAG 或 MCP 取內容（第 28 節）。
 - **風險**：知識庫被汙染、權限外洩、引用舊版；Skill 放進機密或與被汙染的檢索連鎖放大（第 27 節）。
+
+**Skill 與 Subagent（第 29 到 33 節）**
+
+- **一個是內容，一個是執行者**：Skill 是載入**同一個 context** 的一份指示，由原本的 agent 讀了再做，會增加主 context；Subagent 是**另開一個 context** 的另一個 agent，只有摘要回來（第 29 節）。
+- **Subagent 看不到主對話歷史**，只有你交辦的任務訊息、CLAUDE.md、git 狀態與預載的 skill；所以任務訊息要寫清楚（第 30.2 節、第 32.2 節）。
+- **派工有成本**：Anthropic 描述自家多 agent 系統約用到一般對話 15 倍 token（內部評估，條件未核對）；小任務直接做，旁支輸出很多或要平行才派（第 31 節）。
+- **常搭配**：Subagent 預載 Skill、Skill 啟動多個 Subagent（第 31.1 節）。
+- **風險**：摘要失真、權限預設繼承、外部內容的注入經摘要被「洗白」（第 32 節）。
 
 ---
 
@@ -741,9 +750,152 @@ RAG 與 Skill 都是「需要時才把內容放進 context」，所以常被混�
 
 ---
 
-## 29. 驗證說明與限制
+## 29. Skill 與 Subagent：一句話差異
 
-### 29.1 運作模式（第 1 到 10 節）
+![圖：Skill 與 Subagent 的對照：Skill 把一份指示載入同一個 context，由原本的 agent 讀了再做，context 變大；Subagent 另開一個全新的 context，有自己的迴圈、工具與模型，探索留在自己的 context，只有摘要回來；兩者可以搭配](figures/agent-skill-subagent-compare.svg)
+
+兩者常被混淆，因為都能「把某類工作包起來重用」。差別是：**一個是內容，一個是執行者**。
+
+| | **Skill** | **Subagent** |
+|---|---|---|
+| 一句話 | **一份指示**：載入同一個 context，由原本的 agent 讀了再做 | **另一個 agent**：獨立 context、自己的迴圈，只有摘要回來 |
+| 對主 context 的影響 | **增加**（本文進對話歷史） | **幾乎不增加**（只多一份摘要）；探索過程留在它自己的 context |
+| 誰執行 | 原本的 agent；腳本由 harness 在外面執行 | 另一個 agent 實例，有自己的工具、權限、模型 |
+| 能看到主對話嗎 | 能（它就在主 context 裡） | **不能**（全新 context，只有你交辦的任務訊息） |
+
+【本庫】[Claude-Context](Claude-Context.md) §6.4 的說法（✅ 官方文件）：skill 是可載入任何 context 的內容，會**增加**主視窗；subagent 是隔離的工作者，用**另一個**視窗；兩者可以搭配。
+
+【整理】三個對照軸：
+
+- **讀與派**：Skill 是被**讀進** context 的指示；Subagent 是被**派出去**做事的執行者。
+- **同一個與另一個 context**：Skill 讓主 context 變大；Subagent 把大量中間過程隔離到它自己的 context。
+- **做法與工作**：Skill 回答「這類事該怎麼做」；Subagent 回答「這件事交給誰、在哪個 context 做」。
+
+---
+
+## 30. 各自怎麼運作與逐項比較
+
+### 30.1 Skill 怎麼運作
+
+見第 19.1 節：描述常駐、本文被呼叫或描述符合時才載入、附帶檔與腳本按需讀取或在外執行。
+
+### 30.2 Subagent 怎麼運作
+
+![圖：Subagent 一次派工的順序：主 agent 判斷要派工並交辦任務訊息；subagent 以全新 context 開始，跑自己的迴圈，雜訊留在自己的 context；結束時整理成摘要回傳；主 agent 當作結果繼續；可同時派多個](figures/agent-skill-subagent-flow.svg)
+
+- **獨立的 context**（【本庫】[Claude-Context](Claude-Context.md) §5.6，✅ 官方文件）：subagent 以全新、隔離的 context 開始。**會有**：你交辦的任務訊息、CLAUDE.md 階層（Explore、Plan 除外）、git 狀態（Explore、Plan 除外）、預載的 skill。**不會有**：主對話歷史、output style、主對話的 auto memory（`fork` 例外）。只有摘要回到主對話。
+- **自己的設定**（【官方】搜尋摘要，欄位清單以現行官方文件為準）：subagent 是帶 YAML frontmatter 的 markdown 檔，欄位包含 `name`、`description`、`tools`、`disallowedTools`、`model`、`skills`、`maxTurns`、`memory`、`background`、`isolation` 等；`model` 可用別名或 `inherit`；`tools` 省略時繼承全部工具（含主執行緒可用的 MCP 工具）。本庫 [Claude-Plugin-Internal](Claude-Plugin-Internal.md) §五 列了 plugin 裡的 agent 可用與會被忽略的欄位。
+- **定義的位置**：自訂的放 `.claude/agents/*.md`；臨時用 `--agents` 旗標；內建的有 `Explore`、`Plan`、`general-purpose`（【本庫】[Claude-Agent](Claude-Agent.md) §1.1）。Agent SDK 可以用程式碼的 `agents` 參數定義（【官方】搜尋摘要）。
+- **平行與限制**（【官方】Agent SDK 文件搜尋摘要）：subagent 可以同時執行，獨立的子任務花的時間是最慢的那個，不是總和；**subagent 不能再派自己的 subagent**。這是摘要，**以現行文件為準**。
+- **檔案隔離**：平行改檔時可選 `isolation: worktree`，在獨立 git worktree 工作，避免互相覆蓋（【本庫】[Claude-Agent](Claude-Agent.md) §1.1）。
+- **與 ReAct 的關係**（【推論】）：subagent 是一個**內層的 ReAct 迴圈**；對主 agent 來說，整次派工像一個工具呼叫，結果是摘要（見第 8.2 節多 agent 與第 2 節）。
+
+### 30.3 逐項比較
+
+【整理】依上面與本庫已有內容整理，沒有實測。
+
+| 面向 | Skill | Subagent |
+|---|---|---|
+| 解決什麼 | 做法不一致、每次都要重講流程 | 旁支任務的中間輸出灌爆主 context；要平行；要隔離工具與權限 |
+| 載入方式 | 描述常駐，本文按需進 context | 被派出時才建立，自己的 context |
+| 對主 context | 增加（`/compact` 時本文會被摘要） | 只增加一份摘要 |
+| 能用到主對話的內容 | 能 | **不能**，要寫進任務訊息 |
+| 工具與權限 | 繼承 harness 的設定（`allowed-tools` 是免詢問放行，**不限制**可用工具） | 可獨立設定 `tools` 與 `disallowedTools`；省略則繼承全部 |
+| 模型 | 同主 agent | 可另外指定 |
+| 平行 | 不能 | 可以同時多個 |
+| 成本 | 本文 token；描述常駐 | 每個 subagent 都是獨立的一串呼叫，**總 token 通常更多**（見 31.2） |
+| 失敗方式 | 沒觸發、誤觸發、沒照做 | 任務訊息沒寫清楚、摘要失真或遺漏、重複工作、成本失控 |
+| 可重用性 | 檔案，可進版本控制，可打包成 plugin | 檔案，可進版本控制，可打包成 plugin |
+| 能否保證行為 | 不能 | 不能；要保證用 hook 或權限設定 |
+
+### 30.4 其他產品的對照：OpenAI Codex（【本庫】）
+
+本庫 [CodeX-Agent](CodeX-Agent.md) §1.1 說明 Codex 也有 subagent（agent thread，session 內委派）；§5.5 比較兩者做多 agent 審查的差異：Claude Code 有 `isolation: worktree`，Codex 沒有已驗證的內建對應，要自建 worktree 加 `-C`。**我沒有為這一節重新搜尋 OpenAI 的官方頁面**，細節請看該文件並以官方為準。
+
+---
+
+## 31. 怎麼選與搭配
+
+![圖：Skill 還是 Subagent：依需求選擇：重複的做法用 Skill；旁支任務輸出很多用 Subagent；獨立子任務可以平行；要限制工具或權限用 Subagent；某部分用不同模型用 Subagent；標準做法加隔離執行用 Subagent 預載 Skill；子任務要用主對話細節不要派 Subagent；任務很小直接做](figures/agent-skill-subagent-choose.svg)
+
+### 31.1 搭配方式
+
+【本庫】[Claude-Context](Claude-Context.md) §6.6 已有搭配表，這裡只列和本文相關的：
+
+| 組合 | 做法 | 例子（示意，不是本庫已有的實作） |
+|---|---|---|
+| **Subagent 預載 Skill** | subagent 帶著標準做法去做 | 「安全審查」subagent 預載公司的審查檢查表 skill（用 `skills:` 欄位） |
+| **Skill 啟動多個 Subagent** | skill 寫流程，流程裡平行派工 | `/audit` 啟動安全、效能、風格三個 subagent，再彙整 |
+| **Subagent＋MCP** | subagent 用 MCP 工具查資料，只回傳摘要 | 一個 subagent 查案件庫與 Jira，主 agent 只收到整理後的結論 |
+| **Subagent＋RAG** | subagent 做大量檢索，只回傳相關結論 | 見第 28 節 |
+
+### 31.2 選擇時的取捨（【建議】）
+
+- **先問「是做法不一致，還是中間過程太多」**：做法不一致，加 Skill；中間輸出太多或要平行，派 Subagent。
+- **派工是有成本的**：【官方】Anthropic 描述自家多 agent 研究系統（lead agent 加平行的 subagent）時指出：agent 通常比一般對話多用約 4 倍 token，多 agent 系統約 15 倍；且 token 用量本身解釋了該評估中約 80% 的表現差異；在他們內部的研究評估上，Opus 4 當 lead、Sonnet 4 當 subagent，比單一 Opus 4 高 90.2%；他們也指出，這種架構只有在任務價值夠高、足以支付額外成本時才划算（搜尋摘要，**數字是 Anthropic 自己的內部評估，條件我沒有核對**，不能直接套到你的場景）。
+- **任務很小就直接做**：一兩步能完成的事，派工的建立與摘要成本可能比事情本身還大。
+- **子任務要用到主對話的細節，就別派**：subagent 看不到主對話歷史，要把需要的資訊寫進任務訊息；寫不清楚時，成本很高：【官方】Anthropic 提到，模糊的早期指令讓 subagent 重複搜尋。
+- **要有明確的輸出格式**：要求 subagent 回傳結論加證據（檔案路徑、行號），主 agent 才能核對。
+- **權限預設是繼承**：省略 `tools` 就是繼承全部；要唯讀審查，就明確限縮。
+
+---
+
+## 32. 常見誤解與風險
+
+### 32.1 常見誤解（【整理】）
+
+| 誤解 | 實際 |
+|---|---|
+| 「Subagent 看得到主對話」 | 看不到；它只有你交辦的任務訊息，加上 CLAUDE.md、git 狀態與預載的 skill（【本庫】Claude-Context §5.6） |
+| 「Skill 可以隔離 context」 | 不能；Skill 的本文載入同一個 context，會增加主視窗 |
+| 「用 Subagent 一定省 token」 | 省的是**主 context 的長度**，不是總 token；總量通常更多（第 31.2 節） |
+| 「Subagent 就是多 agent 系統」 | 是其中一種做法（orchestrator-workers，第 8.2 節）；多 agent 還有其他形態 |
+| 「Subagent 可以再派 subagent」 | 依 Agent SDK 文件的搜尋摘要，不行；以現行文件為準 |
+| 「Skill 與 Subagent 擇一」 | 解決不同問題，常搭配（第 31.1 節） |
+
+### 32.2 風險
+
+| 風險 | 說明 | 對策（【建議】） |
+|---|---|---|
+| **任務訊息不完整** | subagent 看不到主對話，漏寫前提就做錯或重複工作 | 寫明目標、範圍、輸出格式、已知資訊、不要做什麼 |
+| **摘要失真或遺漏** | 主 agent 只拿到摘要，細節與證據丟了 | 要求附證據；重要結論由主 agent 抽查或要第二個證據 |
+| **成本倍增** | 平行與多輪都乘上 token | 設輪數與數量上限；小任務不派 |
+| **權限過寬** | 省略 `tools` 就繼承全部，包含 MCP 工具 | 明確列出 `tools`，唯讀任務不給寫入 |
+| **注入被「洗白」** | subagent 讀到外部內容（網頁、文件、工具回傳）裡的惡意指示，摘要回來時看起來像可信的內部回報（【推論】） | 外部內容視為不可信；摘要也要當不可信輸入；高風險動作仍要核准 |
+| **平行改檔互相覆蓋** | 多個 subagent 同時改同一批檔案 | 用 `isolation: worktree`，或切分不重疊的範圍 |
+| **Skill 的風險** | 第三方 skill 的指示與腳本 | 見第 22.2 節 |
+
+---
+
+## 33. 與前面章節的關係，以及四者放在一起看
+
+| 主題 | 關係 | 來源 |
+|---|---|---|
+| **多 agent 運作模式（第 8.2 節）** | Subagent 是 orchestrator-workers 的一種實作：主 agent 是協調者，subagent 是 worker | 【推論】 |
+| **ReAct 迴圈（第 2 節）** | Subagent 是內層的迴圈；對外是一個工具呼叫，結果是摘要 | 【推論】 |
+| **記憶（第 11 到 17 節）** | subagent 不繼承主對話的 auto memory（`fork` 例外），要靠任務訊息或共用檔案傳遞；Skill 屬程序性記憶（第 12.2 節） | 【本庫】Claude-Context §5.6、§4.2 |
+| **Claude Code 的擴充機制** | skill、MCP、subagent、hook、plugin 的完整比較與放哪裡 | 【本庫】[Claude-Context](Claude-Context.md) §六 |
+| **產品用法** | subagent 的使用、設定、平行審查範例 | 【本庫】[Claude-Agent](Claude-Agent.md)、[Claude-Code-CLI](Claude-Code-CLI.md)、[Claude-Plugin-Internal](Claude-Plugin-Internal.md) §五 |
+
+### 33.1 RAG、Skill、MCP、Subagent：四個回答不同的問題
+
+【整理】它們**不在同一個層次**，沒有誰取代誰：
+
+| | **RAG** | **Skill** | **MCP** | **Subagent** |
+|---|---|---|---|---|
+| 回答的問題 | 怎麼找內容 | 怎麼做好 | 怎麼接系統 | 誰來做、在哪個 context 做 |
+| 本質 | 檢索做法 | 載入的指示 | 連線協定 | 另一個 agent 實例 |
+| 對主 context | 只有取回的片段 | 本文進 context | 工具回傳進 context | 只有摘要 |
+| 主要風險 | 知識庫汙染、權限外洩 | 第三方指示、機密外露 | 工具描述注入、權限過大 | 摘要失真、成本倍增、權限繼承 |
+| 詳細說明 | 第 24 到 28 節 | 第 18 到 23 節 | 第 18 到 23 節 | 第 29 到 33 節 |
+
+常見的組合（【推論】）：**主 agent 派出 subagent；subagent 預載 Skill（做法），用 MCP 或 RAG 取資料，只回傳摘要。**
+
+---
+
+## 34. 驗證說明與限制
+
+### 34.1 運作模式（第 1 到 10 節）
 
 - 資料日期 2026-12-06。**這份是整理，不是實驗**；我沒有實作或實測任何模式，也沒有跨模式的比較數據。
 - **論文結果只來自搜尋結果的摘要**，我沒有開啟論文全文；數字是**該論文當時的模型與基準**（多為 2022 到 2024 年的模型）的報告，不能直接推到現在的模型。
@@ -756,7 +908,7 @@ RAG 與 Skill 都是「需要時才把內容放進 context」，所以常被混�
 
 ---
 
-### 29.2 記憶規劃（第 11 到 17 節）
+### 34.2 記憶規劃（第 11 到 17 節）
 
 - **沒有實測。** 第 14 到第 16 節的流程、決策與對策是設計建議；我沒有建置或測量過任何記憶系統。
 - **論文只讀到搜尋摘要。** MemGPT、Generative Agents、CoALA、MINJA 我都沒有開啟論文全文；CoALA 的三類記憶定義來自二手整理，請查原文。數字（98.2%、76.8%、39%、29%）是**搜尋摘要的寫法**，評估條件未核對。
@@ -767,7 +919,7 @@ RAG 與 Skill 都是「需要時才把內容放進 context」，所以常被混�
 
 ---
 
-### 29.3 Skill 與 MCP（第 18 到 23 節）
+### 34.3 Skill 與 MCP（第 18 到 23 節）
 
 - **沒有實測。** 我沒有建置 MCP server 或自己寫 skill 來驗證；比較表（第 20 節）、選擇圖（第 21 節）與對策（第 22 節）是整理與建議。
 - **官方資料只讀到搜尋摘要。** Agent Skills 概覽、Claude Code skills 文件、MCP 規格、OpenAI Codex 文件我都沒有開啟完整頁面；Skills 與 MCP 的並列比較來自概覽頁的搜尋摘要。
@@ -777,7 +929,7 @@ RAG 與 Skill 都是「需要時才把內容放進 context」，所以常被混�
 - **第三方文章提到的 skill 字數與行數上限**沒有在官方頁面確認，不寫入。
 - **不涵蓋**：MCP 的授權流程細節（OAuth 等）、server 的開發方法、`mcp-scan` 等掃描工具的實測、Claude API 的 MCP connector 與 Managed Agents 對 skill 的支援。
 
-### 29.4 RAG 與 Skill（第 24 到 28 節）
+### 34.4 RAG 與 Skill（第 24 到 28 節）
 
 - **沒有實測。** 我沒有建置 RAG 系統或比較它與 Skill 的效果；比較表（第 25.3 節）、選擇圖（第 26 節）與對策（第 27 節）是整理與建議。
 - **RAG 原論文與 PoisonedRAG 只讀到搜尋摘要。** 數字（97%、約 268 萬筆、每題 5 筆）是摘要寫法，測試條件未核對。
@@ -787,11 +939,21 @@ RAG 與 Skill 都是「需要時才把內容放進 context」，所以常被混�
 - **取回內容中的指示**這一條是我的類推，沒有找到專門針對 RAG 的間接注入來源。
 - **不涵蓋**：向量資料庫與 embedding 模型的選型、RAG 評估方法（如 RAGAS）、GraphRAG 與其他變體、長上下文取代 RAG 的討論（見 [Long-Context-Note](Long-Context-Note.md)）。
 
+### 34.5 Skill 與 Subagent（第 29 到 33 節）
+
+- **沒有實測。** 我沒有建立或比較 subagent 與 skill 的實際效果；比較表（第 30.3 節）、選擇圖（第 31 節）與對策（第 32 節）是整理與建議。
+- **Claude Code 的細節取自本庫已整理的文件**：[Claude-Context](Claude-Context.md) §5.6（隔離 context 會有與不會有什麼，✅ 官方文件）、[Claude-Agent](Claude-Agent.md) §1.1、[Claude-Plugin-Internal](Claude-Plugin-Internal.md) §五；我沒有重新核對官方頁面。
+- **欄位清單與預設行為**（`tools` 省略時繼承全部、`model` 的 `inherit`、subagent 不能再派 subagent、SDK 的 `agents` 參數）只讀到搜尋摘要，且各頁面之間有舊版與新版的差異（例如 `/agents` 精靈已移除、舊頁面說沒有程式化建立的方式）；**以現行官方文件為準**。
+- **Anthropic 多 agent 研究系統的數字**（約 4 倍與 15 倍 token、約 80% 的表現差異來自 token 用量、90.2%）是搜尋摘要，來自 Anthropic 自己的內部評估，條件未核對；其中一部分經由二手整理轉述。
+- **「注入被洗白」這一條是我的類推**，沒有找到專門針對 subagent 摘要的來源。
+- **Codex 部分**取自本庫 [CodeX-Agent](CodeX-Agent.md)，我沒有為這份文件重新搜尋 OpenAI 的官方頁面。
+- **不涵蓋**：Agent teams、Agent View、Workflows 等其他平行工作形態（見 [Claude-Agent](Claude-Agent.md)）；Claude API Managed Agents 的多 agent；subagent 的評估與除錯方法。
+
 ---
 
-## 30. 參考
+## 35. 參考
 
-### 30.1 運作模式
+### 35.1 運作模式
 
 論文與原文（**搜尋結果摘要，我沒有開啟全文**）：
 
@@ -815,7 +977,7 @@ RAG 與 Skill 都是「需要時才把內容放進 context」，所以常被混�
 
 本庫：[Agentic-Engineering](Agentic-Engineering.md)（Context、Harness、Loop、Graph）、[Claude-Agent](Claude-Agent.md)（平行工作方式與多 agent）、[CodeX-Agent](CodeX-Agent.md)、[Enterprise-AI-Integration](Enterprise-AI-Integration.md)（六個整合層次、權限階梯）、[Claude-Context](Claude-Context.md)、[Claude-Coredump-Agent](Claude-Coredump-Agent.md)、[Claude-Coredump-Code](Claude-Coredump-Code.md)。
 
-### 30.2 記憶規劃
+### 35.2 記憶規劃
 
 **【論文】（只讀到搜尋摘要）**
 
@@ -838,7 +1000,7 @@ RAG 與 Skill 都是「需要時才把內容放進 context」，所以常被混�
 
 - [Claude-Context](Claude-Context.md)、[Enterprise-Knowledge-Base](Enterprise-Knowledge-Base.md)、[Claude-Coredump-Wiki](Claude-Coredump-Wiki.md)、[Agentic-Engineering](Agentic-Engineering.md)、[Long-Context-Note](Long-Context-Note.md)
 
-### 30.3 Skill 與 MCP
+### 35.3 Skill 與 MCP
 
 **【官方】（只讀到搜尋摘要）**
 
@@ -858,7 +1020,7 @@ RAG 與 Skill 都是「需要時才把內容放進 context」，所以常被混�
 
 - [Claude-Context](Claude-Context.md) §六、[Claude-Code-Skills](Claude-Code-Skills.md)、[Claude-Code-CLI](Claude-Code-CLI.md) 十八、[Enterprise-AI-Integration](Enterprise-AI-Integration.md) 六、[Claude-Plugin-Internal](Claude-Plugin-Internal.md)、[CodeX-CLI](CodeX-CLI.md)
 
-### 30.4 RAG 與 Skill
+### 35.4 RAG 與 Skill
 
 **【論文】（只讀到搜尋摘要）**
 
@@ -876,3 +1038,15 @@ RAG 與 Skill 都是「需要時才把內容放進 context」，所以常被混�
 **【本庫】**
 
 - [Enterprise-AI-Integration](Enterprise-AI-Integration.md) §五、§6.2、[Enterprise-Knowledge-Base](Enterprise-Knowledge-Base.md) §5.3、[Post-Training](Post-Training.md)、[Long-Context-Note](Long-Context-Note.md)
+
+### 35.5 Skill 與 Subagent
+
+**【官方】（只讀到搜尋摘要）**
+
+- [Subagents（Claude Code Docs）](https://code.claude.com/docs/en/sub-agents)
+- [Subagents in the SDK（Claude Agent SDK Docs）](https://code.claude.com/docs/en/agent-sdk/subagents)
+- [How we built our multi-agent research system（Anthropic Engineering）](https://www.anthropic.com/engineering/multi-agent-research-system)
+
+**【本庫】**
+
+- [Claude-Context](Claude-Context.md) §5.6、§6、[Claude-Agent](Claude-Agent.md) §1.1、[Claude-Plugin-Internal](Claude-Plugin-Internal.md) §五、[Claude-Code-CLI](Claude-Code-CLI.md)、[Claude-Code-Skills](Claude-Code-Skills.md)、[CodeX-Agent](CodeX-Agent.md)

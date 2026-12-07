@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 610" role="img" aria-labelledby="t d">
+  <title id="t">Skill 還是 Subagent：怎麼選</title>
+  <desc id="d">依需求選擇。重複的做法、流程、慣例：Skill。一個旁支任務輸出很多，例如搜尋或讀大量檔案：Subagent，探索留在它的 context。幾個獨立子任務可以同時做：多個 Subagent 平行。要限制工具或權限，例如唯讀審查：Subagent 獨立設定工具。要用較便宜或較強的模型做某一部分：Subagent 指定模型。兩者都要，標準做法加隔離執行：Subagent 預載 Skill。子任務要用到主對話的細節：不要派 Subagent，因為它看不到主對話歷史，改把細節寫進任務訊息，或用 Skill。任務很小、一兩步可完成：直接做，不必派。這是設計建議，沒有實測。</desc>
+  <style>
+    svg { --bg:#ffffff; --fg:#1c2330; --muted:#5b6678; --line:#c9cfda; --accent:#2f5fd0; --warn:#b4531a; --good:#1f7a4d; }
+    @media (prefers-color-scheme: dark) {
+      svg { --bg:#161b22; --fg:#e6e9ef; --muted:#9aa4b5; --line:#39414f; --accent:#8fb0ff; --warn:#e5a06a; --good:#5cc796; }
+    }
+    text { font-family: "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif; fill: var(--fg); font-size: 12.5px; }
+    .m { fill: var(--muted); }
+    .s { fill: var(--muted); font-size: 11px; }
+    .n { font-size: 11.5px; }
+    .b { font-weight: 700; }
+    .t { font-size: 15px; font-weight: 700; }
+    .mono { font-variant-ligatures: none; font-family: "JetBrains Mono",ui-monospace,"SF Mono",Consolas,monospace; font-size: 11.5px; }
+    .frame { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+    .box { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+    .acc { fill: var(--accent); fill-opacity: .12; stroke: var(--accent); stroke-width: 1.2; }
+    .bad { fill: var(--warn); fill-opacity: .12; stroke: var(--warn); stroke-width: 1.2; }
+    .good { fill: var(--good); fill-opacity: .12; stroke: var(--good); stroke-width: 1.2; }
+    .zone { fill: var(--accent); fill-opacity: .05; stroke: var(--line); stroke-width: 1.2; stroke-dasharray: 5 4; }
+    .dash { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 5 4; }
+    .hd { fill: var(--accent); fill-opacity: .14; }
+    .ln { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+    .ar { fill: var(--muted); }
+    .rule { stroke: var(--line); stroke-width: 1; }
+    .dotf { fill: var(--accent); } .dote { fill: none; stroke: var(--muted); stroke-width: 1.3; }
+  </style>
+  <defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="ar" d="M0,0 L8,4 L0,8 z"/></marker></defs>
+  <rect class="frame" x="0.6" y="0.6" width="638.8" height="608.8" rx="12"/>
+  <text class="t" x="320" y="28" text-anchor="middle">Skill 還是 Subagent：怎麼選（設計建議）</text>
+  <rect class="box" x="24" y="44" width="250" height="56" rx="8"/>
+  <text class="n" x="34" y="68">重複的做法、流程、</text>
+  <text class="n" x="34" y="85">慣例（每次差不多）</text>
+  <path class="ln" d="M274.0,72.0 L300.0,72.0" marker-end="url(#a)"/>
+  <rect class="good" x="302" y="44" width="314" height="56" rx="8"/>
+  <text class="n b" x="312" y="68">Skill</text>
+  <text class="n m" x="312" y="85">載入同一個 context，由原 agent 執行</text>
+  <rect class="box" x="24" y="110" width="250" height="56" rx="8"/>
+  <text class="n" x="34" y="134">一個旁支任務輸出很多</text>
+  <text class="n" x="34" y="151">（搜尋、讀大量檔案）</text>
+  <path class="ln" d="M274.0,138.0 L300.0,138.0" marker-end="url(#a)"/>
+  <rect class="acc" x="302" y="110" width="314" height="56" rx="8"/>
+  <text class="n b" x="312" y="134">Subagent</text>
+  <text class="n m" x="312" y="151">探索留在它自己的 context</text>
+  <rect class="box" x="24" y="176" width="250" height="56" rx="8"/>
+  <text class="n" x="34" y="200">幾個獨立的子任務</text>
+  <text class="n" x="34" y="217">可以同時做</text>
+  <path class="ln" d="M274.0,204.0 L300.0,204.0" marker-end="url(#a)"/>
+  <rect class="acc" x="302" y="176" width="314" height="56" rx="8"/>
+  <text class="n b" x="312" y="200">多個 Subagent 平行</text>
+  <text class="n m" x="312" y="217">注意成本與檔案衝突</text>
+  <rect class="box" x="24" y="242" width="250" height="56" rx="8"/>
+  <text class="n" x="34" y="266">要限制工具或權限</text>
+  <text class="n" x="34" y="283">（例如唯讀審查）</text>
+  <path class="ln" d="M274.0,270.0 L300.0,270.0" marker-end="url(#a)"/>
+  <rect class="acc" x="302" y="242" width="314" height="56" rx="8"/>
+  <text class="n b" x="312" y="266">Subagent</text>
+  <text class="n m" x="312" y="283">在它自己的設定限縮 tools</text>
+  <rect class="box" x="24" y="308" width="250" height="56" rx="8"/>
+  <text class="n" x="34" y="332">某一部分想用較便宜</text>
+  <text class="n" x="34" y="349">或較強的模型</text>
+  <path class="ln" d="M274.0,336.0 L300.0,336.0" marker-end="url(#a)"/>
+  <rect class="acc" x="302" y="308" width="314" height="56" rx="8"/>
+  <text class="n b" x="312" y="332">Subagent 指定 model</text>
+  <text class="n m" x="312" y="349">其餘由主 agent 處理</text>
+  <rect class="box" x="24" y="374" width="250" height="56" rx="8"/>
+  <text class="n" x="34" y="398">標準做法加隔離執行</text>
+  <text class="n" x="34" y="415">兩個都要</text>
+  <path class="ln" d="M274.0,402.0 L300.0,402.0" marker-end="url(#a)"/>
+  <rect class="good" x="302" y="374" width="314" height="56" rx="8"/>
+  <text class="n b" x="312" y="398">Subagent 預載 Skill</text>
+  <text class="n m" x="312" y="415">帶著做法去做</text>
+  <rect class="box" x="24" y="440" width="250" height="56" rx="8"/>
+  <text class="n" x="34" y="464">子任務要用到主對話</text>
+  <text class="n" x="34" y="481">裡的細節</text>
+  <path class="ln" d="M274.0,468.0 L300.0,468.0" marker-end="url(#a)"/>
+  <rect class="bad" x="302" y="440" width="314" height="56" rx="8"/>
+  <text class="n b" x="312" y="464">不要派 Subagent</text>
+  <text class="n m" x="312" y="481">它看不到主對話；寫進任務訊息</text>
+  <rect class="box" x="24" y="506" width="250" height="56" rx="8"/>
+  <text class="n" x="34" y="530">任務很小，</text>
+  <text class="n" x="34" y="547">一兩步就能完成</text>
+  <path class="ln" d="M274.0,534.0 L300.0,534.0" marker-end="url(#a)"/>
+  <rect class="box" x="302" y="506" width="314" height="56" rx="8"/>
+  <text class="n b" x="312" y="530">直接做，不必派</text>
+  <text class="n m" x="312" y="547">派工本身有成本</text>
+  <text class="s" x="320" y="596" text-anchor="middle">依設計整理的建議；沒有實測，實際取捨依任務大小與成本而定</text>
+</svg>
