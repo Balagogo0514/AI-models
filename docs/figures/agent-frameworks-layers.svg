@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 560" role="img" aria-labelledby="t d">
+  <title id="t">LangChain、LangGraph、n8n：三者在哪一層</title>
+  <desc id="d">LangChain、LangGraph 與 n8n 不在同一層。最上層的 n8n 是流程自動化平台，負責觸發、連接器、節點與人工核准，AI Agent 節點只是其中一類節點，依搜尋摘要建在 LangChain 之上。中間的 LangChain 是元件與 agent 建構的函式庫，包含模型、工具、檢索的介面與 create_agent；從 1.0 起 create_agent 跑在 LangGraph 的執行期上。再往下的 LangGraph 是 agent 的編排執行期，以共用狀態、節點與邊描述流程，有 checkpoint 可暫停與續跑，可以單獨使用，不需要 LangChain。最底層是模型 API 與你的工具，工具的權限與預算要在這一層強制。右邊是不使用這些框架的做法：自己寫的迴圈，由模型 API 加工具組成；以及 Claude Agent SDK，把 Claude Code 的迴圈、內建工具與 hooks 包成函式庫。這是依搜尋摘要與本庫整理的層次圖，沒有實測。</desc>
+  <style>
+    svg { --bg:#ffffff; --fg:#1c2330; --muted:#5b6678; --line:#c9cfda; --accent:#2f5fd0; --warn:#b4531a; --good:#1f7a4d; }
+    @media (prefers-color-scheme: dark) {
+      svg { --bg:#161b22; --fg:#e6e9ef; --muted:#9aa4b5; --line:#39414f; --accent:#8fb0ff; --warn:#e5a06a; --good:#5cc796; }
+    }
+    text { font-family: "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif; fill: var(--fg); font-size: 12.5px; }
+    .m { fill: var(--muted); }
+    .s { fill: var(--muted); font-size: 11px; }
+    .n { font-size: 11.5px; }
+    .b { font-weight: 700; }
+    .t { font-size: 15px; font-weight: 700; }
+    .mono { font-variant-ligatures: none; font-family: "JetBrains Mono",ui-monospace,"SF Mono",Consolas,monospace; font-size: 11.5px; }
+    .frame { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+    .box { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+    .acc { fill: var(--accent); fill-opacity: .12; stroke: var(--accent); stroke-width: 1.2; }
+    .bad { fill: var(--warn); fill-opacity: .12; stroke: var(--warn); stroke-width: 1.2; }
+    .good { fill: var(--good); fill-opacity: .12; stroke: var(--good); stroke-width: 1.2; }
+    .zone { fill: var(--accent); fill-opacity: .05; stroke: var(--line); stroke-width: 1.2; stroke-dasharray: 5 4; }
+    .dash { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 5 4; }
+    .hd { fill: var(--accent); fill-opacity: .14; }
+    .ln { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+    .ar { fill: var(--muted); }
+    .rule { stroke: var(--line); stroke-width: 1; }
+    .dotf { fill: var(--accent); } .dote { fill: none; stroke: var(--muted); stroke-width: 1.3; }
+  </style>
+  <defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="ar" d="M0,0 L8,4 L0,8 z"/></marker></defs>
+  <rect class="frame" x="0.6" y="0.6" width="638.8" height="558.8" rx="12"/>
+  <text class="t" x="320" y="28" text-anchor="middle">三者在哪一層：不是同一層的東西</text>
+  <rect class="acc" x="20" y="50" width="392" height="92" rx="10"/>
+  <text class="n b" x="34" y="74">n8n：流程自動化平台</text>
+  <text class="n m" x="34" y="96">觸發、連接器、節點、人工核准、回寫</text>
+  <text class="n m" x="34" y="115">AI Agent 節點只是其中一類節點</text>
+  <rect class="box" x="20" y="170" width="392" height="92" rx="10"/>
+  <text class="n b" x="34" y="194">LangChain：元件與 agent 建構</text>
+  <text class="n m" x="34" y="216">模型、工具、檢索的介面；create_agent</text>
+  <text class="n m" x="34" y="235">1.0 起 create_agent 跑在 LangGraph 執行期上</text>
+  <rect class="good" x="20" y="290" width="392" height="92" rx="10"/>
+  <text class="n b" x="34" y="314">LangGraph：agent 編排執行期</text>
+  <text class="n m" x="34" y="336">共用狀態、節點、邊；checkpoint 可暫停續跑</text>
+  <text class="n m" x="34" y="355">可單獨使用，不需要 LangChain</text>
+  <rect class="bad" x="20" y="410" width="392" height="92" rx="10"/>
+  <text class="n b" x="34" y="434">模型 API 與你的工具</text>
+  <text class="n m" x="34" y="456">Claude、OpenAI 等的 API；gdb、搜尋、資料庫</text>
+  <text class="n m" x="34" y="475">工具的權限與預算，要在這一層強制</text>
+  <path class="ln" d="M216.0,142.0 L216.0,170.0" marker-end="url(#a)"/>
+  <text class="s" x="228" y="160">AI 節點建在 LangChain 之上</text>
+  <path class="ln" d="M216.0,262.0 L216.0,290.0" marker-end="url(#a)"/>
+  <text class="s" x="228" y="280">create_agent 跑在 LangGraph 上</text>
+  <path class="ln" d="M216.0,382.0 L216.0,410.0" marker-end="url(#a)"/>
+  <rect class="box" x="436" y="170" width="184" height="236" rx="10"/>
+  <text class="n b" x="448" y="194">不用這些框架的做法</text>
+  <rect class="box" x="448.0" y="220.0" width="160" height="56" rx="8"/>
+  <text x="528" y="244" text-anchor="middle">自寫迴圈</text>
+  <text x="528" y="260" text-anchor="middle">模型 API＋工具</text>
+  <rect class="box" x="448.0" y="296.0" width="160" height="68" rx="8"/>
+  <text x="528" y="318" text-anchor="middle">Claude Agent SDK</text>
+  <text x="528" y="334" text-anchor="middle">Claude Code 的迴圈、</text>
+  <text x="528" y="350" text-anchor="middle">工具、hooks 當函式庫</text>
+  <text class="s" x="448" y="392">同一層的另一種選擇</text>
+  <path class="dash" d="M412.0,276.0 L436.0,276.0"/>
+  <text class="s" x="320" y="530" text-anchor="middle">依搜尋摘要與本庫整理的層次圖；沒有實測</text>
+</svg>
