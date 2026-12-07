@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 560" role="img" aria-labelledby="t d">
+  <title id="t">CLAUDE.md 與 Skill：常駐，還是按需</title>
+  <desc id="d">CLAUDE.md 與 Skill 的對照：常駐與按需。左邊 CLAUDE.md 是常駐的指示：啟動時就載入 context，各層檔案疊加，每次請求都付費，所以越短越好，官方建議兩百行內；模型讀了盡量遵守，不保證。適合放永遠要遵守的規則。右邊 Skill 是按需的指示：只有名稱與描述常駐，被叫用或描述符合時本文才進對話，模型讀了再詮釋，結果會變。適合放有時才需要的流程。兩者都是放進 context 的文字，是建議，不是強制。要強制，用 hook 或權限設定。兩者常搭配：CLAUDE.md 放永遠要遵守的規則，也可以寫明什麼情況用哪個 skill；Skill 放按需的流程。這是依本庫與官方文件摘要整理的概念圖。</desc>
+  <style>
+    svg { --bg:#ffffff; --fg:#1c2330; --muted:#5b6678; --line:#c9cfda; --accent:#2f5fd0; --warn:#b4531a; --good:#1f7a4d; }
+    @media (prefers-color-scheme: dark) {
+      svg { --bg:#161b22; --fg:#e6e9ef; --muted:#9aa4b5; --line:#39414f; --accent:#8fb0ff; --warn:#e5a06a; --good:#5cc796; }
+    }
+    text { font-family: "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif; fill: var(--fg); font-size: 12.5px; }
+    .m { fill: var(--muted); }
+    .s { fill: var(--muted); font-size: 11px; }
+    .n { font-size: 11.5px; }
+    .b { font-weight: 700; }
+    .t { font-size: 15px; font-weight: 700; }
+    .mono { font-variant-ligatures: none; font-family: "JetBrains Mono",ui-monospace,"SF Mono",Consolas,monospace; font-size: 11.5px; }
+    .frame { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+    .box { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+    .acc { fill: var(--accent); fill-opacity: .12; stroke: var(--accent); stroke-width: 1.2; }
+    .bad { fill: var(--warn); fill-opacity: .12; stroke: var(--warn); stroke-width: 1.2; }
+    .good { fill: var(--good); fill-opacity: .12; stroke: var(--good); stroke-width: 1.2; }
+    .zone { fill: var(--accent); fill-opacity: .05; stroke: var(--line); stroke-width: 1.2; stroke-dasharray: 5 4; }
+    .dash { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 5 4; }
+    .hd { fill: var(--accent); fill-opacity: .14; }
+    .ln { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+    .ar { fill: var(--muted); }
+    .rule { stroke: var(--line); stroke-width: 1; }
+    .dotf { fill: var(--accent); } .dote { fill: none; stroke: var(--muted); stroke-width: 1.3; }
+  </style>
+  <defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="ar" d="M0,0 L8,4 L0,8 z"/></marker></defs>
+  <rect class="frame" x="0.6" y="0.6" width="638.8" height="558.8" rx="12"/>
+  <text class="t" x="320" y="28" text-anchor="middle">CLAUDE.md 與 Skill：常駐，還是按需</text>
+  <rect class="acc" x="12" y="44" width="300" height="376" rx="10"/>
+  <text class="b" x="26" y="70">CLAUDE.md：常駐的指示</text>
+  <text class="n m" x="26" y="88">放永遠要遵守的規則</text>
+  <rect class="box" x="32.0" y="116.0" width="260" height="44" rx="8"/>
+  <text x="162" y="134" text-anchor="middle">啟動時載入 context</text>
+  <text x="162" y="150" text-anchor="middle">各層檔案疊加</text>
+  <rect class="box" x="32.0" y="200.0" width="260" height="52" rx="8"/>
+  <text x="162" y="222" text-anchor="middle">每次請求都付費</text>
+  <text x="162" y="238" text-anchor="middle">越短越好（官方建議 200 行內）</text>
+  <rect class="bad" x="32.0" y="302.0" width="260" height="52" rx="8"/>
+  <text x="162" y="324" text-anchor="middle">模型讀了，盡量遵守</text>
+  <text x="162" y="340" text-anchor="middle">不保證</text>
+  <path class="ln" d="M162.0,160.0 L162.0,200.0" marker-end="url(#a)"/>
+  <path class="ln" d="M162.0,252.0 L162.0,302.0" marker-end="url(#a)"/>
+  <text class="n b" x="26" y="382">是建議，不是強制</text>
+  <text class="n m" x="26" y="402">壓縮後從磁碟重新注入</text>
+  <rect class="good" x="328" y="44" width="300" height="376" rx="10"/>
+  <text class="b" x="342" y="70">Skill：按需的指示</text>
+  <text class="n m" x="342" y="88">放有時才需要的流程</text>
+  <rect class="box" x="348.0" y="116.0" width="260" height="44" rx="8"/>
+  <text x="478" y="134" text-anchor="middle">只有名稱與描述常駐</text>
+  <text x="478" y="150" text-anchor="middle">本文不在 context</text>
+  <rect class="box" x="348.0" y="200.0" width="260" height="52" rx="8"/>
+  <text x="478" y="222" text-anchor="middle">被叫用，或描述符合時</text>
+  <text x="478" y="238" text-anchor="middle">本文才進對話</text>
+  <rect class="bad" x="348.0" y="302.0" width="260" height="52" rx="8"/>
+  <text x="478" y="324" text-anchor="middle">模型讀了，再詮釋</text>
+  <text x="478" y="340" text-anchor="middle">結果會變</text>
+  <path class="ln" d="M478.0,160.0 L478.0,200.0" marker-end="url(#a)"/>
+  <path class="ln" d="M478.0,252.0 L478.0,302.0" marker-end="url(#a)"/>
+  <text class="n b" x="342" y="382">是建議，不是強制</text>
+  <text class="n m" x="342" y="402">壓縮後重新注入，有大小上限</text>
+  <rect class="box" x="12" y="434" width="616" height="84" rx="10"/>
+  <text class="b" x="26" y="458">搭配：CLAUDE.md 放永遠要遵守的，Skill 放按需的流程</text>
+  <text class="n" x="26" y="478">CLAUDE.md 太長，就把只有部分任務才需要的流程搬到 Skill。</text>
+  <text class="n m" x="26" y="498">要保證行為，用 hook 或權限設定；兩者都只是放進 context 的文字。</text>
+  <text class="s" x="320" y="546" text-anchor="middle">依本庫與官方文件摘要整理的概念圖；沒有實測</text>
+</svg>
