@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 560" role="img" aria-labelledby="t d">
+  <title id="t">Skill 與 Command：兩個檔案，同一個 /deploy</title>
+  <desc id="d">Skill 與自訂 Command 的對照。左邊 Skill 放在 .claude/skills/deploy/SKILL.md，是一個目錄：SKILL.md 加附帶檔，例如參考檔與腳本；官方說新做的請用 skill；同名時 skill 優先。右邊 Command 放在 .claude/commands/deploy.md，是單一 markdown 檔，沒有附帶檔；官方稱為較舊的格式，仍然有效，沒有說棄用；frontmatter 與 skill 相同，除了 name 與 paths。兩者都會建立 /deploy 指令，Claude 也都可以自行叫用，可用 disable-model-invocation 關閉。官方說自訂指令已併入 skill，所以兩種放法運作相同，差別在能不能帶附帶檔與官方的建議。這是依官方頁面摘要整理的概念圖。</desc>
+  <style>
+    svg { --bg:#ffffff; --fg:#1c2330; --muted:#5b6678; --line:#c9cfda; --accent:#2f5fd0; --warn:#b4531a; --good:#1f7a4d; }
+    @media (prefers-color-scheme: dark) {
+      svg { --bg:#161b22; --fg:#e6e9ef; --muted:#9aa4b5; --line:#39414f; --accent:#8fb0ff; --warn:#e5a06a; --good:#5cc796; }
+    }
+    text { font-family: "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif; fill: var(--fg); font-size: 12.5px; }
+    .m { fill: var(--muted); }
+    .s { fill: var(--muted); font-size: 11px; }
+    .n { font-size: 11.5px; }
+    .b { font-weight: 700; }
+    .t { font-size: 15px; font-weight: 700; }
+    .mono { font-variant-ligatures: none; font-family: "JetBrains Mono",ui-monospace,"SF Mono",Consolas,monospace; font-size: 11.5px; }
+    .frame { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+    .box { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+    .acc { fill: var(--accent); fill-opacity: .12; stroke: var(--accent); stroke-width: 1.2; }
+    .bad { fill: var(--warn); fill-opacity: .12; stroke: var(--warn); stroke-width: 1.2; }
+    .good { fill: var(--good); fill-opacity: .12; stroke: var(--good); stroke-width: 1.2; }
+    .zone { fill: var(--accent); fill-opacity: .05; stroke: var(--line); stroke-width: 1.2; stroke-dasharray: 5 4; }
+    .dash { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 5 4; }
+    .hd { fill: var(--accent); fill-opacity: .14; }
+    .ln { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+    .ar { fill: var(--muted); }
+    .rule { stroke: var(--line); stroke-width: 1; }
+    .dotf { fill: var(--accent); } .dote { fill: none; stroke: var(--muted); stroke-width: 1.3; }
+  </style>
+  <defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="ar" d="M0,0 L8,4 L0,8 z"/></marker></defs>
+  <rect class="frame" x="0.6" y="0.6" width="638.8" height="558.8" rx="12"/>
+  <text class="t" x="320" y="28" text-anchor="middle">Skill 與 Command：兩個檔案，同一個 /deploy</text>
+  <rect class="good" x="12" y="44" width="300" height="376" rx="10"/>
+  <text class="b" x="26" y="70">Skill（目錄）</text>
+  <text class="n mono" x="26" y="88">.claude/skills/deploy/SKILL.md</text>
+  <rect class="box" x="32.0" y="116.0" width="260" height="44" rx="8"/>
+  <text x="162" y="134" text-anchor="middle">SKILL.md＋附帶檔</text>
+  <text x="162" y="150" text-anchor="middle">（參考檔、腳本）</text>
+  <rect class="box" x="32.0" y="200.0" width="260" height="52" rx="8"/>
+  <text x="162" y="222" text-anchor="middle">官方：新做的請用 skill</text>
+  <text x="162" y="238" text-anchor="middle">（Prefer a skill for new work）</text>
+  <rect class="box" x="32.0" y="302.0" width="260" height="52" rx="8"/>
+  <text x="162" y="324" text-anchor="middle">同名時 skill 優先</text>
+  <text x="162" y="340" text-anchor="middle">可設 paths 與 name</text>
+  <path class="ln" d="M162.0,160.0 L162.0,200.0" marker-end="url(#a)"/>
+  <path class="ln" d="M162.0,252.0 L162.0,302.0" marker-end="url(#a)"/>
+  <text class="n b" x="26" y="382">目錄格式</text>
+  <text class="n m" x="26" y="402">能帶附帶檔</text>
+  <rect class="acc" x="328" y="44" width="300" height="376" rx="10"/>
+  <text class="b" x="342" y="70">Command（單檔）</text>
+  <text class="n mono" x="342" y="88">.claude/commands/deploy.md</text>
+  <rect class="box" x="348.0" y="116.0" width="260" height="44" rx="8"/>
+  <text x="478" y="134" text-anchor="middle">單一 markdown 檔</text>
+  <text x="478" y="150" text-anchor="middle">沒有附帶檔</text>
+  <rect class="box" x="348.0" y="200.0" width="260" height="52" rx="8"/>
+  <text x="478" y="222" text-anchor="middle">官方：較舊的格式，仍有效</text>
+  <text x="478" y="238" text-anchor="middle">沒有說棄用</text>
+  <rect class="box" x="348.0" y="302.0" width="260" height="52" rx="8"/>
+  <text x="478" y="324" text-anchor="middle">frontmatter 與 skill 相同</text>
+  <text x="478" y="340" text-anchor="middle">除了 name 與 paths</text>
+  <path class="ln" d="M478.0,160.0 L478.0,200.0" marker-end="url(#a)"/>
+  <path class="ln" d="M478.0,252.0 L478.0,302.0" marker-end="url(#a)"/>
+  <text class="n b" x="342" y="382">單檔格式</text>
+  <text class="n m" x="342" y="402">要附帶檔就轉成 skill</text>
+  <rect class="box" x="12" y="434" width="616" height="84" rx="10"/>
+  <text class="b" x="26" y="458">兩者都建立 /deploy，運作相同：自訂指令已併入 skill</text>
+  <text class="n" x="26" y="478">Claude 也都可以自行叫用；想只讓自己手動叫用，設 disable-model-invocation。</text>
+  <text class="n m" x="26" y="498">差別在能不能帶附帶檔，以及官方的建議，不在運作方式。</text>
+  <text class="s" x="320" y="546" text-anchor="middle">依 Claude Code 官方頁面摘要整理的概念圖；沒有實測</text>
+</svg>
