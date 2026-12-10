@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 560" role="img" aria-labelledby="t d">
+  <title id="t">輸入 / 之後，可能是四種不同的東西</title>
+  <desc id="d">輸入斜線加名稱之後，可能是四種不同的東西。第一，內建指令：行為寫在 CLI 裡，執行固定邏輯，例如 clear、compact、context，不是 prompt。第二，Skill：把 prompt 交給 Claude 去做，包含你自己寫的 skill、舊格式的 commands 檔案，以及官方內建的 bundled skill，例如 batch 與 code-review；本文比較的是這一類裡的 Skill 與 Command。第三，Workflow：官方內建的動態 workflow，用腳本扇出許多 subagent，例如 deep-research。第四，其他來源：MCP server 提供的提示可以顯示成指令，plugin 裡的 skill 帶命名空間，格式是 plugin 名稱冒號指令名稱。這是依官方頁面摘要整理的概念圖。</desc>
+  <style>
+    svg { --bg:#ffffff; --fg:#1c2330; --muted:#5b6678; --line:#c9cfda; --accent:#2f5fd0; --warn:#b4531a; --good:#1f7a4d; }
+    @media (prefers-color-scheme: dark) {
+      svg { --bg:#161b22; --fg:#e6e9ef; --muted:#9aa4b5; --line:#39414f; --accent:#8fb0ff; --warn:#e5a06a; --good:#5cc796; }
+    }
+    text { font-family: "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif; fill: var(--fg); font-size: 12.5px; }
+    .m { fill: var(--muted); }
+    .s { fill: var(--muted); font-size: 11px; }
+    .n { font-size: 11.5px; }
+    .b { font-weight: 700; }
+    .t { font-size: 15px; font-weight: 700; }
+    .mono { font-variant-ligatures: none; font-family: "JetBrains Mono",ui-monospace,"SF Mono",Consolas,monospace; font-size: 11.5px; }
+    .frame { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+    .box { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+    .acc { fill: var(--accent); fill-opacity: .12; stroke: var(--accent); stroke-width: 1.2; }
+    .bad { fill: var(--warn); fill-opacity: .12; stroke: var(--warn); stroke-width: 1.2; }
+    .good { fill: var(--good); fill-opacity: .12; stroke: var(--good); stroke-width: 1.2; }
+    .zone { fill: var(--accent); fill-opacity: .05; stroke: var(--line); stroke-width: 1.2; stroke-dasharray: 5 4; }
+    .dash { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 5 4; }
+    .hd { fill: var(--accent); fill-opacity: .14; }
+    .ln { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+    .ar { fill: var(--muted); }
+    .rule { stroke: var(--line); stroke-width: 1; }
+    .dotf { fill: var(--accent); } .dote { fill: none; stroke: var(--muted); stroke-width: 1.3; }
+  </style>
+  <defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="ar" d="M0,0 L8,4 L0,8 z"/></marker></defs>
+  <rect class="frame" x="0.6" y="0.6" width="638.8" height="558.8" rx="12"/>
+  <text class="t" x="320" y="28" text-anchor="middle">輸入 / 之後，可能是四種不同的東西</text>
+  <rect class="box" x="22.0" y="250.0" width="140" height="60" rx="8"/>
+  <text x="92" y="276" text-anchor="middle">你輸入</text>
+  <text x="92" y="292" text-anchor="middle">/名稱</text>
+  <rect class="box" x="236" y="52" width="384" height="100" rx="8"/>
+  <text class="n b" x="250" y="80">① 內建指令</text>
+  <text class="n" x="250" y="104">行為寫在 CLI 裡，執行固定邏輯</text>
+  <text class="n m" x="250" y="128">/clear、/compact、/context</text>
+  <path class="ln" d="M162.0,280.0 L198.0,280.0 L198.0,102.0 L236.0,102.0" marker-end="url(#a)"/>
+  <rect class="good" x="236" y="168" width="384" height="100" rx="8"/>
+  <text class="n b" x="250" y="196">② Skill（本文主題）</text>
+  <text class="n" x="250" y="220">prompt 交給 Claude 去做</text>
+  <text class="n m" x="250" y="244">你的 skill、舊的 commands/*.md、/batch</text>
+  <path class="ln" d="M162.0,280.0 L198.0,280.0 L198.0,218.0 L236.0,218.0" marker-end="url(#a)"/>
+  <rect class="acc" x="236" y="284" width="384" height="100" rx="8"/>
+  <text class="n b" x="250" y="312">③ Workflow</text>
+  <text class="n" x="250" y="336">內建腳本，扇出多個 subagent</text>
+  <text class="n m" x="250" y="360">/deep-research（第 54 到 58 節）</text>
+  <path class="ln" d="M162.0,280.0 L198.0,280.0 L198.0,334.0 L236.0,334.0" marker-end="url(#a)"/>
+  <rect class="box" x="236" y="400" width="384" height="100" rx="8"/>
+  <text class="n b" x="250" y="428">④ 其他來源</text>
+  <text class="n" x="250" y="452">MCP 提示、plugin 的 skill</text>
+  <text class="n m" x="250" y="476">/plugin名稱:指令名稱（命名空間）</text>
+  <path class="ln" d="M162.0,280.0 L198.0,280.0 L198.0,450.0 L236.0,450.0" marker-end="url(#a)"/>
+  <text class="s" x="92" y="340" text-anchor="middle">本文比較的是</text>
+  <text class="s" x="92" y="356" text-anchor="middle">② 裡的 Skill 與 Command</text>
+  <text class="s" x="320" y="546" text-anchor="middle">依 Claude Code 官方頁面摘要整理；MCP 提示的命名沒有在頁面確認</text>
+</svg>

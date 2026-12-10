@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 610" role="img" aria-labelledby="t d">
+  <title id="t">Skill 還是 Command：怎麼選</title>
+  <desc id="d">依需求選擇。新做一個可重複的流程：用 Skill，官方說新做的請用 skill。現有的 commands 檔案還能用：不必急著搬，要附帶檔、paths 或想整理時再搬成 skill。流程要帶參考檔或腳本：用 Skill，因為單檔 command 沒有附帶檔。只想自己手動觸發：設 disable-model-invocation 為 true，描述也不佔常駐 context。只想讓 Claude 自動使用、不出現在選單：設 user-invocable 為 false。要做 CLI 本身的功能，例如清空或壓縮：用內建指令，skill 是交給 Claude 的 prompt。團隊或跨 repo 共用：Skill 進 git 或打包成 plugin，plugin 的 commands 目錄官方也說新做的請用 skills。使用 Codex：custom prompts 官方寫已棄用，改用 skills。這是設計建議，沒有實測。</desc>
+  <style>
+    svg { --bg:#ffffff; --fg:#1c2330; --muted:#5b6678; --line:#c9cfda; --accent:#2f5fd0; --warn:#b4531a; --good:#1f7a4d; }
+    @media (prefers-color-scheme: dark) {
+      svg { --bg:#161b22; --fg:#e6e9ef; --muted:#9aa4b5; --line:#39414f; --accent:#8fb0ff; --warn:#e5a06a; --good:#5cc796; }
+    }
+    text { font-family: "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif; fill: var(--fg); font-size: 12.5px; }
+    .m { fill: var(--muted); }
+    .s { fill: var(--muted); font-size: 11px; }
+    .n { font-size: 11.5px; }
+    .b { font-weight: 700; }
+    .t { font-size: 15px; font-weight: 700; }
+    .mono { font-variant-ligatures: none; font-family: "JetBrains Mono",ui-monospace,"SF Mono",Consolas,monospace; font-size: 11.5px; }
+    .frame { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+    .box { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+    .acc { fill: var(--accent); fill-opacity: .12; stroke: var(--accent); stroke-width: 1.2; }
+    .bad { fill: var(--warn); fill-opacity: .12; stroke: var(--warn); stroke-width: 1.2; }
+    .good { fill: var(--good); fill-opacity: .12; stroke: var(--good); stroke-width: 1.2; }
+    .zone { fill: var(--accent); fill-opacity: .05; stroke: var(--line); stroke-width: 1.2; stroke-dasharray: 5 4; }
+    .dash { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 5 4; }
+    .hd { fill: var(--accent); fill-opacity: .14; }
+    .ln { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+    .ar { fill: var(--muted); }
+    .rule { stroke: var(--line); stroke-width: 1; }
+    .dotf { fill: var(--accent); } .dote { fill: none; stroke: var(--muted); stroke-width: 1.3; }
+  </style>
+  <defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="ar" d="M0,0 L8,4 L0,8 z"/></marker></defs>
+  <rect class="frame" x="0.6" y="0.6" width="638.8" height="608.8" rx="12"/>
+  <text class="t" x="320" y="28" text-anchor="middle">Skill 還是 Command：怎麼選（設計建議）</text>
+  <rect class="box" x="24" y="44" width="250" height="56" rx="8"/>
+  <text class="n" x="34" y="77">新做一個可重複的流程</text>
+  <path class="ln" d="M274.0,72.0 L300.0,72.0" marker-end="url(#a)"/>
+  <rect class="good" x="302" y="44" width="314" height="56" rx="8"/>
+  <text class="n b" x="312" y="68">Skill（skills/&lt;名稱&gt;/SKILL.md）</text>
+  <text class="n m" x="312" y="85">官方：新做的請用 skill</text>
+  <rect class="box" x="24" y="110" width="250" height="56" rx="8"/>
+  <text class="n" x="34" y="134">現有的 commands/*.md</text>
+  <text class="n" x="34" y="151">還能用</text>
+  <path class="ln" d="M274.0,138.0 L300.0,138.0" marker-end="url(#a)"/>
+  <rect class="acc" x="302" y="110" width="314" height="56" rx="8"/>
+  <text class="n b" x="312" y="134">不必急著搬</text>
+  <text class="n m" x="312" y="151">要附帶檔、paths 或想整理時再搬</text>
+  <rect class="box" x="24" y="176" width="250" height="56" rx="8"/>
+  <text class="n" x="34" y="209">流程要帶參考檔或腳本</text>
+  <path class="ln" d="M274.0,204.0 L300.0,204.0" marker-end="url(#a)"/>
+  <rect class="good" x="302" y="176" width="314" height="56" rx="8"/>
+  <text class="n b" x="312" y="200">Skill</text>
+  <text class="n m" x="312" y="217">單檔 command 沒有附帶檔</text>
+  <rect class="box" x="24" y="242" width="250" height="56" rx="8"/>
+  <text class="n" x="34" y="266">只想自己手動觸發，</text>
+  <text class="n" x="34" y="283">不想被自動叫用</text>
+  <path class="ln" d="M274.0,270.0 L300.0,270.0" marker-end="url(#a)"/>
+  <rect class="acc" x="302" y="242" width="314" height="56" rx="8"/>
+  <text class="n b" x="312" y="266">disable-model-invocation: true</text>
+  <text class="n m" x="312" y="283">描述也不佔常駐 context</text>
+  <rect class="box" x="24" y="308" width="250" height="56" rx="8"/>
+  <text class="n" x="34" y="332">只想讓 Claude 自動用，</text>
+  <text class="n" x="34" y="349">不出現在 / 選單</text>
+  <path class="ln" d="M274.0,336.0 L300.0,336.0" marker-end="url(#a)"/>
+  <rect class="acc" x="302" y="308" width="314" height="56" rx="8"/>
+  <text class="n b" x="312" y="332">user-invocable: false</text>
+  <text class="n m" x="312" y="349">描述仍會進 context</text>
+  <rect class="box" x="24" y="374" width="250" height="56" rx="8"/>
+  <text class="n" x="34" y="398">要做 CLI 本身的功能</text>
+  <text class="n" x="34" y="415">（清空、壓縮、切模型）</text>
+  <path class="ln" d="M274.0,402.0 L300.0,402.0" marker-end="url(#a)"/>
+  <rect class="box" x="302" y="374" width="314" height="56" rx="8"/>
+  <text class="n b" x="312" y="398">內建指令（CLI 固定邏輯）</text>
+  <text class="n m" x="312" y="415">skill 是交給 Claude 的 prompt</text>
+  <rect class="box" x="24" y="440" width="250" height="56" rx="8"/>
+  <text class="n" x="34" y="473">團隊或跨 repo 共用</text>
+  <path class="ln" d="M274.0,468.0 L300.0,468.0" marker-end="url(#a)"/>
+  <rect class="good" x="302" y="440" width="314" height="56" rx="8"/>
+  <text class="n b" x="312" y="464">Skill 進 git，或打包成 plugin</text>
+  <text class="n m" x="312" y="481">plugin 的 commands/ 官方也建議改用 skills/</text>
+  <rect class="box" x="24" y="506" width="250" height="56" rx="8"/>
+  <text class="n" x="34" y="539">在 Codex 用自訂 prompt</text>
+  <path class="ln" d="M274.0,534.0 L300.0,534.0" marker-end="url(#a)"/>
+  <rect class="bad" x="302" y="506" width="314" height="56" rx="8"/>
+  <text class="n b" x="312" y="530">官方寫 custom prompts 已棄用</text>
+  <text class="n m" x="312" y="547">改用 skills（來源為搜尋摘要）</text>
+  <text class="s" x="320" y="596" text-anchor="middle">依設計整理的建議；沒有實測，實際取捨依風險與維護成本而定</text>
+</svg>
