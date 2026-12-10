@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 580" role="img" aria-labelledby="t d">
+  <title id="t">看得到多少：四個層次</title>
+  <desc id="d">偵錯送給 LLM 的 context，可以看到的程度分四層，由下往上越接近實際送出的內容。第一層，組成與用量：Claude Code 的 context 指令與 Codex 的 status 指令，看分類與數量，不是原文。第二層，逐字稿與 debug log：Claude Code 的逐字稿與 debug-file，Codex 的 session 檔與 RUST_LOG，看發生了什麼，官方沒有說明是否含完整請求。第三層，結構化遙測事件：Claude Code 與 Codex 的 OpenTelemetry 事件，要開旗標才會包含提示與工具細節。第四層，請求本體：Claude Code 的 raw API bodies 選項，會輸出完整的請求與回應 JSON，是官方唯一明確能看到完整請求的做法；Codex 的 debug prompt-input 是渲染後的預覽，不是實際送出的內容，並且已知缺少基底指示；用 logging proxy 則可看到實際送出的 bytes。這是依官方頁面與搜尋摘要整理的概念圖。</desc>
+  <style>
+    svg { --bg:#ffffff; --fg:#1c2330; --muted:#5b6678; --line:#c9cfda; --accent:#2f5fd0; --warn:#b4531a; --good:#1f7a4d; }
+    @media (prefers-color-scheme: dark) {
+      svg { --bg:#161b22; --fg:#e6e9ef; --muted:#9aa4b5; --line:#39414f; --accent:#8fb0ff; --warn:#e5a06a; --good:#5cc796; }
+    }
+    text { font-family: "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif; fill: var(--fg); font-size: 12.5px; }
+    .m { fill: var(--muted); }
+    .s { fill: var(--muted); font-size: 11px; }
+    .n { font-size: 11.5px; }
+    .b { font-weight: 700; }
+    .t { font-size: 15px; font-weight: 700; }
+    .mono { font-variant-ligatures: none; font-family: "JetBrains Mono",ui-monospace,"SF Mono",Consolas,monospace; font-size: 11.5px; }
+    .frame { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+    .box { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+    .acc { fill: var(--accent); fill-opacity: .12; stroke: var(--accent); stroke-width: 1.2; }
+    .bad { fill: var(--warn); fill-opacity: .12; stroke: var(--warn); stroke-width: 1.2; }
+    .good { fill: var(--good); fill-opacity: .12; stroke: var(--good); stroke-width: 1.2; }
+    .zone { fill: var(--accent); fill-opacity: .05; stroke: var(--line); stroke-width: 1.2; stroke-dasharray: 5 4; }
+    .dash { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 5 4; }
+    .hd { fill: var(--accent); fill-opacity: .14; }
+    .ln { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+    .ar { fill: var(--muted); }
+    .rule { stroke: var(--line); stroke-width: 1; }
+    .dotf { fill: var(--accent); } .dote { fill: none; stroke: var(--muted); stroke-width: 1.3; }
+  </style>
+  <defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="ar" d="M0,0 L8,4 L0,8 z"/></marker></defs>
+  <rect class="frame" x="0.6" y="0.6" width="638.8" height="578.8" rx="12"/>
+  <text class="t" x="320" y="28" text-anchor="middle">看得到多少：四個層次（越上面越接近實際送出）</text>
+  <rect class="good" x="24" y="50" width="150" height="100" rx="8"/>
+  <text class="n b" x="36" y="90">④ 請求本體</text>
+  <text class="n m" x="36" y="112">越上層越接近</text>
+  <rect class="box" x="190" y="50" width="426" height="100" rx="8"/>
+  <text class="n" x="204" y="78">Claude Code：OTEL_LOG_RAW_API_BODIES</text>
+  <text class="n" x="204" y="98">Codex：debug prompt-input（預覽）</text>
+  <text class="n" x="204" y="118">兩者：logging proxy</text>
+  <text class="n m" x="204" y="136">完整請求 JSON；proxy 是實際 bytes</text>
+  <path class="ln" d="M99.0,168.0 L99.0,150.0" marker-end="url(#a)"/>
+  <rect class="acc" x="24" y="168" width="150" height="100" rx="8"/>
+  <text class="n b" x="36" y="208">③ 結構化事件</text>
+  <rect class="box" x="190" y="168" width="426" height="100" rx="8"/>
+  <text class="n" x="204" y="196">Claude Code：OTel 事件與追蹤</text>
+  <text class="n" x="204" y="216">Codex：[otel]、exec --json</text>
+  <text class="n m" x="204" y="254">要開旗標才含提示與工具細節</text>
+  <path class="ln" d="M99.0,286.0 L99.0,268.0" marker-end="url(#a)"/>
+  <rect class="box" x="24" y="286" width="150" height="100" rx="8"/>
+  <text class="n b" x="36" y="326">② 逐字稿與 log</text>
+  <rect class="box" x="190" y="286" width="426" height="100" rx="8"/>
+  <text class="n" x="204" y="314">Claude Code：逐字稿 .jsonl、--debug-file</text>
+  <text class="n" x="204" y="334">Codex：session 檔、RUST_LOG</text>
+  <text class="n m" x="204" y="372">看發生了什麼；是否含完整請求未明載</text>
+  <path class="ln" d="M99.0,404.0 L99.0,386.0" marker-end="url(#a)"/>
+  <rect class="box" x="24" y="404" width="150" height="100" rx="8"/>
+  <text class="n b" x="36" y="444">① 組成與用量</text>
+  <rect class="box" x="190" y="404" width="426" height="100" rx="8"/>
+  <text class="n" x="204" y="432">Claude Code：/context</text>
+  <text class="n" x="204" y="452">Codex：/status</text>
+  <text class="n m" x="204" y="490">看分類與數量，不是原文</text>
+  <text class="s" x="320" y="566" text-anchor="middle">依官方頁面（Codex 為搜尋摘要）整理的概念圖；沒有實測</text>
+</svg>
