@@ -44,6 +44,7 @@ CATS = [
         ("AI-Agent-Frameworks", "LangChain、LangGraph、n8n 的差異與怎麼選：三者在哪一層、逐項比較、決策圖，以及自寫迴圈或 Claude Agent SDK 的對照"),
         ("Claude-Code-CLI", "Claude Code 指令、旗標、斜線指令、Hooks、MCP、Plugin 的完整參考"),
         ("Claude-Context", "Claude Code 送給 LLM 的 context 如何組成、記憶放在哪、彼此是否取代"),
+        ("Context-Debugging", "偵錯送給 LLM 的 context：Claude Code 與 Codex 各能看到什麼、OTEL_LOG_RAW_API_BODIES、debug prompt-input、logging proxy 與隱私風險"),
         ("Claude-Plugin-Internal", "把 skill、agent、MCP、local knowledge 包成內部 plugin：結構、測試、發佈與強制啟用"),
         ("Enterprise-AI-Integration", "六個整合層次、八階段流程、RAG 與 MCP 怎麼接內部資料與系統、權限階梯、API／自架／微調的資源與成本判斷"),
         ("Enterprise-Knowledge-Base", "公司內有多個知識庫時的分層架構與選型：依知識型態選 RAG、LLM Wiki、MCP／API 工具、程式碼搜尋，統一入口、metadata 與生命週期、知識回饋整理"),
