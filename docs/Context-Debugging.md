@@ -1,7 +1,7 @@
 # 偵錯送給 LLM 的 Context：Claude Code 與 Codex 看得到什麼
 
-> 資料日期：2026-12-10  
-> 範圍：Claude Code 與 OpenAI Codex CLI，**我們能不能看到最後送給模型的 context**、各用什麼機制、能看到到什麼程度、有什麼限制與風險，以及兩者共通的做法（logging proxy）。不是教學，也不含 OpenTelemetry 後端（Grafana、Datadog 等）的建置；context 怎麼組成見 [Claude-Context](Claude-Context.md)，指令與旗標見 [Claude-Code-CLI](Claude-Code-CLI.md) 與 [CodeX-CLI](CodeX-CLI.md)。  
+> 資料日期：2026-12-11  
+> 範圍：Claude Code 與 OpenAI Codex CLI，**我們能不能看到最後送給模型的 context**、各用什麼機制、能看到到什麼程度、有什麼限制與風險，以及兩者共通的做法（logging proxy）；另有一節給「很多人、很多專案、各自放 skill 與 markdown」的情境（第 5.4 節）。不是教學，也不含 OpenTelemetry 後端（Grafana、Datadog 等）的建置；context 怎麼組成見 [Claude-Context](Claude-Context.md)，指令與旗標見 [Claude-Code-CLI](Claude-Code-CLI.md) 與 [CodeX-CLI](CodeX-CLI.md)。  
 > 讀法：**【官方】** 取自 Claude Code 官方文件頁面。**這份文件有開啟 `code.claude.com` 的 monitoring-usage、cli-reference、env-vars、context-window 四頁，但都是透過抓取工具回傳的內容：部分是逐字文字，部分是工具的摘要，後者我會標「摘要」**；**這個環境連不上 `developers.openai.com`（網域無法解析），所以 Codex 的官方頁面我一頁都沒有開啟**，Codex 的內容只來自搜尋結果摘要與本庫已整理的文件。**【第三方】** 取自 GitHub issue、部落格與廠商頁面的搜尋摘要（**沒有開啟全文**）。**【本庫】** 取自本庫已整理的文件。**【整理】** 是我的歸納；**【建議】** 是我的設計建議，**沒有實測**；**【推論】** 是我的類推；**【未驗證】** 是沒有查到或互相矛盾、沒有解決的部分。  
 > ⚠️ **我沒有實際用這些機制抓過請求。** 沒有執行過 `OTEL_LOG_RAW_API_BODIES`、`codex debug prompt-input` 或任何 proxy；所有設定都是依文件整理的示意。這兩個產品更新很快，變數名稱、版本與行為請以現行官方文件為準。Codex 的部分可信度較低，見第 9 節。
 
@@ -12,6 +12,7 @@
 - **`--debug`、`--debug-file` 與逐字稿不是請求本體**：debug 可以看過程；官方頁面**沒有說** debug 或 `--verbose` 是否印出完整請求；逐字稿是用來 resume 的對話記錄（第 2.2 節）。
 - **Codex 沒有查到對等的內建做法**：`codex debug prompt-input` 輸出「模型可見的 prompt input list」，標為實驗性；GitHub 上的回報指出它缺基底指示、也可能與真實回合不同；`[otel]` 設定與 `codex exec --json` 給的是事件，不是請求本體（第 3 節；來源為搜尋摘要）。
 - **兩者共通的最後手段是 logging proxy**：把 API 請求導到你控制的代理，看到的就是實際送出的內容（第 5.2 節，【建議】，沒有實測）。
+- **多人多專案時，最後的 context 因 session 而異**：工作目錄、個人設定、plugin 與 `--add-dir` 都會改變組合；所有負責人的 skill 描述共用約 1% 的 context 預算，最少用的先被截掉；同名會互相遮蔽。要確定只能抓請求原文；`/context all` 與 `--safe-mode` 對照可以先估計（第 5.4 節）。
 - **這些輸出會含整段對話、程式碼與機密**：raw bodies 官方明說「可含整個對話歷史」；先決定保存位置與期限再開（第 6 節）。
 - **官方頁面彼此有出入的地方我沒有解決**：例如 system prompt 事件需要哪些追蹤開關（第 2.4 節、第 9 節）。
 
@@ -180,6 +181,43 @@ export OTEL_LOG_RAW_API_BODIES=file:/secure/path/claude-bodies
 3. 要看 Codex 或要看真正的 bytes，用 logging proxy；先用不含機密的測試專案。
 4. 把結果與第 2.1 節的 `/context` 對照：兩者不一致時，以請求本體為準。
 
+### 5.4 很多人、很多專案、各自放 skill 與 markdown：最後的 context 是什麼（【建議】，沒有實測）
+
+![圖：多人多專案時一次請求的 context 由多個來源合成：企業層與個人層、專案層、子目錄與 add-dir、plugin 與 MCP 與 auto memory；合成後有 system prompt、各層 CLAUDE.md 與 rules、skill 描述、MCP 工具名稱、auto memory 索引、對話與被叫用的 skill 本文；要注意預算競爭、同名遮蔽、每個 session 不同；確定要抓原文，估計用 /context all，基準用 --safe-mode 對照](figures/context-debug-sources.svg)
+
+**核心：最後送出什麼，由「這一次 session」決定，不是由 repo 決定。** 同一個專案，不同的人、不同的工作目錄、不同的 plugin，組合都不一樣；所以公司層級能回答的是「有哪些來源會進來、怎麼競爭」，**每一次實際送出什麼，要抓那次的請求原文**。
+
+【官方】依 context-window 頁面（完整讀到）與 skills 頁面（前段逐字，其餘為摘要）整理：
+
+| 來源 | 什麼時候進 context | 與「很多人放東西」的關係 |
+|---|---|---|
+| **各層 CLAUDE.md** | 啟動；往上疊加（頁面：AGENTS.md 可取代 CLAUDE.md） | 每個負責人加的都會疊上去，沒有互相取代（【本庫】[Claude-Context](Claude-Context.md) §六） |
+| **子目錄 CLAUDE.md 與有 `paths:` 的 rules** | 讀到相關檔案時才載入；壓縮後被摘要掉 | 同一專案裡，不同子目錄的負責人，只在碰到他的檔案時才出現 |
+| **skill 描述** | 啟動；**所有 skill 共用約 1% 的 context 視窗**，最少用的先被截掉；單一項目的 `description` 加 `when_to_use` 截在 1,536 字元（摘要） | **多人放越多，越容易有人的描述沒進去**，現象是「寫了卻沒被觸發」 |
+| **skill 本文** | 被叫用時；壓縮後每個保留前 5,000 token，合計 25,000（與本庫一致） | 大量使用的 skill 會在長對話裡擠掉彼此 |
+| **子目錄的 `.claude/skills`** | 第一次讀或改該子目錄的檔案時，或 `/add-dir` 時（v2.1.257 以上，摘要） | 各專案負責人的 skill 不是一開始就都在 |
+| **個人層、企業層、plugin、`--add-dir`** | 啟動；`--add-dir` 會載入該目錄的 skills、commands 與 agents（摘要） | 每個人的個人 skill 與裝的 plugin 都不同，同一個專案在不同人身上結果不同 |
+| **同名** | 企業層優先於個人層、個人層優先於專案層；skill 優先於同名 command；plugin 的 skill 帶命名空間可並存（官方表，摘要） | 兩個負責人取了同名，**其中一個不會出現** |
+| **auto memory 索引、MCP 工具名稱** | 啟動 | 各人本機不同 |
+
+【建議】三步查法，由輕到重：
+
+1. **看誰最大**：在出問題的同一個工作目錄、同一個使用者身分，用 `/context all`（全螢幕模式）看各類別與逐檔的用量；官方頁面說 `/context` 列出載入了哪些 CLAUDE.md 與 auto memory 檔案。
+2. **做基準對照**：用 `--safe-mode`（停用所有自訂內容，含 CLAUDE.md、skills、plugins、hooks、MCP；【本庫】[Claude-Code-CLI](Claude-Code-CLI.md)）啟動，與正常模式比 `/context`；差額就是「自訂內容」的總成本。
+3. **要確定，抓原文**：用第 2.4 節的 `OTEL_LOG_RAW_API_BODIES=file:<目錄>`，在請求本體裡找 system prompt、各層 CLAUDE.md 的內容、skill 清單與 MCP 工具定義，確認哪些真的送出、哪些被截掉。**要在同樣的工作目錄與使用者條件下重現。**
+
+【建議】多負責人的約定，降低互相擠壓：
+
+- **description 只寫「何時用」，控制長度**：描述是共用預算，不是文件；細節放本文或附帶檔。
+- **少用或有副作用的 skill 設 `disable-model-invocation: true`**：描述不進 context（[AI-Agent](AI-Agent.md) 第 60.2 節）。
+- **取名加前綴或做成 plugin**：plugin 的 skill 帶命名空間，不會互相遮蔽；避免與別人、與內建指令同名。
+- **CLAUDE.md 只放永遠要遵守的**：大量參考資料放 skill 的附帶檔，不放常駐檔案（[AI-Agent](AI-Agent.md) 第 44 到 48 節）。
+- **定期盤點**：數量、描述長度、同名；負責人離職或專案封存時清掉。
+
+**我沒有查到、也沒有驗證的**（【未驗證】）：
+- `/context` 是否標出「描述被截掉的 skill」；我沒有找到官方說明，所以第三步要看原文才確定。
+- 請求本體裡的 skill 清單是否含檔案路徑；我推測只有名稱與描述（【推論】，沒有看過原文），要對應到負責人，得另外盤點檔案路徑與名稱。**本文沒有提供盤點工具**；這是你之前選擇「只要文件」的範圍。
+
 ---
 
 ## 6. 隱私與風險
@@ -233,6 +271,7 @@ export OTEL_LOG_RAW_API_BODIES=file:/secure/path/claude-bodies
   - cli-reference：前 39,942 字元逐字（共 53,015），其餘是摘要。
   - env-vars：前 39,947 字元逐字（共 196,457），**最後約 56,510 字元沒有讀**；`OTEL_LOG_RAW_API_BODIES` 在讀到的部分沒有出現。
   - context-window：完整讀到。
+- **第 5.4 節的三步查法與多負責人約定是我的建議，沒有實測**；預算（約 1%）、1,536 字元上限、子目錄 skill 的載入時機與同名優先序取自 skills 頁面的**摘要部分**，不是逐字。`--safe-mode` 取自本庫的旗標表。我沒有核對 `/context` 是否標示被截掉的 skill，也沒有看過請求本體裡的 skill 清單實際長什麼樣。
 - **未找到的**：`--debug` 的類別清單；debug 與 verbose 是否含請求本體；`api_request` 與 `system_prompt` 事件的欄位表；`--system-prompt-snapshot` 記錄的位置；逐字稿是否含 system prompt 與工具定義。
 - **互相矛盾、沒有解決的**：system prompt 事件需要哪些追蹤開關（第 2.4 節）；官方文件之間對 `OTEL_LOG_RAW_API_BODIES` 的涵蓋不一致。
 - **Codex 部分沒有開啟任何官方頁面**（`developers.openai.com` 連不上）；`codex debug` 的描述來自本庫與搜尋摘要；已知落差來自 GitHub issue 與回報的標題與摘要，我沒有開啟 issue 全文，**也沒有確認它們在目前版本是否仍成立**；`[otel]` 的說法多來自廠商與部落格頁面。需要驗證時，請把 `developers.openai.com` 加進環境的網路允許清單後再查。

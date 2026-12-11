@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 610" role="img" aria-labelledby="t d">
+  <title id="t">多人多專案：最後的 context 從哪些來源合成</title>
+  <desc id="d">多人多專案時，一次請求的 context 由多個來源合成，並且每個 session 都不同。左邊的來源：企業層與個人層，包含使用者目錄與受管設定；專案層，包含往上疊加的 CLAUDE.md、專案的 skills 與 rules；子目錄與 add-dir，讀到相關檔案或加入目錄時才載入；plugin、MCP 與 auto memory，包含帶命名空間的 skill、工具名稱與 MEMORY.md 索引。右邊是這一次請求的 context：system prompt、各層 CLAUDE.md 與 rules、skill 描述、MCP 工具名稱、auto memory 索引、對話與被叫用的 skill 本文。下方三個要注意的地方：預算競爭，所有負責人的 skill 描述共用約百分之一的 context 視窗，最少用的先被截掉；同名遮蔽，企業層優先於個人層、個人層優先於專案層，同名的 skill 會蓋過 command；每個 session 不同，工作目錄、個人設定與 plugin 都不同。要確定最後送出什麼，要抓請求原文；要估計，用 context 指令的 all 選項。這是依官方頁面摘要整理的概念圖。</desc>
+  <style>
+    svg { --bg:#ffffff; --fg:#1c2330; --muted:#5b6678; --line:#c9cfda; --accent:#2f5fd0; --warn:#b4531a; --good:#1f7a4d; }
+    @media (prefers-color-scheme: dark) {
+      svg { --bg:#161b22; --fg:#e6e9ef; --muted:#9aa4b5; --line:#39414f; --accent:#8fb0ff; --warn:#e5a06a; --good:#5cc796; }
+    }
+    text { font-family: "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif; fill: var(--fg); font-size: 12.5px; }
+    .m { fill: var(--muted); }
+    .s { fill: var(--muted); font-size: 11px; }
+    .n { font-size: 11.5px; }
+    .b { font-weight: 700; }
+    .t { font-size: 15px; font-weight: 700; }
+    .mono { font-variant-ligatures: none; font-family: "JetBrains Mono",ui-monospace,"SF Mono",Consolas,monospace; font-size: 11.5px; }
+    .frame { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+    .box { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+    .acc { fill: var(--accent); fill-opacity: .12; stroke: var(--accent); stroke-width: 1.2; }
+    .bad { fill: var(--warn); fill-opacity: .12; stroke: var(--warn); stroke-width: 1.2; }
+    .good { fill: var(--good); fill-opacity: .12; stroke: var(--good); stroke-width: 1.2; }
+    .zone { fill: var(--accent); fill-opacity: .05; stroke: var(--line); stroke-width: 1.2; stroke-dasharray: 5 4; }
+    .dash { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 5 4; }
+    .hd { fill: var(--accent); fill-opacity: .14; }
+    .ln { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+    .ar { fill: var(--muted); }
+    .rule { stroke: var(--line); stroke-width: 1; }
+    .dotf { fill: var(--accent); } .dote { fill: none; stroke: var(--muted); stroke-width: 1.3; }
+  </style>
+  <defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="ar" d="M0,0 L8,4 L0,8 z"/></marker></defs>
+  <rect class="frame" x="0.6" y="0.6" width="638.8" height="608.8" rx="12"/>
+  <text class="t" x="320" y="28" text-anchor="middle">多人多專案：最後的 context 從哪些來源合成</text>
+  <rect class="box" x="24" y="50" width="272" height="62" rx="8"/>
+  <text class="n b" x="36" y="76">企業層與個人層</text>
+  <text class="n m" x="36" y="98">~/.claude、受管設定</text>
+  <path class="ln" d="M296.0,81.0 L312.0,81.0 L312.0,168.0 L332.0,168.0" marker-end="url(#a)"/>
+  <rect class="box" x="24" y="126" width="272" height="62" rx="8"/>
+  <text class="n b" x="36" y="152">專案層</text>
+  <text class="n m" x="36" y="174">CLAUDE.md（往上疊加）、skills、rules</text>
+  <path class="ln" d="M296.0,157.0 L312.0,157.0 L312.0,168.0 L332.0,168.0" marker-end="url(#a)"/>
+  <rect class="box" x="24" y="202" width="272" height="62" rx="8"/>
+  <text class="n b" x="36" y="228">子目錄與 --add-dir</text>
+  <text class="n m" x="36" y="250">讀到相關檔案或加入目錄時才載入</text>
+  <path class="ln" d="M296.0,233.0 L312.0,233.0 L312.0,168.0 L332.0,168.0" marker-end="url(#a)"/>
+  <rect class="box" x="24" y="278" width="272" height="62" rx="8"/>
+  <text class="n b" x="36" y="304">plugin、MCP、auto memory</text>
+  <text class="n m" x="36" y="326">命名空間、工具名稱、MEMORY.md 索引</text>
+  <path class="ln" d="M296.0,309.0 L312.0,309.0 L312.0,168.0 L332.0,168.0" marker-end="url(#a)"/>
+  <rect class="acc" x="332" y="50" width="284" height="296" rx="8"/>
+  <text class="n b" x="346" y="76">這一次請求的 context</text>
+  <text class="n" x="346" y="108">• system prompt</text>
+  <text class="n" x="346" y="142">• 各層 CLAUDE.md 與 rules</text>
+  <text class="n" x="346" y="176">• skill 描述（共用約 1% 預算）</text>
+  <text class="n" x="346" y="210">• MCP 工具名稱</text>
+  <text class="n" x="346" y="244">• auto memory 索引</text>
+  <text class="n" x="346" y="278">• 對話與被叫用的 skill 本文</text>
+  <text class="n m" x="346" y="322">每個 session 的組合都不同</text>
+  <rect class="bad" x="24" y="364" width="592" height="54" rx="8"/>
+  <text class="n b" x="36" y="388">預算競爭</text>
+  <text class="n" x="150" y="388">所有負責人的 skill 描述共用約 1%，最少用的先被截掉</text>
+  <rect class="bad" x="24" y="428" width="592" height="54" rx="8"/>
+  <text class="n b" x="36" y="452">同名遮蔽</text>
+  <text class="n" x="150" y="452">企業層 &gt; 個人層 &gt; 專案層；skill 蓋過同名 command</text>
+  <rect class="acc" x="24" y="492" width="592" height="54" rx="8"/>
+  <text class="n b" x="36" y="516">每個 session 不同</text>
+  <text class="n" x="150" y="516">工作目錄、個人設定、plugin 都會改變組合</text>
+  <rect class="box" x="24" y="556" width="592" height="38" rx="8"/>
+  <text class="n b" x="36" y="580">確定：抓請求原文（第 2.4 節）　估計：/context all　基準：--safe-mode 對照</text>
+</svg>
