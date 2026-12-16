@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 610" role="img" aria-labelledby="t d">
+  <title id="t">Rule 還是 Skill：怎麼選</title>
+  <desc id="d">依需求選擇。一律要遵守的規定，例如命名與禁止使用的函式庫：寫成 rule，沒有 paths。只對某個目錄或某類檔案適用的慣例：rule 加 paths，但壓縮後會被摘要掉。有步驟的流程，例如發版與審查清單：Skill。同一份流程你第三次貼：存成 Skill。規定要附上範例、腳本或參考檔：Skill，因為 rule 只有一個 markdown 檔且只讀 paths 欄位。CLAUDE.md 越寫越長：依主題拆成 rules，流程搬到 Skill。多人各自負責一塊：每人維護自己的 rule 檔，衝突時沒有仲裁，要自己整理。一定要發生或不能發生：hook 或權限設定，rule 與 Skill 都只是請求。這是設計建議，沒有實測。</desc>
+  <style>
+    svg { --bg:#ffffff; --fg:#1c2330; --muted:#5b6678; --line:#c9cfda; --accent:#2f5fd0; --warn:#b4531a; --good:#1f7a4d; }
+    @media (prefers-color-scheme: dark) {
+      svg { --bg:#161b22; --fg:#e6e9ef; --muted:#9aa4b5; --line:#39414f; --accent:#8fb0ff; --warn:#e5a06a; --good:#5cc796; }
+    }
+    text { font-family: "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif; fill: var(--fg); font-size: 12.5px; }
+    .m { fill: var(--muted); }
+    .s { fill: var(--muted); font-size: 11px; }
+    .n { font-size: 11.5px; }
+    .b { font-weight: 700; }
+    .t { font-size: 15px; font-weight: 700; }
+    .mono { font-variant-ligatures: none; font-family: "JetBrains Mono",ui-monospace,"SF Mono",Consolas,monospace; font-size: 11.5px; }
+    .frame { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+    .box { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+    .acc { fill: var(--accent); fill-opacity: .12; stroke: var(--accent); stroke-width: 1.2; }
+    .bad { fill: var(--warn); fill-opacity: .12; stroke: var(--warn); stroke-width: 1.2; }
+    .good { fill: var(--good); fill-opacity: .12; stroke: var(--good); stroke-width: 1.2; }
+    .zone { fill: var(--accent); fill-opacity: .05; stroke: var(--line); stroke-width: 1.2; stroke-dasharray: 5 4; }
+    .dash { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 5 4; }
+    .hd { fill: var(--accent); fill-opacity: .14; }
+    .ln { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+    .ar { fill: var(--muted); }
+    .rule { stroke: var(--line); stroke-width: 1; }
+    .dotf { fill: var(--accent); } .dote { fill: none; stroke: var(--muted); stroke-width: 1.3; }
+  </style>
+  <defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="ar" d="M0,0 L8,4 L0,8 z"/></marker></defs>
+  <rect class="frame" x="0.6" y="0.6" width="638.8" height="608.8" rx="12"/>
+  <text class="t" x="320" y="28" text-anchor="middle">Rule 還是 Skill：怎麼選（設計建議）</text>
+  <rect class="box" x="24" y="44" width="250" height="56" rx="8"/>
+  <text class="n" x="34" y="68">一律要遵守的規定</text>
+  <text class="n" x="34" y="85">（命名、禁用的函式庫）</text>
+  <path class="ln" d="M274.0,72.0 L300.0,72.0" marker-end="url(#a)"/>
+  <rect class="acc" x="302" y="44" width="314" height="56" rx="8"/>
+  <text class="n b" x="312" y="68">rule，不加 paths</text>
+  <text class="n m" x="312" y="85">啟動載入；每次請求都付費</text>
+  <rect class="box" x="24" y="110" width="250" height="56" rx="8"/>
+  <text class="n" x="34" y="134">只對某個目錄或</text>
+  <text class="n" x="34" y="151">某類檔案適用的慣例</text>
+  <path class="ln" d="M274.0,138.0 L300.0,138.0" marker-end="url(#a)"/>
+  <rect class="acc" x="302" y="110" width="314" height="56" rx="8"/>
+  <text class="n b" x="312" y="134">rule 加 paths:</text>
+  <text class="n m" x="312" y="151">碰到相符檔案才載入；壓縮後要重新觸發</text>
+  <rect class="box" x="24" y="176" width="250" height="56" rx="8"/>
+  <text class="n" x="34" y="200">有步驟的流程</text>
+  <text class="n" x="34" y="217">（發版、審查清單）</text>
+  <path class="ln" d="M274.0,204.0 L300.0,204.0" marker-end="url(#a)"/>
+  <rect class="good" x="302" y="176" width="314" height="56" rx="8"/>
+  <text class="n b" x="312" y="200">Skill</text>
+  <text class="n m" x="312" y="217">按需載入，不佔常駐空間</text>
+  <rect class="box" x="24" y="242" width="250" height="56" rx="8"/>
+  <text class="n" x="34" y="266">規定要附範例、腳本</text>
+  <text class="n" x="34" y="283">或參考檔</text>
+  <path class="ln" d="M274.0,270.0 L300.0,270.0" marker-end="url(#a)"/>
+  <rect class="good" x="302" y="242" width="314" height="56" rx="8"/>
+  <text class="n b" x="312" y="266">Skill</text>
+  <text class="n m" x="312" y="283">rule 只有一個 markdown 檔</text>
+  <rect class="box" x="24" y="308" width="250" height="56" rx="8"/>
+  <text class="n" x="34" y="341">你第三次貼同一份流程</text>
+  <path class="ln" d="M274.0,336.0 L300.0,336.0" marker-end="url(#a)"/>
+  <rect class="good" x="302" y="308" width="314" height="56" rx="8"/>
+  <text class="n b" x="312" y="332">存成 Skill</text>
+  <text class="n m" x="312" y="349">（官方的經驗法則）</text>
+  <rect class="box" x="24" y="374" width="250" height="56" rx="8"/>
+  <text class="n" x="34" y="407">CLAUDE.md 越寫越長</text>
+  <path class="ln" d="M274.0,402.0 L300.0,402.0" marker-end="url(#a)"/>
+  <rect class="box" x="302" y="374" width="314" height="56" rx="8"/>
+  <text class="n b" x="312" y="398">規定依主題拆成 rules</text>
+  <text class="n m" x="312" y="415">流程搬到 Skill，留下最核心的</text>
+  <rect class="box" x="24" y="440" width="250" height="56" rx="8"/>
+  <text class="n" x="34" y="473">多人各自負責一塊</text>
+  <path class="ln" d="M274.0,468.0 L300.0,468.0" marker-end="url(#a)"/>
+  <rect class="box" x="302" y="440" width="314" height="56" rx="8"/>
+  <text class="n b" x="312" y="464">各自維護自己的 rule 檔</text>
+  <text class="n m" x="312" y="481">衝突沒有仲裁，要自己整理</text>
+  <rect class="box" x="24" y="506" width="250" height="56" rx="8"/>
+  <text class="n" x="34" y="530">一定要發生，</text>
+  <text class="n" x="34" y="547">或一定不能發生</text>
+  <path class="ln" d="M274.0,534.0 L300.0,534.0" marker-end="url(#a)"/>
+  <rect class="acc" x="302" y="506" width="314" height="56" rx="8"/>
+  <text class="n b" x="312" y="530">hook 或權限設定</text>
+  <text class="n m" x="312" y="547">rule 與 Skill 都只是請求</text>
+  <text class="s" x="320" y="596" text-anchor="middle">依設計整理的建議；沒有實測，實際取捨依風險與維護成本而定</text>
+</svg>
