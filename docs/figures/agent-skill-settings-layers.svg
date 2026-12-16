@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 590" role="img" aria-labelledby="t d">
+  <title id="t">Settings 的層級與合併</title>
+  <desc id="d">依官方 settings 頁面整理的優先序，由高到低：管理員 managed 設定，其他設定檔與命令列都不能覆寫它的鍵；命令列的 settings 旗標；專案 local，settings.local.json，不進 git；專案共享，.claude/settings.json，進 git；使用者，家目錄的 settings.json。同一個鍵出現在多層：單一值用最高層的；清單型設定會合併，每個檔案可以加項目但不會移除別人的。permissions 的規則依 deny、ask、allow 的順序評估，第一個符合的決定結果，任何一層的 deny 都不能被其他層的 allow 推翻。環境變數例如 ANTHROPIC_MODEL 高於所有檔案的 model。Skill、rule 與 CLAUDE.md 是另一套語意：疊加或依名稱覆寫。這是整理，沒有實測。</desc>
+  <style>
+    svg { --bg:#ffffff; --fg:#1c2330; --muted:#5b6678; --line:#c9cfda; --accent:#2f5fd0; --warn:#b4531a; --good:#1f7a4d; }
+    @media (prefers-color-scheme: dark) {
+      svg { --bg:#161b22; --fg:#e6e9ef; --muted:#9aa4b5; --line:#39414f; --accent:#8fb0ff; --warn:#e5a06a; --good:#5cc796; }
+    }
+    text { font-family: "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif; fill: var(--fg); font-size: 12.5px; }
+    .m { fill: var(--muted); }
+    .s { fill: var(--muted); font-size: 11px; }
+    .n { font-size: 11.5px; }
+    .b { font-weight: 700; }
+    .t { font-size: 15px; font-weight: 700; }
+    .mono { font-variant-ligatures: none; font-family: "JetBrains Mono",ui-monospace,"SF Mono",Consolas,monospace; font-size: 11.5px; }
+    .frame { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+    .box { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+    .acc { fill: var(--accent); fill-opacity: .12; stroke: var(--accent); stroke-width: 1.2; }
+    .bad { fill: var(--warn); fill-opacity: .12; stroke: var(--warn); stroke-width: 1.2; }
+    .good { fill: var(--good); fill-opacity: .12; stroke: var(--good); stroke-width: 1.2; }
+    .zone { fill: var(--accent); fill-opacity: .05; stroke: var(--line); stroke-width: 1.2; stroke-dasharray: 5 4; }
+    .dash { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 5 4; }
+    .hd { fill: var(--accent); fill-opacity: .14; }
+    .ln { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+    .ar { fill: var(--muted); }
+    .rule { stroke: var(--line); stroke-width: 1; }
+    .dotf { fill: var(--accent); } .dote { fill: none; stroke: var(--muted); stroke-width: 1.3; }
+  </style>
+  <defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="ar" d="M0,0 L8,4 L0,8 z"/></marker></defs>
+  <rect class="frame" x="0.6" y="0.6" width="638.8" height="588.8" rx="12"/>
+  <text class="t" x="320" y="28" text-anchor="middle">Settings 的層級與合併</text>
+  <rect class="bad" x="24" y="44" width="592" height="50" rx="8"/>
+  <text class="n b" x="34" y="65.0">managed（管理員）</text>
+  <text class="n" x="34" y="81.0">其他檔案與 --settings 都不能覆寫它的鍵</text>
+  <rect class="box" x="24" y="102" width="592" height="50" rx="8"/>
+  <text class="n b" x="34" y="123.0">命令列 --settings</text>
+  <text class="n" x="34" y="139.0">高於 user、project、local 檔案；低於 managed</text>
+  <rect class="box" x="24" y="160" width="592" height="50" rx="8"/>
+  <text class="n b" x="34" y="181.0">專案 local</text>
+  <text class="n" x="34" y="197.0">.claude/settings.local.json；不進 git</text>
+  <rect class="box" x="24" y="218" width="592" height="50" rx="8"/>
+  <text class="n b" x="34" y="239.0">專案共享</text>
+  <text class="n" x="34" y="255.0">.claude/settings.json；進 git，隊友取得</text>
+  <rect class="box" x="24" y="276" width="592" height="50" rx="8"/>
+  <text class="n b" x="34" y="297.0">使用者</text>
+  <text class="n" x="34" y="313.0">~/.claude/settings.json；你的所有專案</text>
+  <text class="s" x="320" y="346" text-anchor="middle">▲ 由高到低（較高層優先）</text>
+  <rect class="acc" x="12" y="360" width="616" height="118" rx="10"/>
+  <text class="b" x="26" y="384">同一個鍵出現在多層時</text>
+  <text class="n" x="26" y="406">單一值：用最高層設定的那個</text>
+  <text class="n" x="26" y="426">清單（如 permissions.allow）：合併，各檔案只能加，不能移除別人的</text>
+  <text class="n" x="26" y="446">permissions 評估：deny、ask、allow 依序，任何一層的 deny 不能被 allow 推翻</text>
+  <text class="n m" x="26" y="466">環境變數（如 ANTHROPIC_MODEL）高於所有檔案的 model</text>
+  <rect class="good" x="12" y="490" width="616" height="62" rx="10"/>
+  <text class="n b" x="26" y="514">Skill、rule、CLAUDE.md 不在這個堆疊裡，語意不同：</text>
+  <text class="n m" x="26" y="534">CLAUDE.md 疊加；skill 依名稱覆寫並各有優先序（第 44 到 48 節）</text>
+  <text class="s" x="320" y="576" text-anchor="middle">依官方 settings 與 permissions 頁面整理（部分為摘要）；沒有實測</text>
+</svg>
