@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 610" role="img" aria-labelledby="t d">
+  <title id="t">Agent 與 Skill：怎麼選與搭配</title>
+  <desc id="d">依需求選擇。步驟可以事先寫死、要可預測：用工作流程或程式碼，不用自由的 agent 迴圈，這是 Anthropic 的建議。步驟不確定、要邊做邊調整：agent 迴圈。要讓同一個 agent 懂公司的做法：Skill。某類任務需要獨立 context 或不同工具：subagent。skill 越來越多、描述重疊：整理，或拆成專門的 subagent。要限制成本與步數：SDK 的最大回合數與預算。要限制能做的事：permissions 與工具清單。一定要發生：hook。這是設計建議，沒有實測。</desc>
+  <style>
+    svg { --bg:#ffffff; --fg:#1c2330; --muted:#5b6678; --line:#c9cfda; --accent:#2f5fd0; --warn:#b4531a; --good:#1f7a4d; }
+    @media (prefers-color-scheme: dark) {
+      svg { --bg:#161b22; --fg:#e6e9ef; --muted:#9aa4b5; --line:#39414f; --accent:#8fb0ff; --warn:#e5a06a; --good:#5cc796; }
+    }
+    text { font-family: "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif; fill: var(--fg); font-size: 12.5px; }
+    .m { fill: var(--muted); }
+    .s { fill: var(--muted); font-size: 11px; }
+    .n { font-size: 11.5px; }
+    .b { font-weight: 700; }
+    .t { font-size: 15px; font-weight: 700; }
+    .mono { font-variant-ligatures: none; font-family: "JetBrains Mono",ui-monospace,"SF Mono",Consolas,monospace; font-size: 11.5px; }
+    .frame { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+    .box { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+    .acc { fill: var(--accent); fill-opacity: .12; stroke: var(--accent); stroke-width: 1.2; }
+    .bad { fill: var(--warn); fill-opacity: .12; stroke: var(--warn); stroke-width: 1.2; }
+    .good { fill: var(--good); fill-opacity: .12; stroke: var(--good); stroke-width: 1.2; }
+    .zone { fill: var(--accent); fill-opacity: .05; stroke: var(--line); stroke-width: 1.2; stroke-dasharray: 5 4; }
+    .dash { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 5 4; }
+    .hd { fill: var(--accent); fill-opacity: .14; }
+    .ln { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+    .ar { fill: var(--muted); }
+    .rule { stroke: var(--line); stroke-width: 1; }
+    .dotf { fill: var(--accent); } .dote { fill: none; stroke: var(--muted); stroke-width: 1.3; }
+  </style>
+  <defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="ar" d="M0,0 L8,4 L0,8 z"/></marker></defs>
+  <rect class="frame" x="0.6" y="0.6" width="638.8" height="608.8" rx="12"/>
+  <text class="t" x="320" y="28" text-anchor="middle">Agent 與 Skill：怎麼選與搭配（設計建議）</text>
+  <rect class="box" x="24" y="44" width="250" height="56" rx="8"/>
+  <text class="n" x="34" y="68">步驟能事先寫死，</text>
+  <text class="n" x="34" y="85">要可預測</text>
+  <path class="ln" d="M274.0,72.0 L300.0,72.0" marker-end="url(#a)"/>
+  <rect class="box" x="302" y="44" width="314" height="56" rx="8"/>
+  <text class="n b" x="312" y="68">工作流程或程式碼</text>
+  <text class="n m" x="312" y="85">不要用自由的 agent 迴圈</text>
+  <rect class="box" x="24" y="110" width="250" height="56" rx="8"/>
+  <text class="n" x="34" y="134">步驟不確定，</text>
+  <text class="n" x="34" y="151">要邊做邊調整</text>
+  <path class="ln" d="M274.0,138.0 L300.0,138.0" marker-end="url(#a)"/>
+  <rect class="acc" x="302" y="110" width="314" height="56" rx="8"/>
+  <text class="n b" x="312" y="134">Agent 迴圈</text>
+  <text class="n m" x="312" y="151">模型決定下一步</text>
+  <rect class="box" x="24" y="176" width="250" height="56" rx="8"/>
+  <text class="n" x="34" y="200">要讓同一個 agent</text>
+  <text class="n" x="34" y="217">懂公司的做法</text>
+  <path class="ln" d="M274.0,204.0 L300.0,204.0" marker-end="url(#a)"/>
+  <rect class="good" x="302" y="176" width="314" height="56" rx="8"/>
+  <text class="n b" x="312" y="200">Skill</text>
+  <text class="n m" x="312" y="217">按需載入，專門化同一個 agent</text>
+  <rect class="box" x="24" y="242" width="250" height="56" rx="8"/>
+  <text class="n" x="34" y="266">某類任務要獨立</text>
+  <text class="n" x="34" y="283">context 或不同工具</text>
+  <path class="ln" d="M274.0,270.0 L300.0,270.0" marker-end="url(#a)"/>
+  <rect class="acc" x="302" y="242" width="314" height="56" rx="8"/>
+  <text class="n b" x="312" y="266">Subagent</text>
+  <text class="n m" x="312" y="283">第 29 到 33 節</text>
+  <rect class="box" x="24" y="308" width="250" height="56" rx="8"/>
+  <text class="n" x="34" y="332">skill 越來越多，</text>
+  <text class="n" x="34" y="349">描述重疊</text>
+  <path class="ln" d="M274.0,336.0 L300.0,336.0" marker-end="url(#a)"/>
+  <rect class="box" x="302" y="308" width="314" height="56" rx="8"/>
+  <text class="n b" x="312" y="332">整理與合併</text>
+  <text class="n m" x="312" y="349">必要時拆成專門的 subagent</text>
+  <rect class="box" x="24" y="374" width="250" height="56" rx="8"/>
+  <text class="n" x="34" y="407">要限制成本與步數</text>
+  <path class="ln" d="M274.0,402.0 L300.0,402.0" marker-end="url(#a)"/>
+  <rect class="acc" x="302" y="374" width="314" height="56" rx="8"/>
+  <text class="n b" x="312" y="398">最大回合數、最大預算（SDK）</text>
+  <text class="n m" x="312" y="415">否則跑到模型自己完成</text>
+  <rect class="box" x="24" y="440" width="250" height="56" rx="8"/>
+  <text class="n" x="34" y="473">要限制能做的事</text>
+  <path class="ln" d="M274.0,468.0 L300.0,468.0" marker-end="url(#a)"/>
+  <rect class="acc" x="302" y="440" width="314" height="56" rx="8"/>
+  <text class="n b" x="312" y="464">permissions 與工具清單</text>
+  <text class="n m" x="312" y="481">skill 的 allowed-tools 不是限制</text>
+  <rect class="box" x="24" y="506" width="250" height="56" rx="8"/>
+  <text class="n" x="34" y="539">一定要發生</text>
+  <path class="ln" d="M274.0,534.0 L300.0,534.0" marker-end="url(#a)"/>
+  <rect class="acc" x="302" y="506" width="314" height="56" rx="8"/>
+  <text class="n b" x="312" y="530">hook</text>
+  <text class="n m" x="312" y="547">agent 與 skill 都要靠模型決定</text>
+  <text class="s" x="320" y="596" text-anchor="middle">依設計整理的建議；沒有實測，實際取捨依風險與維護成本而定</text>
+</svg>
