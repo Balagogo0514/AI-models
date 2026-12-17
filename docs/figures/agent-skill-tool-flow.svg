@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 600" role="img" aria-labelledby="t d">
+  <title id="t">一次 Skill 叫用裡的工具呼叫</title>
+  <desc id="d">一次 skill 叫用的呼叫鏈。第一步，skill 的名稱與描述常駐在 context。第二步，需要時模型呼叫 Skill 工具；如果該 skill 設了 allowed-tools、disallowed-tools 或 hooks，或是來自 MCP server 的 skill，Claude Code 可能先詢問你是否核准。第三步，skill 本文進入對話。第四步，模型依本文呼叫 Read、Edit、Bash 等工具，每一次呼叫都會檢查權限規則；skill 的 allowed-tools 只是在這一輪免詢問放行，不限制可用的工具。第五步，工具結果以 tool_result 回到 context，模型據此決定下一步。另外，MCP 工具的定義在 Claude Code 預設延後載入，由 ToolSearch 在需要時載入。這是整理，沒有實測。</desc>
+  <style>
+    svg { --bg:#ffffff; --fg:#1c2330; --muted:#5b6678; --line:#c9cfda; --accent:#2f5fd0; --warn:#b4531a; --good:#1f7a4d; }
+    @media (prefers-color-scheme: dark) {
+      svg { --bg:#161b22; --fg:#e6e9ef; --muted:#9aa4b5; --line:#39414f; --accent:#8fb0ff; --warn:#e5a06a; --good:#5cc796; }
+    }
+    text { font-family: "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif; fill: var(--fg); font-size: 12.5px; }
+    .m { fill: var(--muted); }
+    .s { fill: var(--muted); font-size: 11px; }
+    .n { font-size: 11.5px; }
+    .b { font-weight: 700; }
+    .t { font-size: 15px; font-weight: 700; }
+    .mono { font-variant-ligatures: none; font-family: "JetBrains Mono",ui-monospace,"SF Mono",Consolas,monospace; font-size: 11.5px; }
+    .frame { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+    .box { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+    .acc { fill: var(--accent); fill-opacity: .12; stroke: var(--accent); stroke-width: 1.2; }
+    .bad { fill: var(--warn); fill-opacity: .12; stroke: var(--warn); stroke-width: 1.2; }
+    .good { fill: var(--good); fill-opacity: .12; stroke: var(--good); stroke-width: 1.2; }
+    .zone { fill: var(--accent); fill-opacity: .05; stroke: var(--line); stroke-width: 1.2; stroke-dasharray: 5 4; }
+    .dash { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 5 4; }
+    .hd { fill: var(--accent); fill-opacity: .14; }
+    .ln { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+    .ar { fill: var(--muted); }
+    .rule { stroke: var(--line); stroke-width: 1; }
+    .dotf { fill: var(--accent); } .dote { fill: none; stroke: var(--muted); stroke-width: 1.3; }
+  </style>
+  <defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="ar" d="M0,0 L8,4 L0,8 z"/></marker></defs>
+  <rect class="frame" x="0.6" y="0.6" width="638.8" height="598.8" rx="12"/>
+  <text class="t" x="320" y="28" text-anchor="middle">一次 Skill 叫用裡的工具呼叫</text>
+  <rect class="box" x="24" y="44" width="592" height="54" rx="8"/>
+  <text class="n b" x="34" y="67.0">① 名稱與描述常駐</text>
+  <text class="n" x="34" y="83.0">skill 只有這兩項在 context，本文還沒進來</text>
+  <path class="ln" d="M320.0,98.0 L320.0,118.0" marker-end="url(#a)"/>
+  <rect class="good" x="24" y="118" width="592" height="70" rx="8"/>
+  <text class="n b" x="34" y="141.0">② 模型呼叫 Skill 工具</text>
+  <text class="n" x="34" y="157.0">skill 設了 allowed-tools、disallowed-tools 或 hooks，</text>
+  <text class="n" x="34" y="173.0">或來自 MCP server：可能先問你核准</text>
+  <path class="ln" d="M320.0,188.0 L320.0,208.0" marker-end="url(#a)"/>
+  <rect class="box" x="24" y="208" width="592" height="54" rx="8"/>
+  <text class="n b" x="34" y="231.0">③ 本文進入對話</text>
+  <text class="n" x="34" y="247.0">之後留在 context；壓縮後重新注入，有大小上限</text>
+  <path class="ln" d="M320.0,262.0 L320.0,282.0" marker-end="url(#a)"/>
+  <rect class="acc" x="24" y="282" width="592" height="70" rx="8"/>
+  <text class="n b" x="34" y="313.0">④ 模型依本文呼叫工具</text>
+  <text class="n" x="34" y="329.0">Read、Edit、Bash、MCP 工具…；每次呼叫都檢查權限規則</text>
+  <path class="ln" d="M320.0,352.0 L320.0,372.0" marker-end="url(#a)"/>
+  <rect class="box" x="24" y="372" width="592" height="54" rx="8"/>
+  <text class="n b" x="34" y="395.0">⑤ 結果以 tool_result 回來</text>
+  <text class="n" x="34" y="411.0">進入 context，模型據此決定下一步或結束</text>
+  <rect class="bad" x="12" y="446" width="616" height="108" rx="10"/>
+  <text class="b" x="26" y="470">容易誤會的三點</text>
+  <text class="n" x="26" y="492">allowed-tools 只是這一輪免詢問放行，不限制可用的工具（官方摘要）</text>
+  <text class="n" x="26" y="512">要限制工具：permissions.deny，或 skill 的 disallowed-tools（摘要）</text>
+  <text class="n" x="26" y="532">MCP 來源的 skill 會忽略 allowed-tools 與 disallowed-tools、hooks（官方逐字）</text>
+  <text class="s" x="320" y="584" text-anchor="middle">依官方 tools-reference 與 skills 頁面整理（部分為摘要）；沒有實測</text>
+</svg>
