@@ -1,10 +1,10 @@
-# AI Agent：運作模式、記憶規劃、Skill 與 MCP／RAG／Subagent／Hook／Plugin／CLAUDE.md／Memory／Workflow／Command／Rule／Settings／Tool
+# AI Agent：運作模式、記憶規劃、Skill 與 MCP／RAG／Subagent／Hook／Plugin／CLAUDE.md／Memory／Workflow／Command／Rule／Settings／Tool／Prompt
 
-> 資料日期：2026-12-06（第 1 到 53 節）；2026-12-07（第 54 到 58 節）；2026-12-10（第 59 到 63 節）；2026-12-16（第 64 到 73 節）；2026-12-17（第 74 到 78 節）  
-> 範圍：LLM agent 的十四個設計面向。**第 1 到 10 節：運作模式**，推理與行動怎麼組合：ReAct 與它的前後左右，包含推理強化、先規劃、反思與修正、搜尋、程式碼當行動，以及系統層的工作流程、多 agent 與圖。**第 11 到 17 節：記憶規劃**，要記什麼、放在哪一層、怎麼寫入與取用、怎麼更新與遺忘、風險。**第 18 到 23 節：Skill 與 MCP**，兩者的差異、運作方式、怎麼選與搭配、風險。**第 24 到 28 節：RAG 與 Skill**，兩者的差異、比較、怎麼選與搭配、風險，以及 RAG、Skill、MCP 放在一起看。**第 29 到 33 節：Skill 與 Subagent**，兩者的差異、運作方式、比較、怎麼選與搭配、風險，以及 RAG、Skill、MCP、Subagent 四者放在一起看。**第 34 到 38 節：Skill 與 Hook**，兩者的差異（建議與強制）、運作方式、比較、怎麼選與搭配、風險，以及五者放在一起看。**第 39 到 43 節：Skill 與 Plugin**，兩者的差異（內容與容器）、運作方式、比較、怎麼選與搭配、風險，以及六者放在一起看。**第 44 到 48 節：Skill 與 CLAUDE.md**，兩者的差異（常駐與按需）、載入時機與壓縮後的行為、比較、怎麼選與拆分、風險，以及七者依「何時進 context」放在一起看。**第 49 到 53 節：Skill 與 Memory**，兩者的差異（做法與記得什麼）、auto memory 與 memory tool 怎麼運作、比較、怎麼選與搭配（記憶畢業成 skill）、風險，以及八者依「誰寫、何時進 context」放在一起看。**第 54 到 58 節：Skill 與 Workflow**，兩者的差異（指示與控制流）、Claude Code 的 Dynamic Workflow 怎麼運作、比較、怎麼選（什麼時候一份 skill 不夠）與搭配、風險，以及九者依「誰決定下一步、何時進 context」放在一起看；通用的 workflow 只簡述。**第 59 到 63 節：Skill 與 Command**，兩者的差異（自訂指令已併入 skill，單檔與目錄）、`commands/*.md` 怎麼運作、`/` 後面的幾種東西（內建指令、skill、workflow、其他來源）、怎麼選與搬家、風險，以及 Command 在總表裡放哪；內建指令與 Codex 的 custom prompts 只簡述。**第 64 到 68 節：Skill 與 Rule**，兩者的差異（規定與做法；`.claude/rules/` 的位置、`paths:` 與載入時機）、比較、怎麼選與搭配（含多人分工）、風險，以及 Rule 與 CLAUDE.md、Skill、Hook 放在一起看；Cursor 的 rules 與 Codex 只簡述。**第 69 到 73 節：Skill 與 Settings**，兩者的差異（給程式的設定與給模型的做法；誰讀、能不能強制）、`settings.json` 的層級與合併、permissions 的評估順序、Settings 怎麼管 Skill、比較、怎麼選與搭配、風險，以及 Settings 放在哪一類；Codex 的 `config.toml` 只引用本庫簡述。**第 74 到 78 節：Skill 與 Tool**，兩者的差異（能做的事與做法；載入 skill 本身是一次 `Skill` 工具呼叫）、API 層的工具呼叫與 Claude Code 的內建工具、`allowed-tools` 是預先放行不是限制、比較、怎麼選與搭配、風險，以及 Tool 放在哪一類；MCP 工具與其他產品只簡述。不是產品清單，產品與平行工作方式見 [Claude-Agent](Claude-Agent.md)；也**不是**硬體記憶體（GPU／RAM）的容量估算，那部分見 [Enterprise-AI-Integration](Enterprise-AI-Integration.md) §7.5 與 [Transformer-Attention](Transformer-Attention.md)。  
-> 讀法：**【論文】** 取自論文的搜尋結果摘要（**我沒有開啟論文全文**）；**【官方】** 取自 Anthropic、MCP 規格網站或 OpenAI 官方文件的搜尋結果摘錄（**沒有開啟完整頁面**；Claude Code 的 workflows、skills、commands、memory、plugins-reference、settings、permissions、tools-reference 與 tool use 概覽頁面例外，見第 79.10、79.11、79.12、79.13、79.14 節），或 claude-api 技能文件；**【第三方】** 取自 OWASP、Snyk、BeyondTrust、Palo Alto Networks、PromptArmor、Red Hat 與部落格等非廠商文章的搜尋結果摘要（**沒有開啟全文**）；**【本庫】** 取自本庫已整理的文件；**【實測】** 是在本庫工作區真的跑過的指令與輸出（只有第 2.2 節的例子）；**【整理】** 是我的歸納與比較；**【建議】** 是我的設計建議，**沒有實測**；**【推論】** 是我的類推；**【未驗證】** 是我憑記憶寫的，沒有查證。  
+> 資料日期：2026-12-06（第 1 到 53 節）；2026-12-07（第 54 到 58 節）；2026-12-10（第 59 到 63 節）；2026-12-16（第 64 到 73 節）；2026-12-17（第 74 到 83 節）  
+> 範圍：LLM agent 的十五個設計面向。**第 1 到 10 節：運作模式**，推理與行動怎麼組合：ReAct 與它的前後左右，包含推理強化、先規劃、反思與修正、搜尋、程式碼當行動，以及系統層的工作流程、多 agent 與圖。**第 11 到 17 節：記憶規劃**，要記什麼、放在哪一層、怎麼寫入與取用、怎麼更新與遺忘、風險。**第 18 到 23 節：Skill 與 MCP**，兩者的差異、運作方式、怎麼選與搭配、風險。**第 24 到 28 節：RAG 與 Skill**，兩者的差異、比較、怎麼選與搭配、風險，以及 RAG、Skill、MCP 放在一起看。**第 29 到 33 節：Skill 與 Subagent**，兩者的差異、運作方式、比較、怎麼選與搭配、風險，以及 RAG、Skill、MCP、Subagent 四者放在一起看。**第 34 到 38 節：Skill 與 Hook**，兩者的差異（建議與強制）、運作方式、比較、怎麼選與搭配、風險，以及五者放在一起看。**第 39 到 43 節：Skill 與 Plugin**，兩者的差異（內容與容器）、運作方式、比較、怎麼選與搭配、風險，以及六者放在一起看。**第 44 到 48 節：Skill 與 CLAUDE.md**，兩者的差異（常駐與按需）、載入時機與壓縮後的行為、比較、怎麼選與拆分、風險，以及七者依「何時進 context」放在一起看。**第 49 到 53 節：Skill 與 Memory**，兩者的差異（做法與記得什麼）、auto memory 與 memory tool 怎麼運作、比較、怎麼選與搭配（記憶畢業成 skill）、風險，以及八者依「誰寫、何時進 context」放在一起看。**第 54 到 58 節：Skill 與 Workflow**，兩者的差異（指示與控制流）、Claude Code 的 Dynamic Workflow 怎麼運作、比較、怎麼選（什麼時候一份 skill 不夠）與搭配、風險，以及九者依「誰決定下一步、何時進 context」放在一起看；通用的 workflow 只簡述。**第 59 到 63 節：Skill 與 Command**，兩者的差異（自訂指令已併入 skill，單檔與目錄）、`commands/*.md` 怎麼運作、`/` 後面的幾種東西（內建指令、skill、workflow、其他來源）、怎麼選與搬家、風險，以及 Command 在總表裡放哪；內建指令與 Codex 的 custom prompts 只簡述。**第 64 到 68 節：Skill 與 Rule**，兩者的差異（規定與做法；`.claude/rules/` 的位置、`paths:` 與載入時機）、比較、怎麼選與搭配（含多人分工）、風險，以及 Rule 與 CLAUDE.md、Skill、Hook 放在一起看；Cursor 的 rules 與 Codex 只簡述。**第 69 到 73 節：Skill 與 Settings**，兩者的差異（給程式的設定與給模型的做法；誰讀、能不能強制）、`settings.json` 的層級與合併、permissions 的評估順序、Settings 怎麼管 Skill、比較、怎麼選與搭配、風險，以及 Settings 放在哪一類；Codex 的 `config.toml` 只引用本庫簡述。**第 74 到 78 節：Skill 與 Tool**，兩者的差異（能做的事與做法；載入 skill 本身是一次 `Skill` 工具呼叫）、API 層的工具呼叫與 Claude Code 的內建工具、`allowed-tools` 是預先放行不是限制、比較、怎麼選與搭配、風險，以及 Tool 放在哪一類；MCP 工具與其他產品只簡述。**第 79 到 83 節：Skill 與 Prompt**，兩者的差異（一次性的需求、基礎指示與可重用的做法）、Claude Code 的 system prompt 旗標（附加與取代）、CLAUDE.md 與 skill 本文怎麼進對話、比較、怎麼選與搭配（把反覆貼的 prompt 變成 skill）、風險，以及 Prompt 放在哪一類；提示詞工程技巧與其他產品不涵蓋。不是產品清單，產品與平行工作方式見 [Claude-Agent](Claude-Agent.md)；也**不是**硬體記憶體（GPU／RAM）的容量估算，那部分見 [Enterprise-AI-Integration](Enterprise-AI-Integration.md) §7.5 與 [Transformer-Attention](Transformer-Attention.md)。  
+> 讀法：**【論文】** 取自論文的搜尋結果摘要（**我沒有開啟論文全文**）；**【官方】** 取自 Anthropic、MCP 規格網站或 OpenAI 官方文件的搜尋結果摘錄（**沒有開啟完整頁面**；Claude Code 的 workflows、skills、commands、memory、plugins-reference、settings、permissions、tools-reference、tool use 概覽、cli-reference 與 memory 頁面例外，見第 84.10、84.11、84.12、84.13、84.14、84.15 節），或 claude-api 技能文件；**【第三方】** 取自 OWASP、Snyk、BeyondTrust、Palo Alto Networks、PromptArmor、Red Hat 與部落格等非廠商文章的搜尋結果摘要（**沒有開啟全文**）；**【本庫】** 取自本庫已整理的文件；**【實測】** 是在本庫工作區真的跑過的指令與輸出（只有第 2.2 節的例子）；**【整理】** 是我的歸納與比較；**【建議】** 是我的設計建議，**沒有實測**；**【推論】** 是我的類推；**【未驗證】** 是我憑記憶寫的，沒有查證。  
 > ⚠️ **運作模式部分**：「所有模式」做不到，這裡收的是文獻與實務上常被命名的模式，不保證完整；**各模式沒有跨模式的實測比較**，論文數字都是**當時模型與基準**的結果，不能直接搬到現在的模型。  
-> ⚠️ **記憶規劃部分**：沒有跑過任何記憶系統的實驗，規劃步驟、決策圖與風險對策都是依文獻與本庫已有內容整理的設計建議；產品功能（memory tool、context editing、compaction）變動快，名稱、beta 標頭與是否正式推出請以[官方文件](https://platform.claude.com/docs)為準，我查到的資料之間**有不一致**（見第 79.2 節）。  
+> ⚠️ **記憶規劃部分**：沒有跑過任何記憶系統的實驗，規劃步驟、決策圖與風險對策都是依文獻與本庫已有內容整理的設計建議；產品功能（memory tool、context editing、compaction）變動快，名稱、beta 標頭與是否正式推出請以[官方文件](https://platform.claude.com/docs)為準，我查到的資料之間**有不一致**（見第 84.2 節）。  
 > ⚠️ **Skill 與 MCP 部分**：這兩者的功能、欄位、規格版本變動很快；我只讀到官方文件與第三方文章的搜尋摘要，沒有開啟完整頁面，也沒有實際建一個 MCP server 或 skill 來測。比較表與選擇圖是整理與建議，不是實測。  
 > ⚠️ **RAG 與 Skill 部分**：只讀到 RAG 原論文、Anthropic contextual retrieval、PoisonedRAG 與 agentic search 相關文章的搜尋摘要，沒有開啟全文；agentic search 的說法多來自部落格，沒有官方頁面確認。比較表與選擇圖是整理與建議，沒有實測。  
 > ⚠️ **Skill 與 Subagent 部分**：Claude Code 的 subagent 細節主要取自本庫 Claude-Context、Claude-Agent、Claude-Plugin-Internal 已整理的內容（標 ✅ 的是官方文件在當時的內容）；官方頁面與 Anthropic 多 agent 研究文章只讀到搜尋摘要，沒有開啟完整頁面；我沒有實際建立或比較 subagent 與 skill。比較表與選擇圖是整理與建議，沒有實測。  
@@ -17,6 +17,7 @@
 > ⚠️ **Skill 與 Rule 部分**：Claude Code `.claude/rules/` 的位置、`paths:` 寫法、載入時機、優先序與 `claudeMdExcludes` 取自官方 memory 頁面（本次有開啟，約 72% 逐字，其餘為摘要）；壓縮後的行為、大小上限與 `InstructionsLoaded` 只讀到摘要；我沒有建立或測試過任何 rule 檔。rule 檔是否支援 `@` 匯入、是否列在 `/context`、Skill 的 `paths` 載入時機與 plugin 能否帶 rules，我沒有查到。Cursor 的 rules 沒有查證。比較表與選擇圖是整理與建議，沒有實測。  
 > ⚠️ **Skill 與 Settings 部分**：Claude Code `settings.json` 的檔案位置、層級與優先序、清單合併、嚴格 JSON 取自官方 settings 頁面（本次完整逐字讀到）；permissions 的評估順序與「由程式執行」取自官方 permissions 頁面（約 82% 逐字，其餘為摘要）；與 skill、記憶、hook 有關的鍵只讀到 settings-reference 索引表的一句話，細節沒有讀到；`Skill(name)` 權限規則的寫法沒有驗證。我沒有建立或測試過任何設定檔。Codex 的 `config.toml` 只引用本庫，官方頁面連不上，優先序與 skill 啟用鍵沒有查證。比較表與選擇圖是整理與建議，沒有實測。  
 > ⚠️ **Skill 與 Tool 部分**：API 層工具呼叫的說法取自官方 tool use 概覽（完整讀到）；Claude Code 內建工具、`ToolName(specifier)` 規則格式與 subagent 工具解析取自官方 tools-reference（前約 4 萬字元逐字，其餘為摘要）；`allowed-tools` 的語意與「MCP skill 忽略這些欄位」取自 skills 頁面，前者為摘要；我沒有定義過工具或觀察過 `Skill` 工具的實際請求。MCP 工具的命名與載入細節、`Skill` 工具的載入機制沒有查到；Codex 等其他產品沒有查證。比較表與選擇圖是整理與建議，沒有實測。  
+> ⚠️ **Skill 與 Prompt 部分**：system prompt 旗標、取代與附加的後果、預設只建一次、CLAUDE.md 以 user message 傳送取自官方 cli-reference 與 memory 頁面（完整逐字）；skill 本文進對話與壓縮後重新附上取自 skills 頁面（前約 8 萬字元逐字）；API 層與角色提示取自 Prompting best practices（前約 4 萬字元逐字）。skill 本文的訊息角色、用 `--system-prompt` 取代時 CLAUDE.md 是否載入，官方沒有說明；我沒有實際用過這些旗標。提示詞工程技巧不涵蓋，Codex 等其他產品沒有查證。比較表與選擇圖是整理與建議，沒有實測。  
 
 ## 先看結論
 
@@ -138,7 +139,16 @@
 - **`allowed-tools` 是預先放行，不是限制**；沒列的工具 Claude 仍可呼叫（官方摘要）；要限制用 `permissions.deny`、subagent 的 `tools` 與 `disallowedTools`；MCP 來源的 skill 會忽略這些欄位（官方逐字）（第 75.3 節）。
 - **工具定義每次請求都計入 input tokens**（API 官方逐字）；Claude Code 對 MCP 工具預設延後載入（本庫）（第 75.2 節）。
 - **權限用工具名稱寫規則**：`ToolName(specifier)`，也用在 skill 的 `allowed-tools`；有 `Skill(deploy *)` 的例子（第 75.2 節）。
-- **風險**：工具太多佔 context 又容易選錯、工具結果進 context（含間接注入）、權限過寬、skill 腳本經 Bash 執行（第 77 節）；MCP 命名、載入細節與其他產品沒有查證（第 79.14 節）。
+- **風險**：工具太多佔 context 又容易選錯、工具結果進 context（含間接注入）、權限過寬、skill 腳本經 Bash 執行（第 77 節）；MCP 命名、載入細節與其他產品沒有查證（第 84.14 節）。
+
+**Skill 與 Prompt（第 79 到 83 節）**
+
+- **「Prompt」要分兩種**：使用者 prompt 是你每輪輸入的一次性文字；system prompt 是 Claude Code 預設建好的基礎指示。Skill 是可重用的做法，最後也都是進 context 的文字（第 79 節）。
+- **CLAUDE.md 不是 system prompt 的一部分**：官方逐字說它以 user message 傳在 system prompt 之後；要在 system 層級加規定，用 `--append-system-prompt`（第 80.2 節）。
+- **附加保留預設，取代丟掉預設**：取代會丟掉工具指引與安全指示，自己負責；預設在第一次請求建好，之後重用到壓縮（第 80.2 節）。
+- **Skill 本文以單一訊息進對話，留在之後的回合**，不重新讀檔；壓縮後重新附上，每個保留前 5,000 tokens，合計 25,000；**訊息角色官方沒有說明**，不能斷言它與你的 prompt 誰優先（第 80.3 節）。
+- **同一份指示貼第三次就存成 skill**；變動的部分用 `/名稱 參數`（`$ARGUMENTS`）（第 81 節）。
+- **官方沒有說明**：用 `--system-prompt` 取代時 CLAUDE.md 是否仍載入；提示詞工程技巧與其他產品不涵蓋（第 84.15 節）。
 
 ---
 
@@ -1566,7 +1576,7 @@ Codex 的常駐指示是 `AGENTS.md`（見第 20.1 節的對照表）；本庫 [
 - **client-side**：記憶完全在你的應用程式裡；`/memories` 只是一個前綴，由你的程式對應到實際儲存（例如每個使用者一個目錄，或資料庫裡的 key）。
 - **操作**：Claude 在 `/memories` 下建立、讀取、更新、刪除檔案；不同頁面對操作清單的寫法不一（有的列出 rename），我沒有確認各指令的參數。
 - **安全**：所有操作限制在 `/memories` 內；處理器要檢查並正規化路徑，不能讓模型刪除 `/memories` 根目錄。
-- **狀態**：我查到的資料之間**有出入**（有的說正式推出、不需要 beta 標頭，舊版文件寫 beta），見第 79.2 節；以現行官方文件為準。
+- **狀態**：我查到的資料之間**有出入**（有的說正式推出、不需要 beta 標頭，舊版文件寫 beta），見第 84.2 節；以現行官方文件為準。
 
 ### 50.3 逐項比較
 
@@ -1755,7 +1765,7 @@ Codex 的常駐指示是 `AGENTS.md`（見第 20.1 節的對照表）；本庫 [
 - **失敗與恢復**：agent 輸出停滯會自動重啟（最多五次）；失敗的 agent 重跑時，它之後啟動的 agent 也會重跑；已完成的 agent 在重新啟動同一個腳本時回傳已存的結果；離開 session 不會自己繼續，要重新啟動；找不到已存結果時會失敗並顯示 `nothing to resume`。
 - **隔離**：腳本跑在對話之外，**腳本本身沒有直接的檔案系統或 shell 存取**；agent 才有，並依一般的權限規則與 sandbox。執行中**不接受使用者輸入**。
 - **可用性**：付費方案、Anthropic API、Amazon Bedrock、Google Cloud 的 Agent Platform 與 Microsoft Foundry 可用；Pro 要在 `/config` 開啟；管理者可用受管設定 `disableWorkflows`（或環境變數 `CLAUDE_CODE_DISABLE_WORKFLOWS=1`）停用。
-- **狀態**：頁面本身沒有標 beta 或正式；我查到的搜尋摘要**互相不一致**（官方部落格稱正式推出、第三方文章稱研究預覽、更新日誌標 beta），見第 79.10 節。【未驗證】
+- **狀態**：頁面本身沒有標 beta 或正式；我查到的搜尋摘要**互相不一致**（官方部落格稱正式推出、第三方文章稱研究預覽、更新日誌標 beta），見第 84.10 節。【未驗證】
 
 【本庫】Claude-Agent §1.4 與 Claude-Code-CLI 另有「`/batch`」「worktree」等相關整理；`/batch` 與 workflow 的差別（5 到 30 個單元的機械式改動，各自開 PR）見 Claude-Agent §1.4。
 
@@ -2608,7 +2618,7 @@ Codex 的設定核心是 `config.toml`；【本庫】[CodeX-CLI](CodeX-CLI.md) �
 3. **`disallowed-tools`**（摘要）才是在 skill 作用期間拒絕指定的工具呼叫。
 4. **MCP 來源的 skill 會忽略 `allowed-tools`、`disallowed-tools` 與 `hooks`**（【官方】skills 頁面逐字）。
 5. **skill 的腳本是經 `Bash` 工具執行**（【推論】；第 19.1 節整理為「在 context 外執行」），所以受同樣的權限規則；沒有 skill 能繞過權限檢查的說法。
-6. **對 skill 本身的規則**：`Skill(deploy *)` 這種寫法出現在 tools-reference 的規則表（逐字例子）；這修正了第 79.13 節「沒有在頁面上看到 `Skill(name *)`」的說法（第 79.13 節讀的是 settings 與 permissions 頁面，沒有開啟 tools-reference）。
+6. **對 skill 本身的規則**：`Skill(deploy *)` 這種寫法出現在 tools-reference 的規則表（逐字例子）；這修正了第 84.13 節「沒有在頁面上看到 `Skill(name *)`」的說法（第 84.13 節讀的是 settings 與 permissions 頁面，沒有開啟 tools-reference）。
 
 ### 75.4 逐項比較
 
@@ -2730,9 +2740,200 @@ Codex 的設定核心是 `config.toml`；【本庫】[CodeX-CLI](CodeX-CLI.md) �
 
 ---
 
-## 79. 驗證說明與限制
+## 79. Skill 與 Prompt：一句話差異
 
-### 79.1 運作模式（第 1 到 10 節）
+![圖：Prompt 與 Skill 的對照：Prompt 分兩種，使用者 prompt 是你每輪輸入的一次性文字，system prompt 是 Claude Code 預設建好、不公開的基礎指示，第一次請求建好後重用，可以附加或取代，取代會丟掉工具指引與安全指示；Skill 是可重用的做法，名稱與描述常駐，本文以單一訊息進入對話，壓縮後重新附上有大小上限，可以用斜線名稱加參數叫用；分工是一次性用 prompt，重複的存成 skill](figures/agent-skill-prompt-compare.svg)
+
+「Prompt」在這裡指兩種東西，要分開看：**使用者 prompt**（你每輪輸入的文字）與 **system prompt**（Claude Code 預設建好的基礎指示）。Skill 和它們一樣，**最後都是進到模型 context 的文字**；差別在「誰寫、寫幾次、什麼時候進來」。
+
+| | **使用者 prompt** | **system prompt** | **Skill** |
+|---|---|---|---|
+| 一句話 | **這一次的需求**（做什麼） | **基礎指示**：角色、工具指引、安全指示 | **可重用的做法**（怎麼做） |
+| 誰寫 | 你，每輪輸入 | Claude Code 預設；你可用旗標附加或取代 | 你或團隊寫成檔案 |
+| 什麼時候進 context | 你送出的那一輪 | 對話第一次請求時建好，之後重用到壓縮 | 描述常駐；本文被叫用或描述符合時才進對話 |
+| 可不可以重用 | 不會自己重用，要重新輸入 | 同一個 session 內重用 | 寫一次，重複叫用 |
+| 能不能自訂 | 完全自己決定 | 旗標；完整內容不公開 | 完全自己決定 |
+| 性質 | 你的要求 | 建議（模型照著做，不保證） | 建議（模型讀了再詮釋，結果會變） |
+
+【官方】cli-reference 頁面（本次完整讀到）說，Claude Code 提供旗標自訂 system prompt；【官方】memory 頁面（完整讀到）說，**CLAUDE.md 是以 user message 傳在 system prompt 之後，不是 system prompt 的一部分**，要在 system prompt 層級放指示，用 `--append-system-prompt`。
+
+【整理】三個對照軸：
+
+- **一次與重複**：使用者 prompt 用完就沒了；Skill 是把「你第三次貼的同一份指示」存起來。
+- **基礎與按需**：system prompt 是每次請求都在的底層；Skill 只有描述常駐，本文按需。
+- **誰能改**：system prompt 你只能用旗標附加或取代，不能逐段編輯；Skill 與 prompt 內容完全由你決定。
+
+---
+
+## 80. 各自怎麼運作與逐項比較
+
+### 80.1 Skill 怎麼運作
+
+見第 19.1 節：描述常駐、本文被呼叫或描述符合時才載入、附帶檔與腳本按需讀取或在外執行。
+
+### 80.2 Prompt 怎麼運作
+
+**使用者 prompt**：就是你每輪輸入的文字。**以 `/名稱` 開頭時，Claude Code 直接執行該 skill**（【官方】skills 頁面逐字：「At the start of your message … Claude Code runs the skill directly」）；`/名稱` 後面的文字是參數，會替換 skill 本文裡的 `$ARGUMENTS`（逐字：「always expands to the full argument string as typed」）；沒有任何佔位符接收參數時，Claude Code 會在末尾附上 `ARGUMENTS: <值>`。
+
+**Claude Code 的 system prompt**（【官方】cli-reference 與 memory 頁面）：
+
+| 旗標 | 作用（頁面逐字） |
+|---|---|
+| `--system-prompt` | 「Replace the entire system prompt with custom text」，取代整個預設 |
+| `--system-prompt-file` | 從檔案載入，取代預設 |
+| `--append-system-prompt` | 「Append custom text to the end of the default system prompt」 |
+| `--append-system-prompt-file` | 從檔案載入，附加到預設之後 |
+
+- 頁面說共有五個旗標，且「All five work in both interactive and non-interactive modes」；本章只列逐字讀到的上面四個。
+- **取代與附加的後果**（逐字）：取代「drops all of the default prompt, including tool guidance and safety instructions」，所以「you take responsibility for whatever your task still needs」；附加則「preserves the default tool guidance, safety instructions, and coding conventions」。可以把取代旗標與附加旗標一起用。
+- **順序**：Claude 收到「預設 system prompt，接著是檔案內容，空一行後是行內附加的文字」。
+- **只建一次**（逐字）：預設在對話的第一次請求時建好並記錄，之後的請求重用，直到壓縮；`--system-prompt-snapshot` 傳 `off` 才會每次請求重建（見 [Context-Debugging](Context-Debugging.md) §2.3）。
+- **快取**：頁面說 `__SYSTEM_PROMPT_DYNAMIC_BOUNDARY__` 這條線以上的文字有自己的快取斷點；`--exclude-dynamic-system-prompt-sections` 把每個使用者不同的內容（如 auto memory 位置）移出 system prompt，在使用 `--system-prompt` 或 `--system-prompt-file` 時會被忽略。
+- **不公開**：【官方】permissions 頁面（前一輪取得的逐字）寫「Claude Code's system prompt isn't published. To give Claude standing instructions, use `CLAUDE.md` files or the `--append-system-prompt` flag.」
+- **頁面沒有說的**：用 `--system-prompt` 取代時，CLAUDE.md 是否還會載入。
+
+**API 層的 system prompt**（【官方】Prompting best practices 頁面，約 8.4 萬字元，前約 4 萬字元逐字）：Messages API 的 `system` 參數；頁面只舉例（如 `"system": "You are a helpful coding assistant specializing in Python."`）並說「Setting a role in the system prompt focuses Claude's behavior and tone for your use case」。system 與使用者輪次內容的差別，這幾頁**沒有明說**。
+
+### 80.3 Skill 本文怎麼進對話
+
+![圖：一次請求裡，各種指示放在哪裡：第一層 system prompt 是 Claude Code 預設加上附加旗標的文字，第一次請求建好後重用；第二層是 CLAUDE.md 等專案指示，以 user message 傳在 system prompt 之後；第三層是對話，包含你的 prompt、工具結果與被叫用的 skill 本文；skill 本文以單一訊息進入，留在之後的回合，壓縮後重新附上，訊息角色官方沒有說明](figures/agent-skill-prompt-flow.svg)
+
+【官方】skills 頁面（前約 8 萬字元逐字）：
+
+- 渲染後的 `SKILL.md`「enters the conversation as a single message」；**頁面沒有說這則訊息的角色**。
+- **留在之後的回合**：內容「stays there across later turns」，Claude Code 不會在之後的回合重新讀檔。
+- **重複叫用**：內容相同，只加一則簡短提示說 skill 已載入；內容變了，才再附一次完整內容。
+- **壓縮**：Claude Code 在摘要之後重新附上每個 skill 最近一次的叫用，各保留前 5,000 tokens，**合計共用 25,000 tokens**。
+- 透過 Agent SDK 或 `claude -p` 時，只載入第一個 skill。
+
+**這表示**（【整理】）：skill 本文進了對話就一直佔 context（每一行都是持續的成本）；壓縮後可能只留開頭，所以重要的規則要放在 `SKILL.md` 的最前面（頁面後段的疑難排解摘要也這樣建議）。
+
+### 80.4 逐項比較
+
+【整理】依上面與本庫已有內容整理，沒有實測。
+
+| 面向 | 使用者 prompt | system prompt | Skill |
+|---|---|---|---|
+| 適合放 | 這一輪的具體需求與資料 | 角色、整體工作方式、必須在 system 層級的規定 | 重複的流程、檢查清單、領域知識 |
+| 誰決定 | 你 | Claude Code 與你的旗標 | 你叫用，或模型依描述 |
+| 進 context | 送出的那一輪 | 第一次請求建好，之後重用 | 描述常駐；本文按需 |
+| 重用 | 不會 | 同 session 內 | 會，寫一次重複用 |
+| 持續性 | 留在對話歷史 | 到壓縮 | 留在對話；壓縮後重新附上，有上限 |
+| 參數 | 不適用 | 不適用 | `/名稱 參數`，`$ARGUMENTS` |
+| 訊息角色 | user | system（官方：預設不公開） | 官方沒有說明 |
+| 成本 | 每輪的輸入 | 每次請求的底層成本 | 描述常駐；本文用到才付費 |
+| 失敗方式 | 太長、含糊、前後矛盾 | 取代後丟掉工具指引與安全指示 | 沒觸發、誤觸發、描述重疊、壓縮後被截斷 |
+| 能否保證行為 | 不能 | 不能 | 不能 |
+
+### 80.5 其他產品的對照
+
+【整理】Codex 等產品的 system prompt 自訂方式與 skill 載入細節，**本次沒有查證**（【未驗證】）；本庫的 Codex 整理見 [CodeX-CLI](CodeX-CLI.md)。API 層的 `system` 參數是通用做法，但各家的名稱與行為不同。
+
+---
+
+## 81. 怎麼選與搭配
+
+![圖：Prompt 還是 Skill：依需求選擇：只做一次的需求直接寫在 prompt；同一份指示貼第三次存成 Skill；永遠要遵守的專案規定用 CLAUDE.md 或 rule；要在 system prompt 層級加規定用 append-system-prompt；要換掉整個預設用 system-prompt 但風險高；帶參數的固定流程用 skill 加參數；長篇參考資料放 skill 附帶檔；一定要發生用 hook 或權限設定](figures/agent-skill-prompt-choose.svg)
+
+### 81.1 官方的經驗法則
+
+【本庫】[Claude-Context](Claude-Context.md) §6.4（✅）：
+
+| 觸發情況 | 該加什麼 |
+|---|---|
+| Claude 同一個慣例或指令錯了兩次 | 寫進 CLAUDE.md |
+| 你第三次把同一份流程貼進對話 | 存成 skill |
+| 想讓某件事每次都發生，不必開口要求 | 寫成 hook |
+
+【官方】skills 頁面（逐字）也這樣說：當你一直把同樣的指示、檢查清單或多步驟流程貼進對話，就建立 skill。
+
+### 81.2 把反覆貼的 prompt 變成 Skill（【建議】）
+
+1. **找出重複**：同一份文字你貼了第二、三次。
+2. **拆出變動的部分**：每次不同的（例如 issue 編號）改成參數 `$ARGUMENTS`。
+3. **寫清楚描述**：模型靠描述決定要不要載入，描述要寫「什麼時候用」。
+4. **重要的放最前面**：壓縮後可能只留開頭。
+5. **只放 prompt 裡真正重複的**：一次性的資料與判斷，留在使用者 prompt。
+
+### 81.3 搭配方式
+
+| 組合 | 做法 | 例子（示意） |
+|---|---|---|
+| **Prompt 說這次要什麼，Skill 說怎麼做** | `/review 123`：skill 有固定流程，參數是這次的對象 | 每次只需輸入 issue 編號 |
+| **CLAUDE.md 放永遠要遵守的，Skill 放按需的** | 見第 46 節 | |
+| **`--append-system-prompt` 用在腳本與 CI** | 在非互動執行時固定加上規定，保留預設的工具指引 | 例如固定輸出格式；**不放機密** |
+| **權限與 hook 保證邊界** | prompt 與 skill 都只是請求 | 見第 34 到 38 節、第 69 到 73 節 |
+| **多人分工（你們的情境）** | 共用流程做成 skill，各專案的規定放各自的 CLAUDE.md 或 rules；不要在系統層級硬塞 | 見 [Context-Debugging](Context-Debugging.md) §5.4 |
+
+### 81.4 選擇時的取捨（【建議】）
+
+- **優先附加，少用取代**：取代會丟掉預設的工具指引與安全指示，要自己補齊；官方明說這是你的責任。
+- **system prompt 層級的規定要少**：它每次請求都在，也不容易檢視；多數規定放 CLAUDE.md 或 rule 就夠。
+- **別把一次性資料寫進 skill**：skill 本文進了對話就一直佔 context。
+- **別指望 skill 內容壓過你的 prompt**：官方沒有說明 skill 訊息的角色，所以不能斷言誰優先。
+
+---
+
+## 82. 常見誤解與風險
+
+### 82.1 常見誤解（【整理】）
+
+| 誤解 | 實際 |
+|---|---|
+| 「CLAUDE.md 是 system prompt 的一部分」 | 官方逐字：以 user message 傳在 system prompt 之後，不是 system prompt 的一部分 |
+| 「Skill 本文會變成 system prompt」 | 官方只說以單一訊息進入對話，沒有說角色；不能斷言它是 system 層級 |
+| 「可以把 system prompt 完整看到、逐段編輯」 | 官方說不公開；你只能用旗標附加或取代 |
+| 「用 `--system-prompt` 只是換個說法」 | 取代會丟掉預設的工具指引與安全指示 |
+| 「用了 `--system-prompt`，CLAUDE.md 還是會載入」 | 頁面沒有說；不要假設，要實測 |
+| 「改了旗標，對話中途就生效」 | 預設 system prompt 在第一次請求建好並重用到壓縮 |
+| 「Skill 比我的 prompt 更有權威」 | 官方沒有說明；不能斷言 |
+| 「Skill 載入後會每輪重新讀檔」 | 不會；內容留在對話，不重新讀檔 |
+| 「Prompt 與 Skill 擇一」 | 解決不同問題，常搭配（第 81.3 節） |
+
+### 82.2 風險
+
+| 風險 | 說明 | 對策（【建議】） |
+|---|---|---|
+| **取代 system prompt 後缺指引** | 丟掉預設的工具指引與安全指示 | 優先用附加；真要取代就自己補齊並測試 |
+| **機密放進 system prompt 旗標** | 【推論】旗標會留在指令歷史與程序參數裡 | 不放金鑰與個人資料 |
+| **skill 本文長期佔 context** | 進了對話就留著；多次叫用累加（內容變了才再附） | 精簡；重要的放最前面 |
+| **壓縮後被截斷** | 每個 skill 只保留前 5,000 tokens，合計 25,000 | 長文件拆成附帶檔 |
+| **參數注入** | 【推論】`$ARGUMENTS` 是你輸入的原文，會被代入 skill 本文 | 不信任的內容不要直接當參數；skill 內避免把參數接到 shell（見第 60 節） |
+| **prompt 與 skill 互相矛盾** | 兩邊都是 context，沒有仲裁 | 步驟放 skill，這次的需求放 prompt |
+| **以為 system 層級一定優先** | 官方沒有說模型如何權衡各層 | 重要的規定同時用權限與 hook 保證 |
+
+---
+
+## 83. 與前面章節的關係，以及 Prompt 放在哪裡
+
+| 主題 | 關係 | 來源 |
+|---|---|---|
+| **CLAUDE.md（第 44 到 48 節）** | 以 user message 傳在 system prompt 之後；要在 system 層級用 `--append-system-prompt` | 【官方】memory 頁面 |
+| **Command（第 59 到 63 節）** | 以 `/名稱` 開頭的輸入會直接執行 skill；`$ARGUMENTS` | 本文第 80.2 節；【官方】skills 頁面 |
+| **Rule（第 64 到 68 節）** | rule 也是 context 裡的指示文字，不是 system prompt | 本文第 64 節 |
+| **Settings（第 69 到 73 節）** | 權限由程式強制，prompt 與 skill 不行 | 本文第 69 節 |
+| **Tool（第 74 到 78 節）** | skill 本文經 `Skill` 工具進對話；工具結果也進對話 | 本文第 75.3 節 |
+| **偵錯 Context** | 看實際送出的 system prompt 與請求體：OTel、proxy、`--system-prompt-snapshot` | [Context-Debugging](Context-Debugging.md) |
+
+### 83.1 Prompt 放在哪一類
+
+前面的總表依「何時進 context」或「誰保證」排。**Prompt 是最底層的一層**：其他幾項最後都是變成 context 裡的文字或動作。【整理】
+
+| | 位置與時機 | 誰寫 | 能否保證行為 | 詳細說明 |
+|---|---|---|---|---|
+| **system prompt** | 第一次請求建好，之後重用 | Claude Code 預設，加你的旗標 | 不能 | 本章 |
+| **CLAUDE.md、Rule** | user message，在 system prompt 之後 | 你 | 不能 | 第 44 到 48 節、第 64 到 68 節 |
+| **使用者 prompt** | 你送出的那一輪 | 你 | 不能 | 本章 |
+| **Skill** | 描述常駐；本文以單一訊息按需進對話 | 你或團隊 | 不能 | 第 18 到 23 節 |
+| **Settings、Hook** | 在 context 外由程式執行 | 你或組織 | 能（permissions、可阻擋的 hook） | 第 34 到 38 節、第 69 到 73 節 |
+
+常見的組合（【推論】）：**一次性的需求寫在 prompt，重複的流程存成 skill，永遠要遵守的放 CLAUDE.md；system 層級只做必要的附加；邊界交給 permissions 與 hook。**
+
+---
+
+## 84. 驗證說明與限制
+
+### 84.1 運作模式（第 1 到 10 節）
 
 - 資料日期 2026-12-06。**這份是整理，不是實驗**；我沒有實作或實測任何模式，也沒有跨模式的比較數據。
 - **論文結果只來自搜尋結果的摘要**，我沒有開啟論文全文；數字是**該論文當時的模型與基準**（多為 2022 到 2024 年的模型）的報告，不能直接推到現在的模型。
@@ -2745,7 +2946,7 @@ Codex 的設定核心是 `config.toml`；【本庫】[CodeX-CLI](CodeX-CLI.md) �
 
 ---
 
-### 79.2 記憶規劃（第 11 到 17 節）
+### 84.2 記憶規劃（第 11 到 17 節）
 
 - **沒有實測。** 第 14 到第 16 節的流程、決策與對策是設計建議；我沒有建置或測量過任何記憶系統。
 - **論文只讀到搜尋摘要。** MemGPT、Generative Agents、CoALA、MINJA 我都沒有開啟論文全文；CoALA 的三類記憶定義來自二手整理，請查原文。數字（98.2%、76.8%、39%、29%）是**搜尋摘要的寫法**，評估條件未核對。
@@ -2756,7 +2957,7 @@ Codex 的設定核心是 `config.toml`；【本庫】[CodeX-CLI](CodeX-CLI.md) �
 
 ---
 
-### 79.3 Skill 與 MCP（第 18 到 23 節）
+### 84.3 Skill 與 MCP（第 18 到 23 節）
 
 - **沒有實測。** 我沒有建置 MCP server 或自己寫 skill 來驗證；比較表（第 20 節）、選擇圖（第 21 節）與對策（第 22 節）是整理與建議。
 - **官方資料只讀到搜尋摘要。** Agent Skills 概覽、Claude Code skills 文件、MCP 規格、OpenAI Codex 文件我都沒有開啟完整頁面；Skills 與 MCP 的並列比較來自概覽頁的搜尋摘要。
@@ -2766,7 +2967,7 @@ Codex 的設定核心是 `config.toml`；【本庫】[CodeX-CLI](CodeX-CLI.md) �
 - **第三方文章提到的 skill 字數與行數上限**沒有在官方頁面確認，不寫入。
 - **不涵蓋**：MCP 的授權流程細節（OAuth 等）、server 的開發方法、`mcp-scan` 等掃描工具的實測、Claude API 的 MCP connector 與 Managed Agents 對 skill 的支援。
 
-### 79.4 RAG 與 Skill（第 24 到 28 節）
+### 84.4 RAG 與 Skill（第 24 到 28 節）
 
 - **沒有實測。** 我沒有建置 RAG 系統或比較它與 Skill 的效果；比較表（第 25.3 節）、選擇圖（第 26 節）與對策（第 27 節）是整理與建議。
 - **RAG 原論文與 PoisonedRAG 只讀到搜尋摘要。** 數字（97%、約 268 萬筆、每題 5 筆）是摘要寫法，測試條件未核對。
@@ -2776,7 +2977,7 @@ Codex 的設定核心是 `config.toml`；【本庫】[CodeX-CLI](CodeX-CLI.md) �
 - **取回內容中的指示**這一條是我的類推，沒有找到專門針對 RAG 的間接注入來源。
 - **不涵蓋**：向量資料庫與 embedding 模型的選型、RAG 評估方法（如 RAGAS）、GraphRAG 與其他變體、長上下文取代 RAG 的討論（見 [Long-Context-Note](Long-Context-Note.md)）。
 
-### 79.5 Skill 與 Subagent（第 29 到 33 節）
+### 84.5 Skill 與 Subagent（第 29 到 33 節）
 
 - **沒有實測。** 我沒有建立或比較 subagent 與 skill 的實際效果；比較表（第 30.3 節）、選擇圖（第 31 節）與對策（第 32 節）是整理與建議。
 - **Claude Code 的細節取自本庫已整理的文件**：[Claude-Context](Claude-Context.md) §5.6（隔離 context 會有與不會有什麼，✅ 官方文件）、[Claude-Agent](Claude-Agent.md) §1.1、[Claude-Plugin-Internal](Claude-Plugin-Internal.md) §五；我沒有重新核對官方頁面。
@@ -2786,7 +2987,7 @@ Codex 的設定核心是 `config.toml`；【本庫】[CodeX-CLI](CodeX-CLI.md) �
 - **Codex 部分**取自本庫 [CodeX-Agent](CodeX-Agent.md)，我沒有為這份文件重新搜尋 OpenAI 的官方頁面。
 - **不涵蓋**：Agent teams、Agent View、Workflows 等其他平行工作形態（見 [Claude-Agent](Claude-Agent.md)）；Claude API Managed Agents 的多 agent；subagent 的評估與除錯方法。
 
-### 79.6 Skill 與 Hook（第 34 到 38 節）
+### 84.6 Skill 與 Hook（第 34 到 38 節）
 
 - **沒有實測。** 我沒有寫過或測試過 hook；比較表（第 35.3 節）、選擇圖（第 36 節）與對策（第 37 節）是整理與建議。
 - **Hook 的細節主要取自本庫** [Claude-Code-CLI](Claude-Code-CLI.md) 十七與 [Claude-Context](Claude-Context.md)（✅ 官方文件在當時的內容）；該文件另標示事件清單中多項「可阻擋」未驗證，我沿用，沒有重新核對。
@@ -2796,7 +2997,7 @@ Codex 的設定核心是 `config.toml`；【本庫】[CodeX-CLI](CodeX-CLI.md) �
 - **Codex 部分**只取自本庫 [CodeX-CLI](CodeX-CLI.md) 的兩處提及，我沒有搜尋 OpenAI 的官方頁面。
 - **不涵蓋**：每個事件的完整輸入輸出 schema、Agent SDK 的各語言 API 細節、hook 與沙箱的交互、企業端的 hook 管理與強制政策。
 
-### 79.7 Skill 與 Plugin（第 39 到 43 節）
+### 84.7 Skill 與 Plugin（第 39 到 43 節）
 
 - **沒有實測。** 我沒有建立或安裝過 plugin；比較表（第 40.3 節）、選擇圖（第 41 節）與對策（第 42 節）是整理與建議。
 - **Plugin 的結構、命名空間、manifest、發佈與強制啟用主要取自本庫**：[Claude-Plugin-Internal](Claude-Plugin-Internal.md)（✅ 官方文件在該文件標明的 2026-11-11）、[Claude-Context](Claude-Context.md) §六、[Claude-Code-Skills](Claude-Code-Skills.md)；我沒有重新核對官方頁面。
@@ -2806,7 +3007,7 @@ Codex 的設定核心是 `config.toml`；【本庫】[CodeX-CLI](CodeX-CLI.md) �
 - **Codex 部分**只取自本庫 [CodeX-CLI](CodeX-CLI.md)，我沒有搜尋 OpenAI 的官方頁面；Codex plugin 可以放哪些元件**未核對**。
 - **不涵蓋**：marketplace 的建立與維護細節、`claude plugin eval` 與 `validate` 的使用、LSP、output style 等其他元件、企業端的 plugin 管理政策細節（見本庫 Claude-Plugin-Internal §十一）。
 
-### 79.8 Skill 與 CLAUDE.md（第 44 到 48 節）
+### 84.8 Skill 與 CLAUDE.md（第 44 到 48 節）
 
 - **沒有實測。** 我沒有量測 CLAUDE.md 長度對遵守程度的影響，也沒有比較把規則放在 CLAUDE.md 與 skill 的實際效果；比較表（第 45.3 節）、選擇圖（第 46 節）與對策（第 47 節）是整理與建議。
 - **載入時機、位置、`paths:`、壓縮後行為、AGENTS.md 的規則主要取自本庫** [Claude-Context](Claude-Context.md)（✅ 官方文件在該文件標明的日期）與 [Claude-Code-Skills](Claude-Code-Skills.md)；我沒有重新核對官方頁面，版本與預設值（例如 AGENTS.md 的預設行為需要的 Claude Code 版本）請以現行官方文件為準。
@@ -2816,7 +3017,7 @@ Codex 的設定核心是 `config.toml`；【本庫】[CodeX-CLI](CodeX-CLI.md) �
 - **Codex 部分**只取自第 20.1 節（搜尋摘要）與本庫 Claude-Context §5.3；Codex 的階層、載入順序與大小限制**未核對**。
 - **不涵蓋**：auto memory 的細節（見第 11 到 17 節）、`claudeMdExcludes` 與組織管理的 CLAUDE.md 的部署、output style、CLAUDE.md 的寫作範本與自動產生（`/init`）。
 
-### 79.9 Skill 與 Memory（第 49 到 53 節）
+### 84.9 Skill 與 Memory（第 49 到 53 節）
 
 - **沒有實測。** 我沒有比較 skill 與記憶在實際使用中的效果，也沒有試過「記憶畢業成 skill」的流程；比較表（第 50.3 節）、選擇圖（第 51 節）與對策（第 52 節）是整理與建議。
 - **auto memory 的位置、載入、開關、與 CLAUDE.md 的關係、壓縮後與 subagent 的行為主要取自本庫** [Claude-Context](Claude-Context.md)（✅ 官方文件在該文件標明的日期）；我沒有重新核對官方頁面，版本與預設值請以現行官方文件為準。
@@ -2830,7 +3031,7 @@ Codex 的設定核心是 `config.toml`；【本庫】[CodeX-CLI](CodeX-CLI.md) �
 
 ---
 
-### 79.10 Skill 與 Workflow（第 54 到 58 節）
+### 84.10 Skill 與 Workflow（第 54 到 58 節）
 
 - **沒有實測。** 我沒有執行過任何 workflow，也沒有比較 skill 與 workflow 在實際任務中的結果、成本或穩定度；比較表（第 55.4 節）、選擇圖（第 56 節）與對策（第 57 節）是整理與建議。
 - **Claude Code workflows 頁面本次有開啟**，但是透過抓取工具回傳的**摘要**，不是我逐字核對全文；定義、啟動方式、確認提示、並行與總量上限、`/workflows` 操作、儲存位置、失敗恢復與可用性的說法取自該摘要，版本號與預設值請以現行官方頁面為準。
@@ -2847,7 +3048,7 @@ Codex 的設定核心是 `config.toml`；【本庫】[CodeX-CLI](CodeX-CLI.md) �
 
 ---
 
-### 79.11 Skill 與 Command（第 59 到 63 節）
+### 84.11 Skill 與 Command（第 59 到 63 節）
 
 - **沒有實測。** 我沒有建立或搬移過任何 command 或 skill，也沒有試過 shell 注入、串接或同名優先序；比較表（第 60.4 節）、選擇圖（第 61 節）、搬家步驟（第 61.2 節）與對策（第 62 節）是整理與建議。
 - **官方頁面有開啟，但不全是逐字**：
@@ -2864,7 +3065,7 @@ Codex 的設定核心是 `config.toml`；【本庫】[CodeX-CLI](CodeX-CLI.md) �
 
 ---
 
-### 79.12 Skill 與 Rule（第 64 到 68 節）
+### 84.12 Skill 與 Rule（第 64 到 68 節）
 
 - **沒有實測。** 我沒有建立過 `.claude/rules/` 的檔案，也沒有試過 `paths:` 的比對、YAML 壞掉時的行為、symlink 或壓縮後的載入；比較表（第 65.3 節）、選擇圖（第 66 節）、對策（第 67 節）是整理與建議。
 - **官方 memory 頁面本次有開啟，但不是全文**：頁面約 5.5 萬字元，只有前約 4 萬字元（約 72%）逐字，其餘為抓取工具的摘要；skills 頁面約 11 萬字元，只有前約 4 萬字元（約 36%）逐字。**逐字的部分**：rules 的位置與遞迴發現、symlink、`paths:` 的寫法與「只讀 `paths` 欄位」、YAML 失敗時視為沒有 `paths`、載入時機（Read、Write、Edit 與讀單一檔案的 Bash）、個人與專案規則的先後與衝突、沒有 `paths` 的規則與 `.claude/CLAUDE.md` 同樣的優先序、`claudeMdExcludes`，以及兩段 rules 與 skill 分工的引文。**只讀到摘要的部分**：壓縮後的行為、單檔 40,000 字元的上限、`InstructionsLoaded` hook、Skill 的 `paths` 欄位說明；這些請以現行官方頁面為準。
@@ -2876,7 +3077,7 @@ Codex 的設定核心是 `config.toml`；【本庫】[CodeX-CLI](CodeX-CLI.md) �
 
 ---
 
-### 79.13 Skill 與 Settings（第 69 到 73 節）
+### 84.13 Skill 與 Settings（第 69 到 73 節）
 
 - **沒有實測。** 我沒有建立或修改過任何 `settings.json`，也沒有試過層級覆寫、清單合併、deny 的優先、信任提示或 managed 設定；比較表（第 70.3 節）、選擇圖（第 71 節）、對策（第 72 節）是整理與建議。
 - **官方頁面有開啟，但不全是逐字**：
@@ -2890,14 +3091,14 @@ Codex 的設定核心是 `config.toml`；【本庫】[CodeX-CLI](CodeX-CLI.md) �
 
 ---
 
-### 79.14 Skill 與 Tool（第 74 到 78 節）
+### 84.14 Skill 與 Tool（第 74 到 78 節）
 
 - **沒有實測。** 我沒有定義過工具、寫過 MCP server，也沒有觀察過 `Skill` 工具的實際請求與回應；比較表（第 75.4 節）、選擇圖（第 76 節）、對策（第 77 節）是整理與建議。
 - **官方頁面有開啟，但不全是逐字**：
   - tool use 概覽（platform.claude.com，約 3.5 萬字元）完整讀到：工具定義、`tool_use` 與 `tool_result`、client 與 server tools、計入 input tokens。
   - tools-reference（約 9.8 萬字元）前約 4 萬字元逐字，其餘為摘要：工具名稱表、`ToolName(specifier)` 規則格式、`Skill(deploy *)` 例、subagent 的工具解析是逐字；「需要權限的完整清單」與 MCP 載入細節沒有讀到。
   - skills 頁面（約 11 萬字元）前約 4 萬字元逐字：`allowed-tools` 的語意（預先放行、不限制）、`disallowed-tools`、`disable-model-invocation` 與「MCP skill 忽略這些欄位」中，只有最後一項是逐字，其餘為摘要。
-- **本章修正了第 79.13 節的一句話**：該節（原第 74.13 節）寫「沒有在頁面上看到 `Skill(name *)`」，是因為當時讀的是 settings 與 permissions 頁面；tools-reference 的規則表有 `Skill(deploy *)` 的例子。第 79.13 節的原文我沒有改動。
+- **本章修正了第 84.13 節的一句話**：該節（原第 74.13 節）寫「沒有在頁面上看到 `Skill(name *)`」，是因為當時讀的是 settings 與 permissions 頁面；tools-reference 的規則表有 `Skill(deploy *)` 的例子。第 84.13 節的原文我沒有改動。
 - **沒有查到或沒有確認的**：`mcp__<server>__<tool>` 的命名；MCP 工具定義載入 context 的完整行為（只有 `ToolSearch` 與 `WaitForMcpServers` 的表格列，以及本庫 Claude-Code-CLI 的 Tool Search 整理）；哪些內建工具預設需要權限的完整清單；`Skill` 工具的實際請求格式與載入機制（頁面只說經過既有的 `Skill` 工具）。
 - **「skill 的腳本經 `Bash` 執行、受同樣權限規則」是我的推論**；官方頁面沒有這樣逐字寫。
 - **第 76 節的分界與取捨表是我的設計建議**，官方沒有這樣寫。
@@ -2906,9 +3107,25 @@ Codex 的設定核心是 `config.toml`；【本庫】[CodeX-CLI](CodeX-CLI.md) �
 
 ---
 
-## 80. 參考
+### 84.15 Skill 與 Prompt（第 79 到 83 節）
 
-### 80.1 運作模式
+- **沒有實測。** 我沒有用過 `--system-prompt` 或 `--append-system-prompt` 觀察實際效果，也沒有看過 skill 本文進對話時的訊息格式；比較表（第 80.4 節）、選擇圖（第 81 節）、對策（第 82 節）是整理與建議。
+- **官方頁面有開啟，但不全是逐字**：
+  - cli-reference 與 memory 頁面完整逐字讀到：四個 system prompt 旗標、取代與附加的後果、預設只建一次、快取斷點、CLAUDE.md 以 user message 傳在 system prompt 之後。
+  - skills 頁面約 11 萬字元，前約 8 萬字元逐字：單一訊息、留在之後的回合、重複叫用、壓縮後重新附上（5,000 與 25,000 tokens）、`$ARGUMENTS`；後段的疑難排解只讀到摘要。
+  - Prompting best practices（platform.claude.com，約 8.4 萬字元）前約 4 萬字元逐字，其餘為摘要；該頁沒有 system prompt 的專頁。
+  - 「Claude Code's system prompt isn't published」取自前一輪讀 permissions 頁面時取得的逐字內容，本次沒有重新開啟。
+- **沒有查到或沒有確認的**：skill 本文進對話時的訊息角色；用 `--system-prompt` 取代時 CLAUDE.md 是否仍載入；頁面說「五個旗標」但本章只列了逐字讀到的四個；API 的 `system` 與使用者輪次內容的差別；system prompt 快取的細節。
+- **「使用者 prompt 的角色是 user」「system prompt 是 system 角色」是通識與頁面用語的整理**，不是這幾頁逐字寫的完整說明。
+- **第 81 節的分界與把 prompt 變成 skill 的步驟是我的設計建議**，官方沒有這樣寫。
+- **提示詞工程技巧（few-shot、角色、格式等）不在本章範圍**，只引用 Prompting best practices 的一句話；Codex 等其他產品沒有查證。
+- **不涵蓋**：API 層 system 參數的完整行為、prompt caching 的計價、各雲端平台上的差異。
+
+---
+
+## 85. 參考
+
+### 85.1 運作模式
 
 論文與原文（**搜尋結果摘要，我沒有開啟全文**）：
 
@@ -2932,7 +3149,7 @@ Codex 的設定核心是 `config.toml`；【本庫】[CodeX-CLI](CodeX-CLI.md) �
 
 本庫：[Agentic-Engineering](Agentic-Engineering.md)（Context、Harness、Loop、Graph）、[Claude-Agent](Claude-Agent.md)（平行工作方式與多 agent）、[CodeX-Agent](CodeX-Agent.md)、[Enterprise-AI-Integration](Enterprise-AI-Integration.md)（六個整合層次、權限階梯）、[Claude-Context](Claude-Context.md)、[Claude-Coredump-Agent](Claude-Coredump-Agent.md)、[Claude-Coredump-Code](Claude-Coredump-Code.md)。
 
-### 80.2 記憶規劃
+### 85.2 記憶規劃
 
 **【論文】（只讀到搜尋摘要）**
 
@@ -2955,7 +3172,7 @@ Codex 的設定核心是 `config.toml`；【本庫】[CodeX-CLI](CodeX-CLI.md) �
 
 - [Claude-Context](Claude-Context.md)、[Enterprise-Knowledge-Base](Enterprise-Knowledge-Base.md)、[Claude-Coredump-Wiki](Claude-Coredump-Wiki.md)、[Agentic-Engineering](Agentic-Engineering.md)、[Long-Context-Note](Long-Context-Note.md)
 
-### 80.3 Skill 與 MCP
+### 85.3 Skill 與 MCP
 
 **【官方】（只讀到搜尋摘要）**
 
@@ -2975,7 +3192,7 @@ Codex 的設定核心是 `config.toml`；【本庫】[CodeX-CLI](CodeX-CLI.md) �
 
 - [Claude-Context](Claude-Context.md) §六、[Claude-Code-Skills](Claude-Code-Skills.md)、[Claude-Code-CLI](Claude-Code-CLI.md) 十八、[Enterprise-AI-Integration](Enterprise-AI-Integration.md) 六、[Claude-Plugin-Internal](Claude-Plugin-Internal.md)、[CodeX-CLI](CodeX-CLI.md)
 
-### 80.4 RAG 與 Skill
+### 85.4 RAG 與 Skill
 
 **【論文】（只讀到搜尋摘要）**
 
@@ -2994,7 +3211,7 @@ Codex 的設定核心是 `config.toml`；【本庫】[CodeX-CLI](CodeX-CLI.md) �
 
 - [Enterprise-AI-Integration](Enterprise-AI-Integration.md) §五、§6.2、[Enterprise-Knowledge-Base](Enterprise-Knowledge-Base.md) §5.3、[Post-Training](Post-Training.md)、[Long-Context-Note](Long-Context-Note.md)
 
-### 80.5 Skill 與 Subagent
+### 85.5 Skill 與 Subagent
 
 **【官方】（只讀到搜尋摘要）**
 
@@ -3006,7 +3223,7 @@ Codex 的設定核心是 `config.toml`；【本庫】[CodeX-CLI](CodeX-CLI.md) �
 
 - [Claude-Context](Claude-Context.md) §5.6、§6、[Claude-Agent](Claude-Agent.md) §1.1、[Claude-Plugin-Internal](Claude-Plugin-Internal.md) §五、[Claude-Code-CLI](Claude-Code-CLI.md)、[Claude-Code-Skills](Claude-Code-Skills.md)、[CodeX-Agent](CodeX-Agent.md)
 
-### 80.6 Skill 與 Hook
+### 85.6 Skill 與 Hook
 
 **【官方】（只讀到搜尋摘要）**
 
@@ -3022,7 +3239,7 @@ Codex 的設定核心是 `config.toml`；【本庫】[CodeX-CLI](CodeX-CLI.md) �
 
 - [Claude-Code-CLI](Claude-Code-CLI.md) 十七、[Claude-Context](Claude-Context.md) §六、[Claude-Plugin-Internal](Claude-Plugin-Internal.md) §九、[Claude-React](Claude-React.md) §5、[Claude-Code-Skills](Claude-Code-Skills.md)、[Agentic-Engineering](Agentic-Engineering.md)、[CodeX-CLI](CodeX-CLI.md)
 
-### 80.7 Skill 與 Plugin
+### 85.7 Skill 與 Plugin
 
 **【官方】（只讀到搜尋摘要）**
 
@@ -3038,7 +3255,7 @@ Codex 的設定核心是 `config.toml`；【本庫】[CodeX-CLI](CodeX-CLI.md) �
 
 - [Claude-Plugin-Internal](Claude-Plugin-Internal.md)、[Claude-Context](Claude-Context.md) §六、[Claude-Code-Skills](Claude-Code-Skills.md)、[Claude-Code-CLI](Claude-Code-CLI.md)、[CodeX-CLI](CodeX-CLI.md) 十二
 
-### 80.8 Skill 與 CLAUDE.md
+### 85.8 Skill 與 CLAUDE.md
 
 **【官方】（只讀到搜尋摘要）**
 
@@ -3054,7 +3271,7 @@ Codex 的設定核心是 `config.toml`；【本庫】[CodeX-CLI](CodeX-CLI.md) �
 
 - [Claude-Context](Claude-Context.md) §二、§四、§五、§六、[Claude-Code-Skills](Claude-Code-Skills.md)、[Claude-Plugin-Internal](Claude-Plugin-Internal.md) §一、[Agentic-Engineering](Agentic-Engineering.md)、[CodeX-CLI](CodeX-CLI.md)
 
-### 80.9 Skill 與 Memory
+### 85.9 Skill 與 Memory
 
 **【官方】（只讀到搜尋摘要）**
 
@@ -3069,14 +3286,14 @@ Codex 的設定核心是 `config.toml`；【本庫】[CodeX-CLI](CodeX-CLI.md) �
 
 - 第 11 到 17 節、[Claude-Context](Claude-Context.md) §四、§五、[Claude-Code-Skills](Claude-Code-Skills.md)、[Enterprise-Knowledge-Base](Enterprise-Knowledge-Base.md)、[Agentic-Engineering](Agentic-Engineering.md)
 
-### 80.10 Skill 與 Workflow
+### 85.10 Skill 與 Workflow
 
 **【官方】**
 
 - [Run workflows（Claude Code Docs）](https://code.claude.com/docs/en/workflows)（本次有開啟，經抓取工具摘要）
 - [Introducing dynamic workflows in Claude Code（Claude 部落格）](https://claude.com/blog/introducing-dynamic-workflows-in-claude-code)（只讀到搜尋摘要）
 - [Dynamic workflows（Claude 更新日誌）](https://claude.com/changelog/claude-code-dynamic-workflows)（只讀到搜尋結果標題）
-- Anthropic〈Building effective agents〉：見第 80.1 節
+- Anthropic〈Building effective agents〉：見第 85.1 節
 
 **【第三方】（搜尋結果摘要，沒有開啟全文）**
 
@@ -3086,7 +3303,7 @@ Codex 的設定核心是 `config.toml`；【本庫】[CodeX-CLI](CodeX-CLI.md) �
 
 - 第 8 節、[Claude-Agent](Claude-Agent.md) §1.4 與 §2、[Claude-Code-CLI](Claude-Code-CLI.md)、[Claude-Context](Claude-Context.md) §六、[Claude-Plugin-Internal](Claude-Plugin-Internal.md)、[CodeX-Agent](CodeX-Agent.md)、[AI-Agent-Frameworks](AI-Agent-Frameworks.md)
 
-### 80.11 Skill 與 Command
+### 85.11 Skill 與 Command
 
 **【官方】（本次有開啟，部分為摘要）**
 
@@ -3108,7 +3325,7 @@ Codex 的設定核心是 `config.toml`；【本庫】[CodeX-CLI](CodeX-CLI.md) �
 
 - 第 18 到 23 節、第 39 到 43 節、[Claude-Code-CLI](Claude-Code-CLI.md) 三與十七、[Claude-Plugin-Internal](Claude-Plugin-Internal.md)、[Claude-Context](Claude-Context.md) §六、[CodeX-CLI](CodeX-CLI.md)
 
-### 80.12 Skill 與 Rule
+### 85.12 Skill 與 Rule
 
 **【官方】（本次有開啟，部分為摘要）**
 
@@ -3119,7 +3336,7 @@ Codex 的設定核心是 `config.toml`；【本庫】[CodeX-CLI](CodeX-CLI.md) �
 
 - 第 44 到 48 節、第 34 到 38 節、第 59 到 63 節、[Claude-Context](Claude-Context.md) §四到§六、[Claude-Plugin-Internal](Claude-Plugin-Internal.md)、[Context-Debugging](Context-Debugging.md)
 
-### 80.13 Skill 與 Settings
+### 85.13 Skill 與 Settings
 
 **【官方】（本次有開啟，部分為摘要）**
 
@@ -3135,7 +3352,7 @@ Codex 的設定核心是 `config.toml`；【本庫】[CodeX-CLI](CodeX-CLI.md) �
 
 - 第 19 到 23 節、第 34 到 38 節、第 39 到 43 節、第 44 到 48 節、第 64 到 68 節、[Claude-Context](Claude-Context.md) §四到§六、[Claude-Code-CLI](Claude-Code-CLI.md)、[CodeX-CLI](CodeX-CLI.md) 第十七節、[Context-Debugging](Context-Debugging.md)
 
-### 80.14 Skill 與 Tool
+### 85.14 Skill 與 Tool
 
 **【官方】（本次有開啟，部分為摘要）**
 
@@ -3146,3 +3363,16 @@ Codex 的設定核心是 `config.toml`；【本庫】[CodeX-CLI](CodeX-CLI.md) �
 **【本庫】**
 
 - 第 2.3 節、第 18 到 23 節、第 29 到 33 節、第 34 到 38 節、第 69 到 73 節、[Claude-Code-CLI](Claude-Code-CLI.md) 的 Tool Search、[Claude-Context](Claude-Context.md)、[Context-Debugging](Context-Debugging.md)
+
+### 85.15 Skill 與 Prompt
+
+**【官方】（本次有開啟，部分為摘要）**
+
+- [CLI reference（Claude Code Docs）](https://code.claude.com/docs/en/cli-reference)（完整逐字）
+- [How Claude remembers your project（Claude Code Docs，memory 頁面）](https://code.claude.com/docs/en/memory)（完整逐字）
+- [Extend Claude with skills（Claude Code Docs）](https://code.claude.com/docs/en/skills)（前約 8 萬字元逐字）
+- [Prompting best practices（Claude Platform Docs）](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices)（前約 4 萬字元逐字）
+
+**【本庫】**
+
+- 第 44 到 48 節、第 59 到 63 節、第 64 到 68 節、第 74 到 78 節、[Claude-Context](Claude-Context.md) §六、[Claude-Code-CLI](Claude-Code-CLI.md) 的 System Prompt 旗標、[Context-Debugging](Context-Debugging.md)

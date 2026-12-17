@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 600" role="img" aria-labelledby="t d">
+  <title id="t">一次請求裡，各種指示放在哪裡</title>
+  <desc id="d">依官方頁面整理的位置。第一層，system prompt：Claude Code 預設的基礎指示，加上你用 append-system-prompt 附加的文字；官方說預設在對話第一次請求時建好並記錄，之後重用，直到壓縮；若用 system-prompt 取代，預設會被丟掉。第二層，專案指示：官方逐字說 CLAUDE.md 的內容是以 user message 傳在 system prompt 之後，不是 system prompt 的一部分。第三層，對話：你每輪輸入的 prompt；被叫用的 skill 本文，官方說以單一訊息進入對話，留在之後的回合，不會重新讀檔，壓縮後重新附上最近一次叫用，每個保留前五千 tokens，合計兩萬五千 tokens；訊息的角色官方沒有說明；還有工具結果。這是整理，沒有實測。</desc>
+  <style>
+    svg { --bg:#ffffff; --fg:#1c2330; --muted:#5b6678; --line:#c9cfda; --accent:#2f5fd0; --warn:#b4531a; --good:#1f7a4d; }
+    @media (prefers-color-scheme: dark) {
+      svg { --bg:#161b22; --fg:#e6e9ef; --muted:#9aa4b5; --line:#39414f; --accent:#8fb0ff; --warn:#e5a06a; --good:#5cc796; }
+    }
+    text { font-family: "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif; fill: var(--fg); font-size: 12.5px; }
+    .m { fill: var(--muted); }
+    .s { fill: var(--muted); font-size: 11px; }
+    .n { font-size: 11.5px; }
+    .b { font-weight: 700; }
+    .t { font-size: 15px; font-weight: 700; }
+    .mono { font-variant-ligatures: none; font-family: "JetBrains Mono",ui-monospace,"SF Mono",Consolas,monospace; font-size: 11.5px; }
+    .frame { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+    .box { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+    .acc { fill: var(--accent); fill-opacity: .12; stroke: var(--accent); stroke-width: 1.2; }
+    .bad { fill: var(--warn); fill-opacity: .12; stroke: var(--warn); stroke-width: 1.2; }
+    .good { fill: var(--good); fill-opacity: .12; stroke: var(--good); stroke-width: 1.2; }
+    .zone { fill: var(--accent); fill-opacity: .05; stroke: var(--line); stroke-width: 1.2; stroke-dasharray: 5 4; }
+    .dash { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 5 4; }
+    .hd { fill: var(--accent); fill-opacity: .14; }
+    .ln { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+    .ar { fill: var(--muted); }
+    .rule { stroke: var(--line); stroke-width: 1; }
+    .dotf { fill: var(--accent); } .dote { fill: none; stroke: var(--muted); stroke-width: 1.3; }
+  </style>
+  <defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="ar" d="M0,0 L8,4 L0,8 z"/></marker></defs>
+  <rect class="frame" x="0.6" y="0.6" width="638.8" height="598.8" rx="12"/>
+  <text class="t" x="320" y="28" text-anchor="middle">一次請求裡，各種指示放在哪裡</text>
+  <rect class="acc" x="24" y="44" width="592" height="94" rx="8"/>
+  <text class="n b" x="34" y="71.0">① system prompt</text>
+  <text class="n" x="34" y="87.0">Claude Code 預設的基礎指示（不公開）＋ --append-system-prompt 的文字</text>
+  <text class="n" x="34" y="103.0">第一次請求建好並記錄，之後重用到壓縮（官方）</text>
+  <text class="n" x="34" y="119.0">--system-prompt 會取代預設，丟掉工具指引與安全指示</text>
+  <path class="ln" d="M320.0,138.0 L320.0,152.0" marker-end="url(#a)"/>
+  <rect class="box" x="24" y="152" width="592" height="70" rx="8"/>
+  <text class="n b" x="34" y="175.0">② 專案指示</text>
+  <text class="n" x="34" y="191.0">CLAUDE.md 等：以 user message 傳在 system prompt 之後</text>
+  <text class="n" x="34" y="207.0">不是 system prompt 的一部分（官方逐字）</text>
+  <path class="ln" d="M320.0,222.0 L320.0,236.0" marker-end="url(#a)"/>
+  <rect class="good" x="12" y="236" width="616" height="232" rx="10"/>
+  <text class="b" x="26" y="260">③ 對話（每一輪累加）</text>
+  <rect class="box" x="26" y="274" width="290" height="62" rx="8"/>
+  <text class="n b" x="36" y="293.0">你的 prompt</text>
+  <text class="n" x="36" y="309.0">每輪輸入的文字</text>
+  <text class="n" x="36" y="325.0">/skill 參數 也在這裡</text>
+  <rect class="box" x="324" y="274" width="290" height="62" rx="8"/>
+  <text class="n b" x="334" y="293.0">工具結果</text>
+  <text class="n" x="334" y="309.0">tool_result 進對話</text>
+  <text class="n" x="334" y="325.0">（第 74 到 78 節）</text>
+  <rect class="good" x="26" y="346" width="588" height="108" rx="8"/>
+  <text class="n b" x="36" y="372.0">被叫用的 skill 本文</text>
+  <text class="n" x="36" y="388.0">以單一訊息進入對話，留在之後的回合，不會重新讀檔（官方逐字）</text>
+  <text class="n" x="36" y="404.0">重複叫用：內容相同只加一則簡短提示；內容變了才再附一次</text>
+  <text class="n" x="36" y="420.0">壓縮後重新附上最近一次叫用，每個保留前 5,000 tokens，合計 25,000</text>
+  <text class="n" x="36" y="436.0">訊息的角色，官方沒有說明</text>
+  <rect class="bad" x="12" y="480" width="616" height="72" rx="10"/>
+  <text class="b" x="26" y="504">官方沒有說明的地方</text>
+  <text class="n" x="26" y="524">skill 本文的訊息角色；CLAUDE.md 在用 --system-prompt 取代時是否還載入</text>
+  <text class="n m" x="26" y="542">所以不能斷言 skill 與你的 prompt 誰優先</text>
+  <text class="s" x="320" y="584" text-anchor="middle">依官方 cli-reference、memory 與 skills 頁面整理；沒有實測</text>
+</svg>
