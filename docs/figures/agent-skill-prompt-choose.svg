@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 610" role="img" aria-labelledby="t d">
+  <title id="t">Prompt 還是 Skill：怎麼選</title>
+  <desc id="d">依需求選擇。只做一次的需求：直接寫在 prompt。同一份指示貼第三次：存成 skill，這是官方的經驗法則。永遠要遵守的專案規定：CLAUDE.md 或 rule，它們是以 user message 傳在 system prompt 之後，不是 system prompt。要在 system prompt 層級加規定，例如在 CI 或腳本裡：append-system-prompt，保留預設。要換掉整個預設：system-prompt，會丟掉工具指引與安全指示，風險高。帶參數的固定流程：skill 加參數，用斜線名稱叫用。長篇參考資料：skill 的附帶檔，按需讀取。一定要發生：hook 或權限設定。這是設計建議，沒有實測。</desc>
+  <style>
+    svg { --bg:#ffffff; --fg:#1c2330; --muted:#5b6678; --line:#c9cfda; --accent:#2f5fd0; --warn:#b4531a; --good:#1f7a4d; }
+    @media (prefers-color-scheme: dark) {
+      svg { --bg:#161b22; --fg:#e6e9ef; --muted:#9aa4b5; --line:#39414f; --accent:#8fb0ff; --warn:#e5a06a; --good:#5cc796; }
+    }
+    text { font-family: "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif; fill: var(--fg); font-size: 12.5px; }
+    .m { fill: var(--muted); }
+    .s { fill: var(--muted); font-size: 11px; }
+    .n { font-size: 11.5px; }
+    .b { font-weight: 700; }
+    .t { font-size: 15px; font-weight: 700; }
+    .mono { font-variant-ligatures: none; font-family: "JetBrains Mono",ui-monospace,"SF Mono",Consolas,monospace; font-size: 11.5px; }
+    .frame { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+    .box { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+    .acc { fill: var(--accent); fill-opacity: .12; stroke: var(--accent); stroke-width: 1.2; }
+    .bad { fill: var(--warn); fill-opacity: .12; stroke: var(--warn); stroke-width: 1.2; }
+    .good { fill: var(--good); fill-opacity: .12; stroke: var(--good); stroke-width: 1.2; }
+    .zone { fill: var(--accent); fill-opacity: .05; stroke: var(--line); stroke-width: 1.2; stroke-dasharray: 5 4; }
+    .dash { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 5 4; }
+    .hd { fill: var(--accent); fill-opacity: .14; }
+    .ln { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+    .ar { fill: var(--muted); }
+    .rule { stroke: var(--line); stroke-width: 1; }
+    .dotf { fill: var(--accent); } .dote { fill: none; stroke: var(--muted); stroke-width: 1.3; }
+  </style>
+  <defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="ar" d="M0,0 L8,4 L0,8 z"/></marker></defs>
+  <rect class="frame" x="0.6" y="0.6" width="638.8" height="608.8" rx="12"/>
+  <text class="t" x="320" y="28" text-anchor="middle">Prompt 還是 Skill：怎麼選（設計建議）</text>
+  <rect class="box" x="24" y="44" width="250" height="56" rx="8"/>
+  <text class="n" x="34" y="77">只做一次的需求</text>
+  <path class="ln" d="M274.0,72.0 L300.0,72.0" marker-end="url(#a)"/>
+  <rect class="box" x="302" y="44" width="314" height="56" rx="8"/>
+  <text class="n b" x="312" y="68">直接寫在使用者 prompt</text>
+  <text class="n m" x="312" y="85">不必存下來</text>
+  <rect class="box" x="24" y="110" width="250" height="56" rx="8"/>
+  <text class="n" x="34" y="143">同一份指示貼第三次</text>
+  <path class="ln" d="M274.0,138.0 L300.0,138.0" marker-end="url(#a)"/>
+  <rect class="good" x="302" y="110" width="314" height="56" rx="8"/>
+  <text class="n b" x="312" y="134">存成 Skill</text>
+  <text class="n m" x="312" y="151">（官方的經驗法則）</text>
+  <rect class="box" x="24" y="176" width="250" height="56" rx="8"/>
+  <text class="n" x="34" y="209">永遠要遵守的專案規定</text>
+  <path class="ln" d="M274.0,204.0 L300.0,204.0" marker-end="url(#a)"/>
+  <rect class="acc" x="302" y="176" width="314" height="56" rx="8"/>
+  <text class="n b" x="312" y="200">CLAUDE.md 或 rule</text>
+  <text class="n m" x="312" y="217">以 user message 傳，不是 system prompt</text>
+  <rect class="box" x="24" y="242" width="250" height="56" rx="8"/>
+  <text class="n" x="34" y="266">要在 system prompt</text>
+  <text class="n" x="34" y="283">層級加規定（CI、腳本）</text>
+  <path class="ln" d="M274.0,270.0 L300.0,270.0" marker-end="url(#a)"/>
+  <rect class="acc" x="302" y="242" width="314" height="56" rx="8"/>
+  <text class="n b" x="312" y="266">--append-system-prompt</text>
+  <text class="n m" x="312" y="283">保留預設的工具指引與安全指示</text>
+  <rect class="box" x="24" y="308" width="250" height="56" rx="8"/>
+  <text class="n" x="34" y="341">要換掉整個預設</text>
+  <path class="ln" d="M274.0,336.0 L300.0,336.0" marker-end="url(#a)"/>
+  <rect class="bad" x="302" y="308" width="314" height="56" rx="8"/>
+  <text class="n b" x="312" y="332">--system-prompt</text>
+  <text class="n m" x="312" y="349">會丟掉預設，風險高；自行負責</text>
+  <rect class="box" x="24" y="374" width="250" height="56" rx="8"/>
+  <text class="n" x="34" y="407">帶參數的固定流程</text>
+  <path class="ln" d="M274.0,402.0 L300.0,402.0" marker-end="url(#a)"/>
+  <rect class="good" x="302" y="374" width="314" height="56" rx="8"/>
+  <text class="n b" x="312" y="398">Skill，用 /名稱 參數 叫用</text>
+  <text class="n m" x="312" y="415">參數替換成 $ARGUMENTS</text>
+  <rect class="box" x="24" y="440" width="250" height="56" rx="8"/>
+  <text class="n" x="34" y="473">長篇參考資料</text>
+  <path class="ln" d="M274.0,468.0 L300.0,468.0" marker-end="url(#a)"/>
+  <rect class="good" x="302" y="440" width="314" height="56" rx="8"/>
+  <text class="n b" x="312" y="464">Skill 的附帶檔</text>
+  <text class="n m" x="312" y="481">按需讀取，不佔常駐空間</text>
+  <rect class="box" x="24" y="506" width="250" height="56" rx="8"/>
+  <text class="n" x="34" y="539">一定要發生</text>
+  <path class="ln" d="M274.0,534.0 L300.0,534.0" marker-end="url(#a)"/>
+  <rect class="acc" x="302" y="506" width="314" height="56" rx="8"/>
+  <text class="n b" x="312" y="530">hook 或權限設定</text>
+  <text class="n m" x="312" y="547">prompt 與 skill 都只是請求</text>
+  <text class="s" x="320" y="596" text-anchor="middle">依設計整理的建議；沒有實測，實際取捨依風險與維護成本而定</text>
+</svg>
