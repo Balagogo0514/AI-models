@@ -1,7 +1,7 @@
 # AI Agent：運作模式、記憶規劃、Skill 與 MCP／RAG／Subagent／Hook／Plugin／CLAUDE.md／Memory／Workflow／Command／Rule／Settings／Tool／Prompt／Agent／Model／Context／Instruction
 
 > 資料日期：2026-12-06（第 1 到 53 節）；2026-12-07（第 54 到 58 節）；2026-12-10（第 59 到 63 節）；2026-12-16（第 64 到 73 節）；2026-12-17（第 74 到 103 節）  
-> 範圍：LLM agent 的十九個設計面向：第 1 到 10 節運作模式、第 11 到 17 節記憶規劃，以及第 18 到 103 節 Skill 與 17 個機制的差異（每組多為五節：一句話差異、運作方式與逐項比較、怎麼選與搭配、風險、與前面章節的關係）；各面向的節次見下方「範圍與節次」。不是產品清單，產品與平行工作方式見 [Claude-Agent](Claude-Agent.md)；也**不是**硬體記憶體（GPU／RAM）的容量估算，那部分見 [Enterprise-AI-Integration](Enterprise-AI-Integration.md) §7.5 與 [Transformer-Attention](Transformer-Attention.md)。  
+> 不涵蓋：產品與平行工作方式見 [Claude-Agent](Claude-Agent.md)；硬體記憶體（GPU／RAM）的容量估算見 [Enterprise-AI-Integration](Enterprise-AI-Integration.md) §7.5 與 [Transformer-Attention](Transformer-Attention.md)。  
 > 讀法：**【論文】** 取自論文的搜尋結果摘要（**我沒有開啟論文全文**）；**【官方】** 取自 Anthropic、MCP 規格網站或 OpenAI 官方文件的搜尋結果摘錄（**沒有開啟完整頁面**；Claude Code 的 workflows、skills、commands、memory、plugins-reference、settings、permissions、tools-reference、tool use 概覽、cli-reference、memory、how Claude Code works、Agent SDK、兩篇 Anthropic 工程部落格、skill 撰寫最佳實務、model-config、sub-agents、context window、costs 與 output styles 頁面例外，見第 104.10、104.11、104.12、104.13、104.14、104.15、104.16、104.17、104.18、104.19 節），或 claude-api 技能文件；**【第三方】** 取自 OWASP、Snyk、BeyondTrust、Palo Alto Networks、PromptArmor、Red Hat 與部落格等非廠商文章的搜尋結果摘要（**沒有開啟全文**）；**【本庫】** 取自本庫已整理的文件；**【實測】** 是在本庫工作區真的跑過的指令與輸出（只有第 2.2 節的例子）；**【整理】** 是我的歸納與比較；**【建議】** 是我的設計建議，**沒有實測**；**【推論】** 是我的類推；**【未驗證】** 是我憑記憶寫的，沒有查證。  
 > ⚠️ **限制**：本文是整理，不是實驗，沒有實測。各主題哪些官方頁面只讀到摘要、哪些沒查到、哪些是我的推論或設計建議，見第 104 節「驗證說明與限制」（依主題分為第 104.1 到 104.19 節）。官方產品功能與欄位變動快，請以現行官方頁面為準；論文數字是當時模型與基準的結果，不能直接搬到現在的模型；「所有模式」做不到，運作模式只收常被命名的。  
 
