@@ -3456,6 +3456,7 @@ Codex 的設定核心是 `config.toml`；【本庫】[CodeX-CLI](CodeX-CLI.md) �
 
 - 「The budget scales at 1% of the model's context window.」
 - 超出時：「Claude Code drops descriptions starting with the skills you invoke least, so the skills you use most keep their full text.」並在 debug log 寫警告（用 `--debug` 看）。
+- **只丟描述，名稱一定還在清單裡**（逐字）：「The listing always contains every skill name, but if you have many skills, Claude Code drops some descriptions to fit the listing's character budget, which removes the keywords Claude needs to match your request.」所以被丟的是描述，不是整個 skill。**被丟描述的 skill 還能不能用 `/名稱` 叫用，或由 Claude 靠名稱挑中，官方沒有明說**（【未驗證】）；【推論】你自己 `/名稱` 叫用應該仍可（`disable-model-invocation: true` 的 skill 同樣是描述不在 context、叫用時才載入），Claude 則只剩名稱可以比對。越少叫用越先被丟描述，也就越難被挑中，可能形成惡性循環（【推論】）。
 - **每個描述的上限**：`description` 與 `when_to_use` 合計「is truncated at 1,536 characters in the skill listing to reduce context usage」；可用 `skillListingMaxDescChars` 調整。
 - **調整預算**：`skillListingBudgetFraction`（如 `0.02` 是 2%）或環境變數 `SLASH_COMMAND_TOOL_CHAR_BUDGET`（固定字元數）；頁面沒有給後者的預設值。
 - **`/context`**：「The Skills row in `/context` reports the size of the listing after the budget is applied, so it matches what the model receives.」
@@ -3463,6 +3464,7 @@ Codex 的設定核心是 `config.toml`；【本庫】[CodeX-CLI](CodeX-CLI.md) �
 **② 控制描述要不要進 context**
 
 - `skillOverrides`：`"on"`（名稱與描述）、`"name-only"`（只有名稱）、`"user-invocable-only"` 與 `"off"`（隱藏）；沒列的視為 `"on"`。
+- **從 marketplace 安裝的 plugin 的 skill 不受 `skillOverrides` 影響**，要用 `/plugin` 管理（官方逐字）。要主動讓低優先的 skill 只佔名稱、不佔描述的預算，可以設 `"name-only"`；這比讓系統自己挑哪些描述被丟更可控（【建議】）。
 - `disable-model-invocation: true`：「This removes the skill from Claude's context entirely.」，描述不在 context，叫用時才載入完整內容。
 
 **③ 本文的生命週期**
