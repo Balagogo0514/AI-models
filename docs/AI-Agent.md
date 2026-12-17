@@ -1,27 +1,34 @@
 # AI Agent：運作模式、記憶規劃、Skill 與 MCP／RAG／Subagent／Hook／Plugin／CLAUDE.md／Memory／Workflow／Command／Rule／Settings／Tool／Prompt／Agent／Model／Context／Instruction
 
 > 資料日期：2026-12-06（第 1 到 53 節）；2026-12-07（第 54 到 58 節）；2026-12-10（第 59 到 63 節）；2026-12-16（第 64 到 73 節）；2026-12-17（第 74 到 103 節）  
-> 範圍：LLM agent 的十九個設計面向。**第 1 到 10 節：運作模式**，推理與行動怎麼組合：ReAct 與它的前後左右，包含推理強化、先規劃、反思與修正、搜尋、程式碼當行動，以及系統層的工作流程、多 agent 與圖。**第 11 到 17 節：記憶規劃**，要記什麼、放在哪一層、怎麼寫入與取用、怎麼更新與遺忘、風險。**第 18 到 23 節：Skill 與 MCP**，兩者的差異、運作方式、怎麼選與搭配、風險。**第 24 到 28 節：RAG 與 Skill**，兩者的差異、比較、怎麼選與搭配、風險，以及 RAG、Skill、MCP 放在一起看。**第 29 到 33 節：Skill 與 Subagent**，兩者的差異、運作方式、比較、怎麼選與搭配、風險，以及 RAG、Skill、MCP、Subagent 四者放在一起看。**第 34 到 38 節：Skill 與 Hook**，兩者的差異（建議與強制）、運作方式、比較、怎麼選與搭配、風險，以及五者放在一起看。**第 39 到 43 節：Skill 與 Plugin**，兩者的差異（內容與容器）、運作方式、比較、怎麼選與搭配、風險，以及六者放在一起看。**第 44 到 48 節：Skill 與 CLAUDE.md**，兩者的差異（常駐與按需）、載入時機與壓縮後的行為、比較、怎麼選與拆分、風險，以及七者依「何時進 context」放在一起看。**第 49 到 53 節：Skill 與 Memory**，兩者的差異（做法與記得什麼）、auto memory 與 memory tool 怎麼運作、比較、怎麼選與搭配（記憶畢業成 skill）、風險，以及八者依「誰寫、何時進 context」放在一起看。**第 54 到 58 節：Skill 與 Workflow**，兩者的差異（指示與控制流）、Claude Code 的 Dynamic Workflow 怎麼運作、比較、怎麼選（什麼時候一份 skill 不夠）與搭配、風險，以及九者依「誰決定下一步、何時進 context」放在一起看；通用的 workflow 只簡述。**第 59 到 63 節：Skill 與 Command**，兩者的差異（自訂指令已併入 skill，單檔與目錄）、`commands/*.md` 怎麼運作、`/` 後面的幾種東西（內建指令、skill、workflow、其他來源）、怎麼選與搬家、風險，以及 Command 在總表裡放哪；內建指令與 Codex 的 custom prompts 只簡述。**第 64 到 68 節：Skill 與 Rule**，兩者的差異（規定與做法；`.claude/rules/` 的位置、`paths:` 與載入時機）、比較、怎麼選與搭配（含多人分工）、風險，以及 Rule 與 CLAUDE.md、Skill、Hook 放在一起看；Cursor 的 rules 與 Codex 只簡述。**第 69 到 73 節：Skill 與 Settings**，兩者的差異（給程式的設定與給模型的做法；誰讀、能不能強制）、`settings.json` 的層級與合併、permissions 的評估順序、Settings 怎麼管 Skill、比較、怎麼選與搭配、風險，以及 Settings 放在哪一類；Codex 的 `config.toml` 只引用本庫簡述。**第 74 到 78 節：Skill 與 Tool**，兩者的差異（能做的事與做法；載入 skill 本身是一次 `Skill` 工具呼叫）、API 層的工具呼叫與 Claude Code 的內建工具、`allowed-tools` 是預先放行不是限制、比較、怎麼選與搭配、風險，以及 Tool 放在哪一類；MCP 工具與其他產品只簡述。**第 79 到 83 節：Skill 與 Prompt**，兩者的差異（一次性的需求、基礎指示與可重用的做法）、Claude Code 的 system prompt 旗標（附加與取代）、CLAUDE.md 與 skill 本文怎麼進對話、比較、怎麼選與搭配（把反覆貼的 prompt 變成 skill）、風險，以及 Prompt 放在哪一類；提示詞工程技巧與其他產品不涵蓋。**第 84 到 88 節：Skill 與 Agent**，兩者的差異（整個迴圈與它讀的做法）、Claude Code 與 Agent SDK 的迴圈怎麼運作、Skill 怎麼接上 Agent、比較、怎麼選（先決定要不要 agent，再決定一個 agent 掛很多 skill 或拆成專門 agent）、風險，以及 Agent 放在哪一層；Subagent 與其他產品只簡述或引用。**第 89 到 93 節：Skill 與 Model**，兩者的差異（決定做得到多好與決定做法對不對；skill 是模型的外掛，效果取決於底下的模型）、Claude Code 怎麼選模型與 skill、subagent 的模型欄位、Skill 要寫多細（依模型與任務脆弱度）、比較、怎麼選與搭配、風險，以及 Model 放在哪一層；模型規格與價格不涵蓋，見 [Claude-Model](Claude-Model.md)。**第 94 到 98 節：Skill 與 Context**，兩者的差異（工作空間與少放的設計）、一個 skill 在 context 裡的一生（描述清單的預算、本文留在對話、壓縮後保留多少）、怎麼控制成本、比較、風險，以及 Context 放在哪一層；底層的注意力機制與 context 的組成不涵蓋，見 [Transformer-Attention](Transformer-Attention.md) 與 [Claude-Context](Claude-Context.md)。**第 99 到 103 節：Skill 與 Instruction**，把「所有給模型的指示」放在一張總表裡看：system prompt、output style、CLAUDE.md、Rule、你的 prompt、Skill、Subagent 定義各自誰寫、何時進 context、放在哪一層；官方 output styles 頁面的選擇表、output style 與 subagent 定義怎麼運作、怎麼選、風險，以及所有指示依「誰保證、何時進來」放在一起看；提示詞撰寫技巧不涵蓋。不是產品清單，產品與平行工作方式見 [Claude-Agent](Claude-Agent.md)；也**不是**硬體記憶體（GPU／RAM）的容量估算，那部分見 [Enterprise-AI-Integration](Enterprise-AI-Integration.md) §7.5 與 [Transformer-Attention](Transformer-Attention.md)。  
+> 範圍：LLM agent 的十九個設計面向：第 1 到 10 節運作模式、第 11 到 17 節記憶規劃，以及第 18 到 103 節 Skill 與 17 個機制的差異（每組多為五節：一句話差異、運作方式與逐項比較、怎麼選與搭配、風險、與前面章節的關係）；各面向的節次見下方「範圍與節次」。不是產品清單，產品與平行工作方式見 [Claude-Agent](Claude-Agent.md)；也**不是**硬體記憶體（GPU／RAM）的容量估算，那部分見 [Enterprise-AI-Integration](Enterprise-AI-Integration.md) §7.5 與 [Transformer-Attention](Transformer-Attention.md)。  
 > 讀法：**【論文】** 取自論文的搜尋結果摘要（**我沒有開啟論文全文**）；**【官方】** 取自 Anthropic、MCP 規格網站或 OpenAI 官方文件的搜尋結果摘錄（**沒有開啟完整頁面**；Claude Code 的 workflows、skills、commands、memory、plugins-reference、settings、permissions、tools-reference、tool use 概覽、cli-reference、memory、how Claude Code works、Agent SDK、兩篇 Anthropic 工程部落格、skill 撰寫最佳實務、model-config、sub-agents、context window、costs 與 output styles 頁面例外，見第 104.10、104.11、104.12、104.13、104.14、104.15、104.16、104.17、104.18、104.19 節），或 claude-api 技能文件；**【第三方】** 取自 OWASP、Snyk、BeyondTrust、Palo Alto Networks、PromptArmor、Red Hat 與部落格等非廠商文章的搜尋結果摘要（**沒有開啟全文**）；**【本庫】** 取自本庫已整理的文件；**【實測】** 是在本庫工作區真的跑過的指令與輸出（只有第 2.2 節的例子）；**【整理】** 是我的歸納與比較；**【建議】** 是我的設計建議，**沒有實測**；**【推論】** 是我的類推；**【未驗證】** 是我憑記憶寫的，沒有查證。  
-> ⚠️ **運作模式部分**：「所有模式」做不到，這裡收的是文獻與實務上常被命名的模式，不保證完整；**各模式沒有跨模式的實測比較**，論文數字都是**當時模型與基準**的結果，不能直接搬到現在的模型。  
-> ⚠️ **記憶規劃部分**：沒有跑過任何記憶系統的實驗，規劃步驟、決策圖與風險對策都是依文獻與本庫已有內容整理的設計建議；產品功能（memory tool、context editing、compaction）變動快，名稱、beta 標頭與是否正式推出請以[官方文件](https://platform.claude.com/docs)為準，我查到的資料之間**有不一致**（見第 104.2 節）。  
-> ⚠️ **Skill 與 MCP 部分**：這兩者的功能、欄位、規格版本變動很快；我只讀到官方文件與第三方文章的搜尋摘要，沒有開啟完整頁面，也沒有實際建一個 MCP server 或 skill 來測。比較表與選擇圖是整理與建議，不是實測。  
-> ⚠️ **RAG 與 Skill 部分**：只讀到 RAG 原論文、Anthropic contextual retrieval、PoisonedRAG 與 agentic search 相關文章的搜尋摘要，沒有開啟全文；agentic search 的說法多來自部落格，沒有官方頁面確認。比較表與選擇圖是整理與建議，沒有實測。  
-> ⚠️ **Skill 與 Subagent 部分**：Claude Code 的 subagent 細節主要取自本庫 Claude-Context、Claude-Agent、Claude-Plugin-Internal 已整理的內容（標 ✅ 的是官方文件在當時的內容）；官方頁面與 Anthropic 多 agent 研究文章只讀到搜尋摘要，沒有開啟完整頁面；我沒有實際建立或比較 subagent 與 skill。比較表與選擇圖是整理與建議，沒有實測。  
-> ⚠️ **Skill 與 Hook 部分**：Hook 的事件、類型、exit code 與設定主要取自本庫 Claude-Code-CLI 十七（該文件標明哪些事件的可阻擋性未驗證）與 Claude-Context 已整理的內容；官方 hooks 文件與 Agent SDK hooks 只讀到搜尋摘要，沒有開啟完整頁面；安全面的說法多來自第三方文章與二手報導，未核對漏洞細節；我沒有實際寫或測試過 hook。比較表與選擇圖是整理與建議，沒有實測。  
-> ⚠️ **Skill 與 Plugin 部分**：Plugin 的結構、命名空間、manifest、發佈與強制啟用主要取自本庫 Claude-Plugin-Internal、Claude-Context、Claude-Code-Skills 已整理的內容（標 ✅ 的是官方文件在當時的內容）；官方 plugins 概覽與安全說明只讀到搜尋摘要，沒有開啟完整頁面；安全面的案例來自第三方研究與二手報導，未核對原文；我沒有實際建立或安裝過 plugin。比較表與選擇圖是整理與建議，沒有實測。  
-> ⚠️ **Skill 與 CLAUDE.md 部分**：載入時機、位置、`paths:`、壓縮後行為與 AGENTS.md 的規則主要取自本庫 Claude-Context、Claude-Code-Skills 已整理的內容（標 ✅ 的是官方文件在當時的內容）；官方 memory 頁面只讀到搜尋摘要，沒有開啟完整頁面；第三方部落格的說法互有出入，未核對；我沒有量測過 CLAUDE.md 長度或位置對遵守程度的影響。比較表與選擇圖是整理與建議，沒有實測。  
-> ⚠️ **Skill 與 Memory 部分**：auto memory 的位置、載入、開關與壓縮後行為主要取自本庫 Claude-Context 已整理的內容（標 ✅ 的是官方文件在當時的內容）；API memory tool 與官方 memory 頁面只讀到搜尋摘要，沒有開啟完整頁面，且各頁面對狀態與操作的寫法有出入；我沒有找到官方對「放 memory 還是放 skill」的選擇規則，判斷與「記憶畢業成 skill」的流程是我的設計建議，沒有實測。  
-> ⚠️ **Skill 與 Workflow 部分**：Claude Code Dynamic Workflow 的定義、啟動方式、確認提示、並行與總量上限、儲存位置與失敗恢復，取自官方 workflows 頁面（本次有開啟，但是經抓取工具摘要，不是逐字核對）與本庫已整理的內容；沒有執行過任何 workflow，也沒有比較 skill 與 workflow 的實際結果；狀態（beta 或正式）、worktree 隔離與 hook 是否對 workflow 內的 agent 觸發，我沒有查到，標為【未驗證】。通用 workflow 與 n8n、LangGraph 只簡述。比較表與選擇圖是我的歸納與建議。  
-> ⚠️ **Skill 與 Command 部分**：「自訂指令已併入 skill」「較舊的格式仍有效」「新做請用 skill」「frontmatter 相同，除了 name 與 paths」取自官方 skills 頁面的逐字部分；frontmatter 表、參數、shell 注入、優先序表與 context 預算只讀到抓取工具的摘要，不是逐字核對。沒有建立或搬移過任何 command 或 skill。第三方文章說 `commands/` 在某版本棄用，與官方頁面不符，我沒有解決，標為【未驗證】；個人層級位置、單檔 command 在 plugin 的命名空間、MCP 提示的命名也沒有核對。Codex 的 custom prompts 只來自搜尋摘要（官方頁面連不上）。搬家步驟與選擇圖是我的歸納與建議。
-> ⚠️ **Skill 與 Rule 部分**：Claude Code `.claude/rules/` 的位置、`paths:` 寫法、載入時機、優先序與 `claudeMdExcludes` 取自官方 memory 頁面（本次有開啟，約 72% 逐字，其餘為摘要）；壓縮後的行為、大小上限與 `InstructionsLoaded` 只讀到摘要；我沒有建立或測試過任何 rule 檔。rule 檔是否支援 `@` 匯入、是否列在 `/context`、Skill 的 `paths` 載入時機與 plugin 能否帶 rules，我沒有查到。Cursor 的 rules 沒有查證。比較表與選擇圖是整理與建議，沒有實測。  
-> ⚠️ **Skill 與 Settings 部分**：Claude Code `settings.json` 的檔案位置、層級與優先序、清單合併、嚴格 JSON 取自官方 settings 頁面（本次完整逐字讀到）；permissions 的評估順序與「由程式執行」取自官方 permissions 頁面（約 82% 逐字，其餘為摘要）；與 skill、記憶、hook 有關的鍵只讀到 settings-reference 索引表的一句話，細節沒有讀到；`Skill(name)` 權限規則的寫法沒有驗證。我沒有建立或測試過任何設定檔。Codex 的 `config.toml` 只引用本庫，官方頁面連不上，優先序與 skill 啟用鍵沒有查證。比較表與選擇圖是整理與建議，沒有實測。  
-> ⚠️ **Skill 與 Tool 部分**：API 層工具呼叫的說法取自官方 tool use 概覽（完整讀到）；Claude Code 內建工具、`ToolName(specifier)` 規則格式與 subagent 工具解析取自官方 tools-reference（前約 4 萬字元逐字，其餘為摘要）；`allowed-tools` 的語意與「MCP skill 忽略這些欄位」取自 skills 頁面，前者為摘要；我沒有定義過工具或觀察過 `Skill` 工具的實際請求。MCP 工具的命名與載入細節、`Skill` 工具的載入機制沒有查到；Codex 等其他產品沒有查證。比較表與選擇圖是整理與建議，沒有實測。  
-> ⚠️ **Skill 與 Prompt 部分**：system prompt 旗標、取代與附加的後果、預設只建一次、CLAUDE.md 以 user message 傳送取自官方 cli-reference 與 memory 頁面（完整逐字）；skill 本文進對話與壓縮後重新附上取自 skills 頁面（前約 8 萬字元逐字）；API 層與角色提示取自 Prompting best practices（前約 4 萬字元逐字）。skill 本文的訊息角色、用 `--system-prompt` 取代時 CLAUDE.md 是否載入，官方沒有說明；我沒有實際用過這些旗標。提示詞工程技巧不涵蓋，Codex 等其他產品沒有查證。比較表與選擇圖是整理與建議，沒有實測。  
-> ⚠️ **Skill 與 Agent 部分**：迴圈、回合、結束條件與上限取自官方 how Claude Code works 與 Agent SDK 的 agent-loop 頁面（完整讀到）；Skill 在 SDK 的載入方式取自 Agent SDK skills 頁面（完整讀到）；agent 與 workflow 的定義、skill 與 agent 的關係取自兩篇 Anthropic 工程部落格（完整讀到，通則性文章，2024-12 與 2025-10）。Agent SDK 我沒有實際跑過；skill 描述放在哪一層，部落格與 Claude Code 文件的說法不一致，我不斷言；Codex、LangGraph、n8n 等沒有查證。比較表與選擇圖是整理與建議，沒有實測。  
-> ⚠️ **Skill 與 Model 部分**：skill 要在每個會用的模型上測、簡潔、自由度、500 行取自官方 skill 撰寫最佳實務（完整逐字）；別名、設定模型的優先序、`availableModels` 取自 model-config 頁面（前約 4 萬字元逐字）；subagent 的 `model` 欄位與順序取自 sub-agents 頁面（逐字部分）；skill 的 `model` 與 `effort` 欄位、effort 等級只讀到摘要，是否只影響「該回合」沒有逐字確認。我沒有在不同模型上比較過 skill；模型規格與價格不涵蓋，別名對應會隨版本改變；Codex 等沒有查證。比較表與選擇圖是整理與建議，沒有實測。  
-> ⚠️ **Skill 與 Context 部分**：描述清單預算（context window 的 1%）、每個描述 1,536 字元、本文生命週期與壓縮後 5,000／25,000 的上限取自官方 skills 頁面（兩段逐字讀完）；壓縮後什麼留下取自官方 context window 頁面（完整逐字）；成本與控制方式取自官方 costs 頁面（完整逐字）；context 的定義與「有限資源」取自 Anthropic 部落格（非預先核准來源，通則性文章）。我沒有量測實際的 token 數；`SLASH_COMMAND_TOOL_CHAR_BUDGET` 的預設值沒有查到；context window 頁面的 token 數是示意範例；Codex 等沒有查證。比較表與控制表是整理與建議，沒有實測。  
-> ⚠️ **Skill 與 Instruction 部分**：各種指示的選擇表、output style 的運作取自官方 output styles 頁面（完整逐字）；CLAUDE.md 是 context 而非強制設定取自官方 memory 頁面（前約 4 萬字元逐字）；subagent 定義本文是它的 system prompt 與預載 skill 取自官方 sub-agents 頁面（前約 4 萬字元逐字，subagent 收到哪些內容的完整清單為摘要）。官方沒有說模型怎麼在各層指示之間權衡；「Instruction」是我的整理用泛稱，官方不是這樣分類；Codex 與 Cursor 等沒有查證。比較表與選擇圖是整理與建議，沒有實測。  
+> ⚠️ **限制**：本文是整理，不是實驗，沒有實測。各主題哪些官方頁面只讀到摘要、哪些沒查到、哪些是我的推論或設計建議，見第 104 節「驗證說明與限制」（依主題分為第 104.1 到 104.19 節）。官方產品功能與欄位變動快，請以現行官方頁面為準；論文數字是當時模型與基準的結果，不能直接搬到現在的模型；「所有模式」做不到，運作模式只收常被命名的。  
+
+## 範圍與節次
+
+| 面向 | 節次 | 比較的重點 |
+|---|---|---|
+| 運作模式 | 第 1 到 10 節 | ReAct 與相關模式：推理強化、先規劃、反思、搜尋、程式碼當行動、工作流程、多 agent 與圖 |
+| 記憶規劃 | 第 11 到 17 節 | 要記什麼、放在哪一層、怎麼寫入與取用、更新與遺忘、風險 |
+| Skill 與 MCP | 第 18 到 23 節 | 「怎麼做」與「能做什麼」 |
+| Skill 與 RAG | 第 24 到 28 節 | 教怎麼做與取回知識 |
+| Skill 與 Subagent | 第 29 到 33 節 | 同一個 context 與獨立 context |
+| Skill 與 Hook | 第 34 到 38 節 | 建議與強制 |
+| Skill 與 Plugin | 第 39 到 43 節 | 內容與容器 |
+| Skill 與 CLAUDE.md | 第 44 到 48 節 | 常駐與按需 |
+| Skill 與 Memory | 第 49 到 53 節 | 做法與記得什麼 |
+| Skill 與 Workflow | 第 54 到 58 節 | 指示與控制流 |
+| Skill 與 Command | 第 59 到 63 節 | 自訂指令已併入 skill；`/` 後面的幾種東西 |
+| Skill 與 Rule | 第 64 到 68 節 | 規定與做法 |
+| Skill 與 Settings | 第 69 到 73 節 | 給程式的設定與給模型的做法 |
+| Skill 與 Tool | 第 74 到 78 節 | 能做的事與做法 |
+| Skill 與 Prompt | 第 79 到 83 節 | 一次性的需求、基礎指示與可重用的做法 |
+| Skill 與 Agent | 第 84 到 88 節 | 整個迴圈與它讀的做法 |
+| Skill 與 Model | 第 89 到 93 節 | 決定做得到多好與決定做法對不對 |
+| Skill 與 Context | 第 94 到 98 節 | 工作空間與少放的設計；skill 的成本與生命週期 |
+| Skill 與 Instruction | 第 99 到 103 節 | 所有給模型的指示放在一起看 |
+| 驗證說明與限制、參考 | 第 104、105 節 | 各主題的資料來源與沒查到的地方 |
 
 ## 先看結論
 
