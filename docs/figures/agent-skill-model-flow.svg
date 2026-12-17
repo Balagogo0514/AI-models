@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 620" role="img" aria-labelledby="t d">
+  <title id="t">一個回合用哪個模型</title>
+  <desc id="d">依官方 model-config 與 sub-agents 頁面整理。第一，session 的模型，優先序由高到低：session 中用 model 指令切換、啟動時的 model 旗標、ANTHROPIC_MODEL 環境變數、設定檔的 model 欄位、ANTHROPIC_DEFAULT_MODEL。第二，skill 的 model 欄位：摘要說它是你用斜線名稱叫用時那一個回合的模型，可以是 model 的值或 inherit；Claude 自己叫用 skill 時，session 保持原本的模型；如果被管理員的 availableModels 擋下，就忽略覆寫，用 session 的模型；來自 MCP 的 skill 會忽略這個欄位。第三，skill 設 context 為 fork 時，model 欄位是被分出去的 subagent 的模型。第四，subagent 的模型順序：叫用時的 model 參數、定義裡的 model 欄位含 inherit、CLAUDE_CODE_SUBAGENT_MODEL 環境變數、主對話的模型。這是整理，沒有實測。</desc>
+  <style>
+    svg { --bg:#ffffff; --fg:#1c2330; --muted:#5b6678; --line:#c9cfda; --accent:#2f5fd0; --warn:#b4531a; --good:#1f7a4d; }
+    @media (prefers-color-scheme: dark) {
+      svg { --bg:#161b22; --fg:#e6e9ef; --muted:#9aa4b5; --line:#39414f; --accent:#8fb0ff; --warn:#e5a06a; --good:#5cc796; }
+    }
+    text { font-family: "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif; fill: var(--fg); font-size: 12.5px; }
+    .m { fill: var(--muted); }
+    .s { fill: var(--muted); font-size: 11px; }
+    .n { font-size: 11.5px; }
+    .b { font-weight: 700; }
+    .t { font-size: 15px; font-weight: 700; }
+    .mono { font-variant-ligatures: none; font-family: "JetBrains Mono",ui-monospace,"SF Mono",Consolas,monospace; font-size: 11.5px; }
+    .frame { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+    .box { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+    .acc { fill: var(--accent); fill-opacity: .12; stroke: var(--accent); stroke-width: 1.2; }
+    .bad { fill: var(--warn); fill-opacity: .12; stroke: var(--warn); stroke-width: 1.2; }
+    .good { fill: var(--good); fill-opacity: .12; stroke: var(--good); stroke-width: 1.2; }
+    .zone { fill: var(--accent); fill-opacity: .05; stroke: var(--line); stroke-width: 1.2; stroke-dasharray: 5 4; }
+    .dash { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 5 4; }
+    .hd { fill: var(--accent); fill-opacity: .14; }
+    .ln { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+    .ar { fill: var(--muted); }
+    .rule { stroke: var(--line); stroke-width: 1; }
+    .dotf { fill: var(--accent); } .dote { fill: none; stroke: var(--muted); stroke-width: 1.3; }
+  </style>
+  <defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="ar" d="M0,0 L8,4 L0,8 z"/></marker></defs>
+  <rect class="frame" x="0.6" y="0.6" width="638.8" height="618.8" rx="12"/>
+  <text class="t" x="320" y="28" text-anchor="middle">一個回合用哪個模型</text>
+  <rect class="acc" x="24" y="44" width="592" height="112" rx="8"/>
+  <text class="n b" x="34" y="80.0">① session 的模型（優先序由高到低，官方逐字）</text>
+  <text class="n" x="34" y="96.0">/model（session 中）→ --model（啟動）→ ANTHROPIC_MODEL</text>
+  <text class="n" x="34" y="112.0">→ 設定檔的 model 欄位 → ANTHROPIC_DEFAULT_MODEL</text>
+  <text class="n" x="34" y="128.0">--model 與 ANTHROPIC_MODEL 只管那一個 session</text>
+  <path class="ln" d="M320.0,156.0 L320.0,170.0" marker-end="url(#a)"/>
+  <rect class="good" x="24" y="170" width="592" height="126" rx="8"/>
+  <text class="n b" x="34" y="205.0">② skill 的 model 欄位（官方摘要，不是逐字）</text>
+  <text class="n" x="34" y="221.0">你 /名稱 叫用的那一個回合；值是 /model 的值或 inherit</text>
+  <text class="n" x="34" y="237.0">Claude 自己叫用 skill 時，session 保持原模型</text>
+  <text class="n" x="34" y="253.0">被 availableModels 擋下：忽略覆寫，用 session 的模型（逐字）</text>
+  <text class="n" x="34" y="269.0">來自 MCP 的 skill 會忽略這個欄位（摘要）</text>
+  <path class="ln" d="M320.0,296.0 L320.0,310.0" marker-end="url(#a)"/>
+  <rect class="box" x="24" y="310" width="592" height="62" rx="8"/>
+  <text class="n b" x="34" y="329.0">③ context: fork 的 skill</text>
+  <text class="n" x="34" y="345.0">model 欄位變成被分出去的 subagent 的模型（摘要）</text>
+  <text class="n" x="34" y="361.0">subagent 看不到你的對話歷史（摘要）</text>
+  <path class="ln" d="M320.0,372.0 L320.0,386.0" marker-end="url(#a)"/>
+  <rect class="box" x="24" y="386" width="592" height="126" rx="8"/>
+  <text class="n b" x="34" y="421.0">④ subagent 的模型順序（官方逐字，取第一個有設的）</text>
+  <text class="n" x="34" y="437.0">1. 叫用時的 model 參數（Claude 啟動 subagent 時可傳）</text>
+  <text class="n" x="34" y="453.0">2. subagent 定義裡的 model 欄位（含 inherit）</text>
+  <text class="n" x="34" y="469.0">3. 環境變數 CLAUDE_CODE_SUBAGENT_MODEL</text>
+  <text class="n" x="34" y="485.0">4. 主對話的模型（巢狀 subagent 則是啟動它的 subagent 的模型）</text>
+  <rect class="bad" x="12" y="526" width="616" height="56" rx="10"/>
+  <text class="n" x="26" y="550">沒設的 subagent 預設與啟動它的對話同一個模型（逐字）；</text>
+  <text class="n m" x="26" y="570">要全部固定成一個模型：CLAUDE_CODE_SUBAGENT_MODEL 加 _FORCE=1</text>
+  <text class="s" x="320" y="606" text-anchor="middle">依官方 model-config 與 sub-agents 頁面整理（部分為摘要）；沒有實測</text>
+</svg>
