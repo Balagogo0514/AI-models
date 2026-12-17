@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" role="img" aria-labelledby="t d">
+  <title id="t">各種指示放在哪裡</title>
+  <desc id="d">依官方頁面整理各種指示的位置。第一，system prompt 層：Claude Code 預設的基礎指示，加上 append-system-prompt 附加的文字，以及啟用的 output style，官方說 output style 的指示每次請求都會送；自訂的 output style 預設不含內建的軟體工程指示，除非設 keep-coding-instructions。第二，user message：CLAUDE.md 等專案指示，官方逐字說以 user message 傳在 system prompt 之後。第三，對話：你的 prompt、被叫用的 skill 本文，以單一訊息進入，訊息角色官方沒有說明，以及工具結果。第四，subagent：定義檔的本文就是它的 system prompt，另外收到環境資訊、委派提示，以及 CLAUDE.md，內建的 Explore 與 Plan 例外，skills 欄位列出的 skill 會注入全文，看不到主對話的歷史。第五，在 context 外：settings 與 hook 由程式執行，可以保證。這是整理，沒有實測。</desc>
+  <style>
+    svg { --bg:#ffffff; --fg:#1c2330; --muted:#5b6678; --line:#c9cfda; --accent:#2f5fd0; --warn:#b4531a; --good:#1f7a4d; }
+    @media (prefers-color-scheme: dark) {
+      svg { --bg:#161b22; --fg:#e6e9ef; --muted:#9aa4b5; --line:#39414f; --accent:#8fb0ff; --warn:#e5a06a; --good:#5cc796; }
+    }
+    text { font-family: "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif; fill: var(--fg); font-size: 12.5px; }
+    .m { fill: var(--muted); }
+    .s { fill: var(--muted); font-size: 11px; }
+    .n { font-size: 11.5px; }
+    .b { font-weight: 700; }
+    .t { font-size: 15px; font-weight: 700; }
+    .mono { font-variant-ligatures: none; font-family: "JetBrains Mono",ui-monospace,"SF Mono",Consolas,monospace; font-size: 11.5px; }
+    .frame { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+    .box { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+    .acc { fill: var(--accent); fill-opacity: .12; stroke: var(--accent); stroke-width: 1.2; }
+    .bad { fill: var(--warn); fill-opacity: .12; stroke: var(--warn); stroke-width: 1.2; }
+    .good { fill: var(--good); fill-opacity: .12; stroke: var(--good); stroke-width: 1.2; }
+    .zone { fill: var(--accent); fill-opacity: .05; stroke: var(--line); stroke-width: 1.2; stroke-dasharray: 5 4; }
+    .dash { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 5 4; }
+    .hd { fill: var(--accent); fill-opacity: .14; }
+    .ln { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+    .ar { fill: var(--muted); }
+    .rule { stroke: var(--line); stroke-width: 1; }
+    .dotf { fill: var(--accent); } .dote { fill: none; stroke: var(--muted); stroke-width: 1.3; }
+  </style>
+  <defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="ar" d="M0,0 L8,4 L0,8 z"/></marker></defs>
+  <rect class="frame" x="0.6" y="0.6" width="638.8" height="638.8" rx="12"/>
+  <text class="t" x="320" y="28" text-anchor="middle">各種指示放在哪裡</text>
+  <rect class="acc" x="24" y="44" width="592" height="96" rx="8"/>
+  <text class="n b" x="34" y="72.0">① system prompt 層</text>
+  <text class="n" x="34" y="88.0">Claude Code 預設（不公開）＋ --append-system-prompt ＋ output style</text>
+  <text class="n" x="34" y="104.0">output style 的指示每次請求都送；自訂的預設不含內建軟體工程指示</text>
+  <text class="n" x="34" y="120.0">（除非 keep-coding-instructions: true）</text>
+  <path class="ln" d="M320.0,140.0 L320.0,154.0" marker-end="url(#a)"/>
+  <rect class="box" x="24" y="154" width="592" height="62" rx="8"/>
+  <text class="n b" x="34" y="173.0">② user message：專案指示</text>
+  <text class="n" x="34" y="189.0">CLAUDE.md 等，傳在 system prompt 之後</text>
+  <text class="n" x="34" y="205.0">不是 system prompt 的一部分（官方逐字）</text>
+  <path class="ln" d="M320.0,216.0 L320.0,230.0" marker-end="url(#a)"/>
+  <rect class="good" x="24" y="230" width="592" height="92" rx="8"/>
+  <text class="n b" x="34" y="264.0">③ 對話（每一輪累加）</text>
+  <text class="n" x="34" y="280.0">你的 prompt；被叫用的 skill 本文（單一訊息，角色官方沒說）</text>
+  <text class="n" x="34" y="296.0">工具結果；有 paths 的 rule 碰到相符檔案時進來</text>
+  <path class="ln" d="M320.0,322.0 L320.0,336.0" marker-end="url(#a)"/>
+  <rect class="box" x="24" y="336" width="592" height="112" rx="8"/>
+  <text class="n b" x="34" y="364.0">④ subagent：獨立的一套</text>
+  <text class="n" x="34" y="380.0">定義檔的本文就是它的 system prompt（官方逐字）</text>
+  <text class="n" x="34" y="396.0">另外收到：環境資訊、委派提示、CLAUDE.md（Explore、Plan 例外）</text>
+  <text class="n" x="34" y="412.0">skills 欄位列出的 skill 注入全文；看不到主對話歷史</text>
+  <text class="n" x="34" y="428.0">output style 只影響主對話與 fork，其他 subagent 不受影響</text>
+  <rect class="bad" x="12" y="462" width="616" height="100" rx="10"/>
+  <text class="b" x="26" y="486">⑤ 在 context 外：settings 與 hook（程式執行，可以保證）</text>
+  <text class="n" x="26" y="508">①到④都是指示：官方說 CLAUDE.md 是 context，不是強制設定</text>
+  <text class="n" x="26" y="528">output style：「doesn&#x27;t guarantee that something always happens」</text>
+  <text class="n m" x="26" y="548">要保證：permissions、sandbox、PreToolUse hook</text>
+  <text class="s" x="320" y="592" text-anchor="middle">依官方 output styles、memory、sub-agents 頁面整理（部分為摘要）；沒有實測</text>
+</svg>
