@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" role="img" aria-labelledby="t d">
+  <title id="t">一個 Skill 在 context 裡的一生</title>
+  <desc id="d">一個 skill 在 context 裡的生命週期。第一，session 開始：skill 的名稱與描述組成清單進入 context；清單有預算，約為模型 context window 的百分之一；每個描述加 when_to_use 最多保留 1,536 字元；超過預算時，從最少叫用的 skill 開始丟掉描述，並在 debug 記錄警告。第二，叫用：本文以單一訊息進入對話；設了 disable-model-invocation 的 skill，描述不在 context，叫用時才載入。第三，之後的回合：本文留在 context，不重新讀檔，每一行都是持續成本；重複叫用內容相同只加一則簡短提示。第四，執行 compact：描述從目前的 skills 重建，需要 v2.1.304 以上；已叫用的本文重新附上，每個保留前 5,000 tokens，合計 25,000，從最近叫用的開始填，舊的可能整個被丟掉。第五，clear：開始新任務，舊的 context 清掉。這是整理，沒有實測。</desc>
+  <style>
+    svg { --bg:#ffffff; --fg:#1c2330; --muted:#5b6678; --line:#c9cfda; --accent:#2f5fd0; --warn:#b4531a; --good:#1f7a4d; }
+    @media (prefers-color-scheme: dark) {
+      svg { --bg:#161b22; --fg:#e6e9ef; --muted:#9aa4b5; --line:#39414f; --accent:#8fb0ff; --warn:#e5a06a; --good:#5cc796; }
+    }
+    text { font-family: "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif; fill: var(--fg); font-size: 12.5px; }
+    .m { fill: var(--muted); }
+    .s { fill: var(--muted); font-size: 11px; }
+    .n { font-size: 11.5px; }
+    .b { font-weight: 700; }
+    .t { font-size: 15px; font-weight: 700; }
+    .mono { font-variant-ligatures: none; font-family: "JetBrains Mono",ui-monospace,"SF Mono",Consolas,monospace; font-size: 11.5px; }
+    .frame { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+    .box { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+    .acc { fill: var(--accent); fill-opacity: .12; stroke: var(--accent); stroke-width: 1.2; }
+    .bad { fill: var(--warn); fill-opacity: .12; stroke: var(--warn); stroke-width: 1.2; }
+    .good { fill: var(--good); fill-opacity: .12; stroke: var(--good); stroke-width: 1.2; }
+    .zone { fill: var(--accent); fill-opacity: .05; stroke: var(--line); stroke-width: 1.2; stroke-dasharray: 5 4; }
+    .dash { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 5 4; }
+    .hd { fill: var(--accent); fill-opacity: .14; }
+    .ln { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+    .ar { fill: var(--muted); }
+    .rule { stroke: var(--line); stroke-width: 1; }
+    .dotf { fill: var(--accent); } .dote { fill: none; stroke: var(--muted); stroke-width: 1.3; }
+  </style>
+  <defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="ar" d="M0,0 L8,4 L0,8 z"/></marker></defs>
+  <rect class="frame" x="0.6" y="0.6" width="638.8" height="638.8" rx="12"/>
+  <text class="t" x="320" y="28" text-anchor="middle">一個 Skill 在 context 裡的一生</text>
+  <rect class="acc" x="24" y="44" width="592" height="92" rx="8"/>
+  <text class="n b" x="34" y="70.0">① session 開始：名稱與描述進清單</text>
+  <text class="n" x="34" y="86.0">預算約為 context window 的 1%（官方逐字）；每個描述最多 1,536 字元</text>
+  <text class="n" x="34" y="102.0">超過預算：先丟最少叫用的描述，debug 記錄警告</text>
+  <text class="n" x="34" y="118.0">disable-model-invocation: true：描述不在 context</text>
+  <path class="ln" d="M320.0,136.0 L320.0,150.0" marker-end="url(#a)"/>
+  <rect class="good" x="24" y="150" width="592" height="62" rx="8"/>
+  <text class="n b" x="34" y="169.0">② 叫用：本文以單一訊息進入對話</text>
+  <text class="n" x="34" y="185.0">你 /名稱，或模型依描述決定</text>
+  <text class="n" x="34" y="201.0">之後才開始付本文的費用</text>
+  <path class="ln" d="M320.0,212.0 L320.0,226.0" marker-end="url(#a)"/>
+  <rect class="box" x="24" y="226" width="592" height="62" rx="8"/>
+  <text class="n b" x="34" y="245.0">③ 之後的回合：本文留在 context</text>
+  <text class="n" x="34" y="261.0">不重新讀檔；每一行都是持續的成本（官方逐字）</text>
+  <text class="n" x="34" y="277.0">重複叫用：內容相同只加簡短提示；內容變了才再附</text>
+  <path class="ln" d="M320.0,288.0 L320.0,302.0" marker-end="url(#a)"/>
+  <rect class="bad" x="24" y="302" width="592" height="108" rx="8"/>
+  <text class="n b" x="34" y="328.0">④ /compact：什麼留下、什麼被丟</text>
+  <text class="n" x="34" y="344.0">描述從目前的 skills 重建（v2.1.304 以上）</text>
+  <text class="n" x="34" y="360.0">已叫用的本文重新附上：每個前 5,000 tokens、合計 25,000</text>
+  <text class="n" x="34" y="376.0">從最近叫用的開始填；叫用很多時，舊的可能整個被丟</text>
+  <text class="n" x="34" y="392.0">截斷保留開頭，所以重要的放 SKILL.md 最前面</text>
+  <path class="ln" d="M320.0,410.0 L320.0,424.0" marker-end="url(#a)"/>
+  <rect class="box" x="24" y="424" width="592" height="62" rx="8"/>
+  <text class="n b" x="34" y="443.0">⑤ /clear：換任務時重新開始</text>
+  <text class="n" x="34" y="459.0">舊的 context 清掉；不付壓縮摘要的費用</text>
+  <text class="n" x="34" y="475.0">（官方 costs 頁：/clear 不花錢）</text>
+  <rect class="good" x="12" y="498" width="616" height="94" rx="10"/>
+  <text class="b" x="26" y="522">怎麼看實際狀況</text>
+  <text class="n" x="26" y="544">/context：Skills 列是套用預算後的大小，與模型實際收到的一致</text>
+  <text class="n" x="26" y="564">--debug：清單超出預算時會寫警告</text>
+  <text class="n m" x="26" y="584">壓縮前後的 token 數：官方 context window 頁有範例（示意）</text>
+  <text class="s" x="320" y="624" text-anchor="middle">依官方 context window 與 skills 頁面整理（逐字）；沒有實測</text>
+</svg>
