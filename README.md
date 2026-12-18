@@ -51,6 +51,7 @@ AI 模型、Agent 工程與開發工具的中文筆記集，涵蓋模型原理�
 |---|---|
 | [c-code-review/](c-code-review/SKILL.md) | C 程式碼審查用的 skill（`SKILL.md`） |
 | [tools/](tools/README.md) | 把 `docs/` 轉成網頁的建置腳本 |
+| [examples/internal-marketplace/](examples/internal-marketplace/README.md) | 公司內部 marketplace 與 plugin 的範本（示範用，只含通用內容；已用 `claude plugin validate` 驗證，沒有測模型實際觸發） |
 
 ---
 
