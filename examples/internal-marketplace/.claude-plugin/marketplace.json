@@ -1,0 +1,12 @@
+{
+  "name": "example-marketplace",
+  "description": "公司內部 plugin 的範本 marketplace（示範用，不含任何公司資料）",
+  "owner": { "name": "平台團隊" },
+  "plugins": [
+    {
+      "name": "example-engineering",
+      "source": "./plugins/example-engineering",
+      "description": "工程團隊的示範 plugin：發版檢查清單與事故分流"
+    }
+  ]
+}

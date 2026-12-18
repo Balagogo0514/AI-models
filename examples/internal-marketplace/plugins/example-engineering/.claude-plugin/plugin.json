@@ -1,0 +1,6 @@
+{
+  "name": "example-engineering",
+  "version": "0.1.0",
+  "description": "工程團隊的示範 plugin：發版檢查清單與事故分流",
+  "author": { "name": "平台團隊" }
+}
