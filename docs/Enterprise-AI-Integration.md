@@ -1,7 +1,7 @@
 # 企業如何把內部技術與模型結合：RAG、MCP、流程與資源判斷
 
 > 資料來源：Anthropic〈[Pricing](https://platform.claude.com/docs/en/about-claude/pricing)〉（單價與折扣，2026-11-07 讀取）；Claude Code 官方〈[Connect Claude Code to tools via MCP](https://code.claude.com/docs/en/mcp.md)〉；本庫〈[Post-Training](Post-Training.md)〉〈[Transformer-Attention](Transformer-Attention.md)〉。其餘流程與判斷為業界通行做法的整理。
-> 更新日期：2026-11-07（§7.7 於 2026-11-27 補充）
+> 更新日期：2026-11-07（§7.7 於 2026-11-27 補充；§6.9 到 6.12 於 2026-12-18 補充）
 >
 > 標記：✅ 官方文件明載　🛠 業界通行做法（非官方標準，依場景調整）　⚠️ 未能驗證，或示意數字需用自己的情況重算
 >
@@ -10,6 +10,8 @@
 > ⚠️ §7.7（開源模型結合 LoRA，2026-11-27 補充）所引用的 PEFT、vLLM、Qwen3、QLoRA 資訊，**來自搜尋結果的摘要；撰寫時這些官方頁面無法連線，沒有開啟原頁**，所以一律標 ⚠️；旗標、端點與授權請以你所用版本的官方文件為準。
 >
 > ⚠️ MCP 官方規格站（modelcontextprotocol.io）在撰寫時無法連線，所以協定層的說明（server 暴露哪些能力）沒有對照規格驗證；Claude Code 端的行為、安全警告與設定都以其官方文件為準。
+>
+> ⚠️ §6.9 到 6.12（公司內部大量 skill 與 markdown 的管理、何時需要自己的 MCP server、RAG 與 LLM Wiki 要不要走 MCP、內部 marketplace，2026-12-18 補充）取自本庫已整理的文件，以及已完整讀過的官方 skills、costs、tools-reference 頁面（2026-12-18）；**沒有實測**。`strictKnownMarketplaces` 只讀到索引表摘要；plugin 能否帶 rules、來自 MCP 的 skill 是否佔清單預算沒有查到。
 
 ---
 
@@ -20,6 +22,7 @@
 | 「整合」只是接一個模型 API 嗎？ | 不是。模型只是其中一層，還要接**資料**（RAG）、**系統**（工具／MCP）、**權限與稽核**（閘道層），並持續**評估與營運**。 |
 | RAG 是在「訓練」內部資料嗎？ | **不是。** RAG 不改模型權重；每次回答前先去內部資料檢索相關片段、放進 prompt，讓模型依據這些片段回答。資料更新只要重建索引，不必重訓（§五）。 |
 | 一定要 MCP 嗎？ | **不一定。** 只做「查文件回答問題」，RAG 就夠；需要**即時資料**、**執行動作**，或讓**多個 AI 應用共用同一接口**時再加（§六）。 |
+| 公司有很多 skill 與 markdown，要架 MCP server 嗎？ | **通常不需要。** skill 與 md 是檔案，用 git、plugin 與內部 marketplace 分發；MCP 只留給「查大量文件」或「操作內部系統」。自架可以是 local（每人機器上跑）或 remote（部署在內部伺服器），多人共用建議 remote 加統一認證（§6.9 到 6.12）。 |
 | 怎麼開始最穩？ | 由輕到重：先提示詞與工作流 → RAG → 工具整合 → Agent → 微調 → 自建服務。**上一層解決不了，才往下一層。** |
 | 流程怎麼走？ | 八個階段（見 §三），每階段有產出與「過關條件」，沒過就不往下。 |
 | 資源怎麼判斷？ | 看五件事：資料敏感度與合規、請求量、延遲、客製化程度、自己能不能維運。先用商用 API 做 POC，數字出來再決定自架或微調。 |
@@ -246,6 +249,109 @@ MCP 的安全警告、scope 與組織管控、tool search 與輸出上限，見 
 3. **缺即時資料或需要動作時，再加 MCP**：先加**唯讀**的查詢 server，寫入類最後加並要求審核。
 4. **把 RAG 包成 MCP server**（需要多個應用共用時）：統一權限與稽核入口。
 5. **RAG 仍不夠**：才考慮微調或 RL，判斷流程見〈[Post-Training](Post-Training.md)〉。
+
+### 6.9 公司內部大量 skill 與 markdown：先分類，再管理 🛠
+
+![要不要公司自己的 MCP server：先問四個問題。只是教 Claude 怎麼做，用 skill、CLAUDE.md、rule，不需要 MCP；要查文件而且檔案加索引找得到，不需要 MCP，找不到或量大或要依身分過濾，用唯讀檢索工具；要查即時資料或執行動作而且沒有現成工具，自己做 MCP 工具；要分發給很多專案，用 plugin 加內部 marketplace 加 managed settings](figures/enterprise-integration-skill-mcp-decision.svg)
+
+公司有很多功能不同的 markdown 與 skill 時，先依**功能**分四類，再決定放哪裡；多數情況**不需要 MCP**：
+
+| 類別 | 例子 | 放哪裡 | 不要放 |
+|---|---|---|---|
+| **規定與慣例** | 命名、禁用的函式庫、測試放哪 | 專案的 `CLAUDE.md`，或 `.claude/rules/`（有 `paths:` 的依檔案按需載入） | skill |
+| **做法與流程** | 發版、審查、排查步驟 | **skill**（本文短，長資料放附帶檔） | `CLAUDE.md` |
+| **參考知識** | 產品文件、API 說明、案例庫 | repo 裡的 md；量大才考慮檢索（§6.11） | 全塞進 skill 或 `CLAUDE.md` |
+| **動作** | 查工單、查案件庫、打內部 API | **MCP 工具**或腳本（§6.10） | skill 的文字說明 |
+
+**skill 的治理**（✅ 官方 skills 頁面，2026-12-18 完整讀到；🛠 為建議）：
+
+- 🛠 **每個 skill 有 owner**；描述統一格式：「做什麼＋什麼時候用＋不要用在什麼情況」，觸發條件放最前面。
+- ✅ **描述清單有預算**：約為模型 context window 的 1%；超出時先丟最少叫用的描述，**名稱一定還在清單裡**；每個描述加 `when_to_use` 最多 1,536 字元。
+- ✅ **控制清單大小**：只想手動用的設 `disable-model-invocation: true`（描述完全不進 context）；冷門的用 `skillOverrides` 設成 `"name-only"`。注意：**從 marketplace 安裝的 plugin 的 skill 不受 `skillOverrides` 影響**，要用 `/plugin` 管理。
+- 🛠 **用範圍控制數量**：只有單一專案用的放該專案的 `.claude/skills/`；不要都放在使用者層或組織層，否則每個專案的清單都變大。
+- ✅ **盤點工具**：`/context`（Skills 列是套用預算後的大小）、`/doctor`、`/skill-doctor`、`--debug`（超出預算會警告）。
+- 🛠 **回歸測試**：準備「提問、預期的 skill」測試組，每次改描述就重跑，並從逐字稿統計 `Skill` 呼叫次數與回合數；在你們會用的每個模型上都測。
+
+上百個 skill 的主要問題是**描述重疊與清單預算**，不是儲存或分發；MCP 解決不了這個問題。細節見〈[AI-Agent](AI-Agent.md)〉第 94 到 98 節（Skill 與 Context）。
+
+### 6.10 什麼時候需要公司自己的 MCP server 🛠
+
+**需要的情況**：要讓 Agent 做「模型自己做不到、也沒有現成工具能做」的事，或查內部系統裡的資料，而且要集中控管。
+
+| 需求 | 為什麼 skill 或現成工具不夠 | 例子 |
+|---|---|---|
+| 查內部系統的資料 | 外部沒有現成 server | 查 Jira 案件、案件庫、客戶設定 |
+| 操作內部系統 | 需要程式碼執行，行為要固定 | 建工單、觸發內部流程 |
+| 集中認證與權限 | 不想每個人拿金鑰打內部 API | 依角色限制能呼叫的工具 |
+| 稽核與限制 | 要記錄誰呼叫了什麼，並可限制只讀 | 唯讀的案件查詢，寫入另外審核 |
+| 資料不能離開公司 | 不能用外部服務代查 | 內部知識庫、客戶資料 |
+| 穩定、可測、可重用 | 文字步驟每次結果會變；工具行為由程式碼決定 | 很多專案共用的同一個查詢 |
+
+**不需要的情況**：
+
+| 情況 | 改用什麼 |
+|---|---|
+| 只是流程、規定、檢查清單 | skill、`CLAUDE.md`、rule |
+| 文件量不大 | repo 裡的 md，用目錄約定與 `grep` |
+| 已有好用的 CLI（`gh`、`aws`、`gcloud` 等） | 直接用 `Bash`。✅ 官方 costs 頁面：這類工具「are still more context-efficient than MCP servers because they don't add any per-tool listing」 |
+| 一次性、只有你用的動作 | skill 附一支腳本，由 `Bash` 執行 |
+| 已有第三方或官方現成的 MCP server | 先評估現成的，不要重做 |
+| 只想分發 skill 與 md | git、plugin、內部 marketplace（§6.12） |
+
+**「local」與「公司自己架」是兩件事**：
+
+| 問題 | 選項 |
+|---|---|
+| 誰做、誰維護 | 公司自己寫與維護；或第三方、官方提供的現成 server |
+| 怎麼執行 | **local（stdio）**：server 是一個程式，跑在每個使用者自己的機器上；**remote（HTTP）**：server 部署在某台伺服器，大家用網址連 |
+
+所以「公司自架」可以是 local（每人機器各跑一份），也可以是 remote（部署在內部伺服器）。🛠 **多人共用，建議 remote 加統一認證**，由專人維護：local 要處理每個人的安裝、版本與權限，remote 只要一處維護；代價是你要負責部署、可用性與安全。
+
+**自己做的代價**：
+
+- **context 成本**：每個工具定義都計入 context（§6.7，Claude Code 預設延後載入，只有名稱與 server 指示常駐）；工具太多、說明重疊，模型會選錯。
+- **維護**：要有人負責版本、可用性、認證與權限。
+- **安全**：工具結果會進 context，內容可能含惡意指示（間接注入）；server 本身也是攻擊面。對策：先從**唯讀**做起、最小權限、限制輸出大小、寫入類加人工核准（§6.5 權限階梯）。
+
+### 6.11 RAG 與 LLM Wiki 要不要走 MCP 🛠
+
+**不一定。** MCP 只是「讓 Agent 呼叫它們」的方式之一。
+
+| 對象 | 做法 | 需要 MCP 嗎 |
+|---|---|---|
+| **RAG**，只有自己的一個應用用 | 應用直接呼叫檢索服務，把片段放進 prompt；或包成 function calling 的工具 | 不需要 |
+| **RAG**，多個 AI 應用（Claude Code、IDE、內部應用）要共用 | 把檢索包成**唯讀的 MCP server**（§6.4） | 是 |
+| **LLM Wiki** | 它是 git repo 裡的 markdown 頁面加一份 schema（`CLAUDE.md` 或 `AGENTS.md`）；在該 repo 裡用 `Read`、`Grep` 直接查 | 不需要 |
+| **LLM Wiki** 要跨系統整合、依身分過濾 | 前面加統一入口（閘道層）；是否以 MCP 暴露是實作選擇 | 視需要（設計構想，沒有實作過） |
+
+- ✅ 〈[Enterprise-Knowledge-Base](Enterprise-Knowledge-Base.md)〉第 5 節：LLM Wiki 是設計模式，不是軟體；〈[Claude-Coredump-Wiki](Claude-Coredump-Wiki.md)〉的實作範例是約 579 行 Python，沒有用 MCP。
+- 🛠 **不要用 MCP 逐一呼叫工具去讀大量非結構化文件**（§6.4）：又慢又貴，排序品質也不如專門的檢索管線；MCP 只是介面，檢索仍要有專門的索引與排序。
+- 🛠 **權限要在 server 端或閘道層做**，不能只靠 prompt。wiki 放在 git repo 時，repo 的存取權限就是邊界；要細到文件層級，才需要 server 過濾。
+
+### 6.12 公司內部 marketplace 與 skill 的分發 🛠
+
+**marketplace 不是伺服器，是一個 git repo**（✅ 〈[Claude-Plugin-Internal](Claude-Plugin-Internal.md)〉第 10 節，標 ✅ 的是官方文件當時的內容）：含 `.claude-plugin/marketplace.json` 的目錄或 repo，可以是私有 repo；使用者用 `claude plugin marketplace add` 加入、`claude plugin install` 安裝。
+
+| 情況 | 需要 marketplace 嗎 | 做法 |
+|---|---|---|
+| 只有一個專案用的 skill | 不需要 | 放該專案的 `.claude/skills/`，進 git |
+| 少數人、少數專案共用 | 不一定 | 共用的放各專案 repo；開發時用 `--plugin-dir` 指到單一 plugin 資料夾測試 |
+| **多個專案、多個團隊共用** | **需要** | 做成 plugin，放進公司 marketplace |
+| **全公司強制啟用、統一版本** | **需要** | marketplace 加 managed settings |
+| 限制只能從公司來源安裝 | 需要 | `strictKnownMarketplaces` 限定可加入的來源（⚠️ 只讀到索引表的摘要，細節沒有核對） |
+
+**強制啟用**（✅）：managed settings 同時設 `extraKnownMarketplaces`（在每台機器註冊 marketplace）與 `enabledPlugins`（指定要安裝並啟用的 plugin）；使用者在自己的 scope 停用也擋不住。只針對單一 repo 時，在該 repo 的 `.claude/settings.json` 設同樣兩個鍵，但 `enabledPlugins` **不會自動安裝**，每位貢獻者還要自己執行 install。
+
+**注意事項**：
+
+- ✅ 私有 repo：每個使用者都要有讀取權限；marketplace 的 `name` 要選別人不太會用的，使用者不能有兩個同名的 marketplace；條目的 `name` 要與 plugin 的 `plugin.json` 一致。
+- 🛠 **marketplace 不解決清單預算與重疊**：整包 plugin 帶進很多 skill，描述仍共用 context 的 1% 預算；仍要依領域拆 plugin、統一描述格式、指定 owner（§6.9）。
+- ✅ **用 MCP 發佈 skill 有取捨**：來自 MCP server 的 skill 會忽略 `allowed-tools`、`disallowed-tools`、`hooks`，也忽略 `model`、`effort`、`context`、`agent`（官方 skills 頁面）；所以不建議把 MCP 當成預設的 skill 分發方式。
+- ⚠️ 沒有查到：plugin 能否帶 rules；來自 MCP 的 skill 是否佔同一個清單預算。
+
+**一句話建議**：一開始只有幾個 skill，放專案 repo；多個團隊要共用，就建一個內部 marketplace repo，先放 1 到 2 個 plugin；要全公司統一，再加 managed settings。分發都用 git，MCP server 只留給「查大量文件」或「操作內部系統」。
+
+**沒有實測**：本節（§6.9 到 6.12）取自本庫已整理的文件，以及已完整讀過的官方 skills、costs、tools-reference 頁面（2026-12-18）；MCP 官方規格站仍無法連線。
 
 ---
 
@@ -480,6 +586,9 @@ POC 階段一個小團隊兼任多個角色即可；規模化後再拆分。**�
 - 〈[Transformer-Attention](Transformer-Attention.md)〉：KV cache 與記憶體瓶頸
 - 〈[Claude-Model](Claude-Model.md)〉：各模型規格與價格
 - 〈[Claude-Context](Claude-Context.md)〉：Claude Code 的 context 組成與 MCP 工具名稱載入時機
+- 〈[AI-Agent](AI-Agent.md)〉第 18 到 23 節（Skill 與 MCP）、第 39 到 43 節（Skill 與 Plugin）、第 94 到 98 節（Skill 與 Context）：skill 與 MCP 的差異、plugin 與清單預算（§6.9 到 6.12 的背景）
+- 〈[Claude-Plugin-Internal](Claude-Plugin-Internal.md)〉：內部 plugin 的結構、發佈與強制啟用（§6.12）
+- 〈[Enterprise-Knowledge-Base](Enterprise-Knowledge-Base.md)〉：依知識型態選 RAG、LLM Wiki、MCP（§6.11）
 - §7.7 引用的外部資料（**搜尋結果的摘要，沒有開啟原頁**）：Hugging Face〈[PEFT LoRA 文件](https://huggingface.co/docs/peft/developer_guides/lora)〉、vLLM〈[LoRA 文件](https://docs.vllm.ai/en/stable/features/lora/)〉、Qwen〈[Qwen3 部落格](https://qwenlm.github.io/blog/qwen3/)〉、NVIDIA〈[NeMo Qwen3 文件](https://docs.nvidia.com/nemo-framework/user-guide/25.09/llms/qwen3.html)〉、〈[QLoRA 論文](https://arxiv.org/abs/2305.14314)〉
 - Anthropic〈[Pricing](https://platform.claude.com/docs/en/about-claude/pricing)〉
 - Claude Code〈[Connect Claude Code to tools via MCP](https://code.claude.com/docs/en/mcp.md)〉

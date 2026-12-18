@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 600" role="img" aria-labelledby="t d">
+  <title id="t">要不要公司自己的 MCP server：先問四個問題</title>
+  <desc id="d">四個問題依序判斷。第一，只是在教 Claude 怎麼做，例如流程、規定與檢查清單：是的話用 skill、CLAUDE.md 或 rule，用 git 與 plugin 分發，不需要 MCP；不是就看下一題。第二，要查文件，而且 repo 裡的 markdown 加目錄索引找得到：是的話檔案與 grep 就夠，不需要 MCP；找不到、量大或要依身分過濾，就做唯讀的檢索工具，把 RAG 包成 MCP 或用內部 API。第三，要查即時資料或執行動作，而且沒有現成的 CLI 或 MCP server：是的話自己做 MCP 工具，先唯讀，多人共用用 remote 加統一認證；已有現成的就直接用。第四，要分發給很多專案、全公司統一：是的話用 plugin 加內部 marketplace（一個 git repo）加 managed settings 強制啟用；否則放專案 repo 的 skills 目錄。這是設計建議，沒有實測。</desc>
+  <style>
+    svg { --bg:#ffffff; --fg:#1c2330; --muted:#5b6678; --line:#c9cfda; --accent:#2f5fd0; --warn:#b4531a; --good:#1f7a4d; }
+    @media (prefers-color-scheme: dark) {
+      svg { --bg:#161b22; --fg:#e6e9ef; --muted:#9aa4b5; --line:#39414f; --accent:#8fb0ff; --warn:#e5a06a; --good:#5cc796; }
+    }
+    text { font-family: "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif; fill: var(--fg); font-size: 12.5px; }
+    .m { fill: var(--muted); }
+    .s { fill: var(--muted); font-size: 11px; }
+    .n { font-size: 11.5px; }
+    .b { font-weight: 700; }
+    .t { font-size: 15px; font-weight: 700; }
+    .mono { font-variant-ligatures: none; font-family: "JetBrains Mono",ui-monospace,"SF Mono",Consolas,monospace; font-size: 11.5px; }
+    .frame { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+    .box { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+    .acc { fill: var(--accent); fill-opacity: .12; stroke: var(--accent); stroke-width: 1.2; }
+    .bad { fill: var(--warn); fill-opacity: .12; stroke: var(--warn); stroke-width: 1.2; }
+    .good { fill: var(--good); fill-opacity: .12; stroke: var(--good); stroke-width: 1.2; }
+    .zone { fill: var(--accent); fill-opacity: .05; stroke: var(--line); stroke-width: 1.2; stroke-dasharray: 5 4; }
+    .dash { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 5 4; }
+    .hd { fill: var(--accent); fill-opacity: .14; }
+    .ln { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+    .ar { fill: var(--muted); }
+    .rule { stroke: var(--line); stroke-width: 1; }
+    .dotf { fill: var(--accent); } .dote { fill: none; stroke: var(--muted); stroke-width: 1.3; }
+  </style>
+  <defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="ar" d="M0,0 L8,4 L0,8 z"/></marker></defs>
+  <rect class="frame" x="0.6" y="0.6" width="638.8" height="598.8" rx="12"/>
+  <text class="t" x="320" y="28" text-anchor="middle">要不要公司自己的 MCP server：先問四個問題</text>
+  <rect class="box" x="16" y="44" width="196" height="112" rx="8"/>
+  <text class="n b" x="26" y="84">① 只是在教 Claude</text>
+  <text class="n b" x="26" y="102">怎麼做？（流程、規定）</text>
+  <path class="ln" d="M212.0,100.0 L226.0,100.0" marker-end="url(#a)"/>
+  <rect class="good" x="226" y="44" width="198" height="112" rx="8"/>
+  <text class="n b" x="236" y="64">是</text>
+  <text class="n m" x="236" y="84">skill、CLAUDE.md、rule</text>
+  <text class="n m" x="236" y="100">用 git 與 plugin 分發</text>
+  <text class="n m" x="236" y="116">不需要 MCP</text>
+  <rect class="box" x="434" y="44" width="198" height="112" rx="8"/>
+  <text class="n b" x="444" y="64">否</text>
+  <text class="n m" x="444" y="84">往下看第 ② 題</text>
+  <rect class="box" x="16" y="172" width="196" height="112" rx="8"/>
+  <text class="n b" x="26" y="212">② 要查文件，而且 repo</text>
+  <text class="n b" x="26" y="230">的 md 加索引找得到？</text>
+  <path class="ln" d="M212.0,228.0 L226.0,228.0" marker-end="url(#a)"/>
+  <rect class="good" x="226" y="172" width="198" height="112" rx="8"/>
+  <text class="n b" x="236" y="192">是</text>
+  <text class="n m" x="236" y="212">檔案與 grep 就夠</text>
+  <text class="n m" x="236" y="228">加目錄索引</text>
+  <text class="n m" x="236" y="244">不需要 MCP</text>
+  <rect class="acc" x="434" y="172" width="198" height="112" rx="8"/>
+  <text class="n b" x="444" y="192">否（找不到、量大</text>
+  <text class="n b" x="444" y="206">、要依身分過濾）</text>
+  <text class="n m" x="444" y="226">唯讀檢索工具</text>
+  <text class="n m" x="444" y="242">RAG 包成 MCP</text>
+  <text class="n m" x="444" y="258">或內部 API</text>
+  <rect class="box" x="16" y="300" width="196" height="112" rx="8"/>
+  <text class="n b" x="26" y="340">③ 要查即時資料或執行</text>
+  <text class="n b" x="26" y="358">動作，且沒有現成工具？</text>
+  <path class="ln" d="M212.0,356.0 L226.0,356.0" marker-end="url(#a)"/>
+  <rect class="acc" x="226" y="300" width="198" height="112" rx="8"/>
+  <text class="n b" x="236" y="320">是</text>
+  <text class="n m" x="236" y="340">自己做 MCP 工具</text>
+  <text class="n m" x="236" y="356">先唯讀；多人共用</text>
+  <text class="n m" x="236" y="372">remote 加統一認證</text>
+  <rect class="box" x="434" y="300" width="198" height="112" rx="8"/>
+  <text class="n b" x="444" y="320">否</text>
+  <text class="n m" x="444" y="340">用現成的 CLI</text>
+  <text class="n m" x="444" y="356">或現成的 MCP server</text>
+  <rect class="box" x="16" y="428" width="196" height="112" rx="8"/>
+  <text class="n b" x="26" y="468">④ 要分發給很多專案</text>
+  <text class="n b" x="26" y="486">、全公司統一？</text>
+  <path class="ln" d="M212.0,484.0 L226.0,484.0" marker-end="url(#a)"/>
+  <rect class="acc" x="226" y="428" width="198" height="112" rx="8"/>
+  <text class="n b" x="236" y="448">是</text>
+  <text class="n m" x="236" y="468">plugin＋內部 marketplace</text>
+  <text class="n m" x="236" y="484">（git repo）＋ managed</text>
+  <text class="n m" x="236" y="500">settings 強制啟用</text>
+  <rect class="box" x="434" y="428" width="198" height="112" rx="8"/>
+  <text class="n b" x="444" y="448">否</text>
+  <text class="n m" x="444" y="468">放專案 repo 的</text>
+  <text class="n m" x="444" y="484">.claude/skills</text>
+  <text class="n m" x="444" y="500">進 git</text>
+  <text class="s" x="320" y="580" text-anchor="middle">依本庫 Enterprise-AI-Integration、Claude-Plugin-Internal 與官方頁面整理；設計建議，沒有實測</text>
+</svg>
