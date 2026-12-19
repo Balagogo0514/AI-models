@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 474" role="img" aria-labelledby="t d">
+  <title id="t">DeepSeek 與 Kimi 的選型決策圖</title>
+  <desc id="d">依三個問題決定。第一，資料能否送到這兩家的 API：否就自架開放權重，DeepSeek V4.1-Flash 的硬體門檻較低，Kimi 權重約 1.56 TB。第二，若可以送出，主要是長時間 agent、終端操作或長文件嗎：是就選 Kimi K3.1 Pro，理由是百萬 token 的 agent 強化學習與 Terminal-Bench 領先。第三，若不是，量大或對成本、延遲敏感嗎：是就選 DeepSeek V4.1-Flash，單次成本約七分之一、每 token 啟用量小；否則兩者都可，用自己的案例集比較準確率與成本。另外，對外提供模型服務要看授權：Kimi 的模型即服務營收超過兩千萬美元要另簽協議，DeepSeek 的授權本文未查到。這是方向性建議，不是實測結論。</desc>
+  <style>
+    svg { --bg:#ffffff; --fg:#1c2330; --muted:#5b6678; --line:#c9cfda; --accent:#2f5fd0; --warn:#b4531a; --good:#1f7a4d; }
+    @media (prefers-color-scheme: dark) {
+      svg { --bg:#161b22; --fg:#e6e9ef; --muted:#9aa4b5; --line:#39414f; --accent:#8fb0ff; --warn:#e5a06a; --good:#5cc796; }
+    }
+    text { font-family: "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif; fill: var(--fg); font-size: 12.5px; }
+    .m { fill: var(--muted); }
+    .s { fill: var(--muted); font-size: 11px; }
+    .b { font-weight: 700; }
+    .t { font-size: 15px; font-weight: 700; }
+    .frame { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+    .box { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+    .acc { fill: var(--accent); fill-opacity: .12; stroke: var(--accent); stroke-width: 1.2; }
+    .accs { fill: var(--accent); fill-opacity: .55; stroke: var(--accent); stroke-width: 1; }
+    .bad { fill: var(--warn); fill-opacity: .12; stroke: var(--warn); stroke-width: 1.2; }
+    .bads { fill: var(--warn); fill-opacity: .55; stroke: var(--warn); stroke-width: 1; }
+    .good { fill: var(--good); fill-opacity: .12; stroke: var(--good); stroke-width: 1.2; }
+    .goods { fill: var(--good); fill-opacity: .55; stroke: var(--good); stroke-width: 1; }
+    .ln { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+    .ar { fill: var(--muted); }
+    .rule { stroke: var(--line); stroke-width: 1; }
+    .dash { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 5 4; }
+  </style>
+  <defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="ar" d="M0,0 L8,4 L0,8 z"/></marker></defs>
+  <rect class="frame" x="0.6" y="0.6" width="638.8" height="472.8" rx="12"/>
+  <text class="t" x="320" y="28" text-anchor="middle">DeepSeek 還是 Kimi：依三個問題決定</text>
+  <rect class="acc" x="20" y="52" width="330" height="64" rx="8"/>
+  <text class="b" x="185.0" y="79.5" text-anchor="middle">資料能送到這兩家的 API 嗎？</text>
+  <text x="185.0" y="96.5" text-anchor="middle">（兩家都是中國公司，先過資料政策）</text>
+  <rect class="good" x="400" y="52" width="220" height="64" rx="8"/>
+  <text class="b" x="510.0" y="71.0" text-anchor="middle">否 → 自架開放權重</text>
+  <text x="510.0" y="88.0" text-anchor="middle">V4.1-Flash 門檻較低</text>
+  <text x="510.0" y="105.0" text-anchor="middle">（Kimi 權重約 1.56 TB）</text>
+  <line class="ln" x1="350" y1="84" x2="398" y2="84" marker-end="url(#a)"/>
+  <text class="b" x="375.0" y="78" text-anchor="middle">否</text>
+  <rect class="acc" x="20" y="152" width="330" height="64" rx="8"/>
+  <text class="b" x="185.0" y="179.5" text-anchor="middle">主要是長時間 agent、終端操作</text>
+  <text x="185.0" y="196.5" text-anchor="middle">或長文件？</text>
+  <rect class="bad" x="400" y="152" width="220" height="64" rx="8"/>
+  <text class="b" x="510.0" y="171.0" text-anchor="middle">是 → Kimi K3.1 Pro</text>
+  <text x="510.0" y="188.0" text-anchor="middle">百萬 token agent RL</text>
+  <text x="510.0" y="205.0" text-anchor="middle">Terminal-Bench 領先</text>
+  <line class="ln" x1="350" y1="184" x2="398" y2="184" marker-end="url(#a)"/>
+  <text class="b" x="375.0" y="178" text-anchor="middle">是</text>
+  <rect class="acc" x="20" y="252" width="330" height="64" rx="8"/>
+  <text class="b" x="185.0" y="288.0" text-anchor="middle">量大，或對成本、延遲敏感？</text>
+  <rect class="good" x="400" y="252" width="220" height="64" rx="8"/>
+  <text class="b" x="510.0" y="271.0" text-anchor="middle">是 → DeepSeek V4.1-Flash</text>
+  <text x="510.0" y="288.0" text-anchor="middle">單次成本約 1/7</text>
+  <text x="510.0" y="305.0" text-anchor="middle">每 token 啟用量小</text>
+  <line class="ln" x1="350" y1="284" x2="398" y2="284" marker-end="url(#a)"/>
+  <text class="b" x="375.0" y="278" text-anchor="middle">是</text>
+  <line class="ln" x1="185.0" y1="116" x2="185.0" y2="150" marker-end="url(#a)"/>
+  <text class="b" x="195.0" y="138">是</text>
+  <line class="ln" x1="185.0" y1="216" x2="185.0" y2="250" marker-end="url(#a)"/>
+  <text class="b" x="195.0" y="238">否</text>
+  <line class="ln" x1="185.0" y1="316" x2="185.0" y2="348" marker-end="url(#a)"/>
+  <text class="b" x="195.0" y="338">否</text>
+  <rect class="box" x="20" y="352" width="330" height="48" rx="8"/>
+  <text x="185.0" y="380.0" text-anchor="middle">兩者都可：用自己的案例集比準確率與成本</text>
+  <line class="rule" x1="14" y1="418" x2="626" y2="418"/>
+  <text class="s" x="320" y="438" text-anchor="middle">對外提供模型服務時另看授權：Kimi 的 MaaS 營收超過 $20M 要另簽協議；DeepSeek 的授權本文未查到</text>
+  <text class="s" x="320" y="456" text-anchor="middle">benchmark 多來自第三方、harness 不同，這張圖是方向性建議，不是實測結論</text>
+</svg>
