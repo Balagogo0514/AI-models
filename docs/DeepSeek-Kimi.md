@@ -87,7 +87,35 @@ V4-Pro 的細節（專家配置、注意力層數）這次沒查到。
 
 ## 4. 為什麼 DeepSeek Flash 快
 
-把第 2 節的內容收斂成三點：
+DeepSeek Flash 快，**不只是因為參數比較少**：從 Transformer 骨幹、注意力、KV cache 到服務端，都針對推論效率重新設計。V4.1-Flash 的總參數甚至比上一代 Flash 多，官方仍說它更有效率。
+
+### 4.1 三代模型比較
+
+| 項目 | V4-Flash | V4-Pro | V4.1-Flash |
+|---|---|---|---|
+| 狀態 | 2026-09-10 停用，舊名稱導向 V4.1-Flash（✅） | 仍在 API（🔎 V4-Pro-0813） | 現行（✅） |
+| 總參數 | 284B（✅） | 1.6T（✅） | 552B（✅）；⚠️ 一份第三方說法加上 Engram 共約 748B |
+| 每 token 啟用 | 13B（✅） | 49B（✅） | 輸入 8B、輸出 16B（✅） |
+| 上下文 | 1M（✅） | 1M（✅） | 1M（🔎 阿里雲） |
+| 架構 | MoE | MoE | MoE ＋ Causal Encoder–Decoder（✅） |
+| 注意力與 KV | CSA ＋ HCA（✅ V4 模型卡）；相較 V3.2，KV cache 減 90%（🔎 NVIDIA） | CSA ＋ HCA（✅ V4 模型卡） | CSA 2 ＋ Hierarchical Sparse Indexer；KV cache 為前代的 1/4 HBM、1/8 SSD（✅） |
+
+### 4.2 不只是參數少
+
+要分清楚總參數和啟用參數。V4.1-Flash 相對 V4-Flash：
+
+- **總參數變多**：552B 對 284B，約 1.9 倍。
+- **輸入階段（prefill）啟用變少**：8B 對 13B。
+- **輸出階段（decode）啟用反而變多**：16B 對 13B。
+
+【推論】所以如果 V4.1-Flash 生成 token 的速度真的比上一代快，主因不會是參數量，而是 KV cache 再壓縮（HBM 1/4、SSD 1/8）與注意力設計（CSA 2、Hierarchical Sparse Indexer）。decode 每生成一個 token 都要讀一次 KV cache，KV 越小，頻寬壓力越低。
+
+- ⚠️ 「效率更高」目前只有 DeepSeek 官方的說法（公告標題「Smarter, Faster, More Efficient」）與 KV cache 數字，**沒有找到獨立的速度實測**。
+- ⚠️ **Token 生成方式**：只查到 V4 延續 V3 的 Multi-Token Prediction（MTP）。V4.1-Flash 是否用 MTP 做推測解碼（speculative decoding）、DSpark 是什麼，都沒查到。
+
+### 4.3 三個原因
+
+把第 2 節與上面的比較收斂成三點：
 
 1. **稀疏 MoE**：V4.1-Flash 每 token 只啟用 8B–16B，單 token 成本接近小型 dense 模型，容量卻是 552B 等級。
 2. **KV cache 極小**：decode 階段的瓶頸通常是讀 KV cache 的頻寬。KV 越小，每秒能生成的 token 越多，同一張卡也能同時服務更多請求（【推論】，原理見 [Transformer-Attention](Transformer-Attention.md)）。
