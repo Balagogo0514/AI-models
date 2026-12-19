@@ -1,0 +1,22 @@
+{
+  "name": "acme-kb-example-marketplace",
+  "description": "大量 skill 與文件的規劃範例：共同的 core plugin 加上每個領域一個 plugin（示範用，不含公司資料）",
+  "owner": { "name": "平台團隊" },
+  "plugins": [
+    {
+      "name": "acme-core",
+      "source": "./plugins/acme-core",
+      "description": "全員啟用：知識導覽 skill 與唯讀文件檢索 MCP server"
+    },
+    {
+      "name": "acme-billing",
+      "source": "./plugins/acme-billing",
+      "description": "計費領域：退款審查、發票事故"
+    },
+    {
+      "name": "acme-platform",
+      "source": "./plugins/acme-platform",
+      "description": "平台領域：部署檢查"
+    }
+  ]
+}

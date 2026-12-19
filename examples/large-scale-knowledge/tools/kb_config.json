@@ -1,0 +1,14 @@
+{
+  "root": "..",
+  "docs_dir": "docs-repo",
+  "plugins_dir": "marketplace/plugins",
+  "core_plugin": "acme-core",
+  "navigator_skill": "knowledge-navigator",
+  "stale_days": 365,
+  "domains": {
+    "billing": "acme-billing",
+    "platform": "acme-platform",
+    "security": "acme-core",
+    "general": "acme-core"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "acme-docs": {
+      "command": "python3",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/servers/docs_search.py"],
+      "env": {
+        "KB_DOCS_DIR": "${user_config.docs_dir}",
+        "KB_ROLE": "${user_config.role}"
+      }
+    }
+  }
+}
