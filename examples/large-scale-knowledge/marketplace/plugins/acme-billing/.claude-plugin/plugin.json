@@ -1,0 +1,6 @@
+{
+  "name": "acme-billing",
+  "version": "0.1.0",
+  "description": "計費領域：退款審查、發票事故",
+  "author": { "name": "billing-team" }
+}

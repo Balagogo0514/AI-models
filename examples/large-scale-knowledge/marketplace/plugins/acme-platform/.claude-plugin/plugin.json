@@ -1,0 +1,6 @@
+{
+  "name": "acme-platform",
+  "version": "0.1.0",
+  "description": "平台領域：部署檢查",
+  "author": { "name": "platform-team" }
+}

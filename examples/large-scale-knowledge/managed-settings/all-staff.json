@@ -1,0 +1,11 @@
+{
+  "extraKnownMarketplaces": {
+    "acme-kb-example-marketplace": {
+      "source": { "source": "github", "repo": "your-org/acme-kb-marketplace" },
+      "autoUpdate": true
+    }
+  },
+  "enabledPlugins": {
+    "acme-core@acme-kb-example-marketplace": true
+  }
+}
