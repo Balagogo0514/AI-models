@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 344" role="img" aria-labelledby="t d">
+  <title id="t">DeepSeek 與 Kimi 每個 token 實際啟用的參數量</title>
+  <desc id="d">長條圖比較四個 MoE 模型每 token 啟用的參數：DeepSeek V4-Flash 總 284B、啟用 13B，約 4.6%；DeepSeek V4.1-Flash 總 552B、輸入階段啟用 8B、輸出階段 16B，約 1.4% 到 2.9%；DeepSeek V4-Pro 總 1.6T、啟用 49B，約 3.1%；Kimi K3 與 K3.1 Pro 總 2.8T、啟用 104B，約 3.7%。啟用比例相近，差別在絕對量，Kimi 每 token 啟用量約是 V4.1-Flash 的 6.5 到 13 倍，這是推論。</desc>
+  <style>
+    svg { --bg:#ffffff; --fg:#1c2330; --muted:#5b6678; --line:#c9cfda; --accent:#2f5fd0; --warn:#b4531a; --good:#1f7a4d; }
+    @media (prefers-color-scheme: dark) {
+      svg { --bg:#161b22; --fg:#e6e9ef; --muted:#9aa4b5; --line:#39414f; --accent:#8fb0ff; --warn:#e5a06a; --good:#5cc796; }
+    }
+    text { font-family: "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif; fill: var(--fg); font-size: 12.5px; }
+    .m { fill: var(--muted); }
+    .s { fill: var(--muted); font-size: 11px; }
+    .b { font-weight: 700; }
+    .t { font-size: 15px; font-weight: 700; }
+    .frame { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+    .box { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+    .acc { fill: var(--accent); fill-opacity: .12; stroke: var(--accent); stroke-width: 1.2; }
+    .accs { fill: var(--accent); fill-opacity: .55; stroke: var(--accent); stroke-width: 1; }
+    .bad { fill: var(--warn); fill-opacity: .12; stroke: var(--warn); stroke-width: 1.2; }
+    .bads { fill: var(--warn); fill-opacity: .55; stroke: var(--warn); stroke-width: 1; }
+    .good { fill: var(--good); fill-opacity: .12; stroke: var(--good); stroke-width: 1.2; }
+    .goods { fill: var(--good); fill-opacity: .55; stroke: var(--good); stroke-width: 1; }
+    .ln { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+    .ar { fill: var(--muted); }
+    .rule { stroke: var(--line); stroke-width: 1; }
+    .dash { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 5 4; }
+  </style>
+  <defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="ar" d="M0,0 L8,4 L0,8 z"/></marker></defs>
+  <rect class="frame" x="0.6" y="0.6" width="638.8" height="342.8" rx="12"/>
+  <text class="t" x="320" y="28" text-anchor="middle">每個 token 實際啟用的參數量（MoE）</text>
+  <text class="s" x="320" y="47" text-anchor="middle">長條長度＝啟用參數；右側百分比＝啟用÷總參數</text>
+  <text class="b" x="14" y="84">DeepSeek V4-Flash</text>
+  <text class="s" x="14" y="101">總 284B（已停用）</text>
+  <rect class="goods" x="180" y="72" width="37.5" height="26" rx="3"/>
+  <text class="b" x="225.5" y="90">13B</text>
+  <text class="m" x="626" y="90" text-anchor="end">約 4.6%</text>
+  <text class="b" x="14" y="140">DeepSeek V4.1-Flash</text>
+  <text class="s" x="14" y="157">總 552B</text>
+  <rect class="goods" x="180" y="128" width="23.1" height="26" rx="3"/>
+  <rect class="good" x="203.1" y="128" width="23.1" height="26" rx="3"/>
+  <text class="b" x="234.2" y="146">輸入 8B／輸出 16B</text>
+  <text class="m" x="626" y="146" text-anchor="end">約 1.4%–2.9%</text>
+  <text class="b" x="14" y="196">DeepSeek V4-Pro</text>
+  <text class="s" x="14" y="213">總 1.6T</text>
+  <rect class="accs" x="180" y="184" width="141.3" height="26" rx="3"/>
+  <text class="b" x="329.3" y="202">49B</text>
+  <text class="m" x="626" y="202" text-anchor="end">約 3.1%</text>
+  <text class="b" x="14" y="252">Kimi K3／K3.1 Pro</text>
+  <text class="s" x="14" y="269">總 2.8T</text>
+  <rect class="bads" x="180" y="240" width="300.0" height="26" rx="3"/>
+  <text class="b" x="488.0" y="258">104B</text>
+  <text class="m" x="626" y="258" text-anchor="end">約 3.7%</text>
+  <line class="rule" x1="14" y1="290" x2="626" y2="290"/>
+  <text class="s" x="320" y="310" text-anchor="middle">啟用比例都在 1%–5%，差別在絕對量：Kimi 每 token 約是 V4.1-Flash 的 6.5–13 倍（推論）</text>
+  <text class="s" x="320" y="328" text-anchor="middle">V4.1-Flash 的深色段為輸入階段（8B），淺色延伸到輸出階段（16B）；數字取自模型卡與 NVIDIA 頁面摘要</text>
+</svg>

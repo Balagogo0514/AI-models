@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 368" role="img" aria-labelledby="t d">
+  <title id="t">一次呼叫輸入 20K、輸出 2K token 的 API 成本：DeepSeek 與 Kimi</title>
+  <desc id="d">長條圖比較同一次呼叫的成本。DeepSeek V4.1-Flash 尖峰價每 1M token 輸入 0.30 美元、輸出 1.20 美元，約 0.0084 美元；離峰價減半，約 0.0042 美元；DeepSeek V4-Pro 只查到離峰價 0.66 與 1.98 美元，約 0.017 美元；Kimi K3.1 Pro 2 與 10 美元，約 0.060 美元；Kimi K3 舊旗艦 3 與 15 美元，約 0.090 美元。價格取自第三方彙整網站，未對照官方定價頁。對照本庫的 Sonnet 5.5 同樣是 0.060 美元。</desc>
+  <style>
+    svg { --bg:#ffffff; --fg:#1c2330; --muted:#5b6678; --line:#c9cfda; --accent:#2f5fd0; --warn:#b4531a; --good:#1f7a4d; }
+    @media (prefers-color-scheme: dark) {
+      svg { --bg:#161b22; --fg:#e6e9ef; --muted:#9aa4b5; --line:#39414f; --accent:#8fb0ff; --warn:#e5a06a; --good:#5cc796; }
+    }
+    text { font-family: "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif; fill: var(--fg); font-size: 12.5px; }
+    .m { fill: var(--muted); }
+    .s { fill: var(--muted); font-size: 11px; }
+    .b { font-weight: 700; }
+    .t { font-size: 15px; font-weight: 700; }
+    .frame { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+    .box { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+    .acc { fill: var(--accent); fill-opacity: .12; stroke: var(--accent); stroke-width: 1.2; }
+    .accs { fill: var(--accent); fill-opacity: .55; stroke: var(--accent); stroke-width: 1; }
+    .bad { fill: var(--warn); fill-opacity: .12; stroke: var(--warn); stroke-width: 1.2; }
+    .bads { fill: var(--warn); fill-opacity: .55; stroke: var(--warn); stroke-width: 1; }
+    .good { fill: var(--good); fill-opacity: .12; stroke: var(--good); stroke-width: 1.2; }
+    .goods { fill: var(--good); fill-opacity: .55; stroke: var(--good); stroke-width: 1; }
+    .ln { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+    .ar { fill: var(--muted); }
+    .rule { stroke: var(--line); stroke-width: 1; }
+    .dash { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 5 4; }
+  </style>
+  <defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="ar" d="M0,0 L8,4 L0,8 z"/></marker></defs>
+  <rect class="frame" x="0.6" y="0.6" width="638.8" height="366.8" rx="12"/>
+  <text class="t" x="320" y="28" text-anchor="middle">一次呼叫（輸入 20K、輸出 2K）的 API 成本</text>
+  <text class="s" x="320" y="47" text-anchor="middle">價格取自第三方彙整網站（每 1M token），未對照官方定價頁</text>
+  <text class="b" x="14" y="80">DeepSeek V4.1-Flash</text>
+  <text class="s" x="14" y="96">$0.30 入／$1.20 出（尖峰）</text>
+  <rect class="goods" x="200" y="68" width="31.7" height="24" rx="3"/>
+  <text class="b" x="239.7" y="85">$0.0084</text>
+  <text class="b" x="14" y="130">DeepSeek V4.1-Flash</text>
+  <text class="s" x="14" y="146">$0.15 入／$0.60 出（離峰）</text>
+  <rect class="goods" x="200" y="118" width="15.9" height="24" rx="3"/>
+  <text class="b" x="223.9" y="135">$0.0042</text>
+  <text class="b" x="14" y="180">DeepSeek V4-Pro</text>
+  <text class="s" x="14" y="196">$0.66 入／$1.98 出（離峰）</text>
+  <rect class="accs" x="200" y="168" width="64.8" height="24" rx="3"/>
+  <text class="b" x="272.8" y="185">$0.017</text>
+  <text class="b" x="14" y="230">Kimi K3.1 Pro</text>
+  <text class="s" x="14" y="246">$2 入／$10 出</text>
+  <rect class="bads" x="200" y="218" width="226.7" height="24" rx="3"/>
+  <text class="b" x="434.7" y="235">$0.060</text>
+  <text class="b" x="14" y="280">Kimi K3（舊旗艦）</text>
+  <text class="s" x="14" y="296">$3 入／$15 出</text>
+  <rect class="bads" x="200" y="268" width="340.0" height="24" rx="3"/>
+  <text class="b" x="548.0" y="285">$0.090</text>
+  <line class="rule" x1="14" y1="314" x2="626" y2="314"/>
+  <text class="s" x="320" y="334" text-anchor="middle">對照：本庫 Claude-Model 的 Sonnet 5.5（$2／$10）同樣是 $0.060</text>
+  <text class="s" x="320" y="352" text-anchor="middle">20K／2K 取自本庫 coredump 的 CaseBudget 範例；未含快取、思考 token 超出；V4-Pro 只查到離峰價</text>
+</svg>

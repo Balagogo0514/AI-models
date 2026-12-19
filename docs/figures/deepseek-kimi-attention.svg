@@ -1,0 +1,177 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 388" role="img" aria-labelledby="t d">
+  <title id="t">DeepSeek V4.1-Flash 與 Kimi K3 的注意力層配置</title>
+  <desc id="d">上方是 DeepSeek V4.1-Flash 的 40 層 Causal Encoder–Decoder，前 20 層為 encoder、後 20 層為 decoder；前 2 層用滑動窗口注意力，其餘層用 Compressed Sparse Attention 2，另有 Hierarchical Sparse Indexer 與 Single-Pass mHC，KV cache 為前代的四分之一 HBM、八分之一 SSD。下方是 Kimi K3 的 93 層，其中 69 層 Kimi Delta Attention、24 層 Gated MLA，約 3 比 1 交錯；圖中的交錯順序是示意，只確定數量。KDA 用固定大小狀態，成本接近線性；Gated MLA 是全域注意力，可精確檢索；另有 Attention Residuals。</desc>
+  <style>
+    svg { --bg:#ffffff; --fg:#1c2330; --muted:#5b6678; --line:#c9cfda; --accent:#2f5fd0; --warn:#b4531a; --good:#1f7a4d; }
+    @media (prefers-color-scheme: dark) {
+      svg { --bg:#161b22; --fg:#e6e9ef; --muted:#9aa4b5; --line:#39414f; --accent:#8fb0ff; --warn:#e5a06a; --good:#5cc796; }
+    }
+    text { font-family: "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif; fill: var(--fg); font-size: 12.5px; }
+    .m { fill: var(--muted); }
+    .s { fill: var(--muted); font-size: 11px; }
+    .b { font-weight: 700; }
+    .t { font-size: 15px; font-weight: 700; }
+    .frame { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+    .box { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+    .acc { fill: var(--accent); fill-opacity: .12; stroke: var(--accent); stroke-width: 1.2; }
+    .accs { fill: var(--accent); fill-opacity: .55; stroke: var(--accent); stroke-width: 1; }
+    .bad { fill: var(--warn); fill-opacity: .12; stroke: var(--warn); stroke-width: 1.2; }
+    .bads { fill: var(--warn); fill-opacity: .55; stroke: var(--warn); stroke-width: 1; }
+    .good { fill: var(--good); fill-opacity: .12; stroke: var(--good); stroke-width: 1.2; }
+    .goods { fill: var(--good); fill-opacity: .55; stroke: var(--good); stroke-width: 1; }
+    .ln { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+    .ar { fill: var(--muted); }
+    .rule { stroke: var(--line); stroke-width: 1; }
+    .dash { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 5 4; }
+  </style>
+  <defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="ar" d="M0,0 L8,4 L0,8 z"/></marker></defs>
+  <rect class="frame" x="0.6" y="0.6" width="638.8" height="386.8" rx="12"/>
+  <text class="t" x="320" y="28" text-anchor="middle">兩條注意力路線：層的配置</text>
+  <text class="b" x="14" y="66">DeepSeek V4.1-Flash：40 層 Causal Encoder–Decoder</text>
+  <rect class="bads" x="30" y="80" width="13" height="26" rx="2"/>
+  <rect class="bads" x="44" y="80" width="13" height="26" rx="2"/>
+  <rect class="accs" x="58" y="80" width="13" height="26" rx="2"/>
+  <rect class="accs" x="72" y="80" width="13" height="26" rx="2"/>
+  <rect class="accs" x="86" y="80" width="13" height="26" rx="2"/>
+  <rect class="accs" x="100" y="80" width="13" height="26" rx="2"/>
+  <rect class="accs" x="114" y="80" width="13" height="26" rx="2"/>
+  <rect class="accs" x="128" y="80" width="13" height="26" rx="2"/>
+  <rect class="accs" x="142" y="80" width="13" height="26" rx="2"/>
+  <rect class="accs" x="156" y="80" width="13" height="26" rx="2"/>
+  <rect class="accs" x="170" y="80" width="13" height="26" rx="2"/>
+  <rect class="accs" x="184" y="80" width="13" height="26" rx="2"/>
+  <rect class="accs" x="198" y="80" width="13" height="26" rx="2"/>
+  <rect class="accs" x="212" y="80" width="13" height="26" rx="2"/>
+  <rect class="accs" x="226" y="80" width="13" height="26" rx="2"/>
+  <rect class="accs" x="240" y="80" width="13" height="26" rx="2"/>
+  <rect class="accs" x="254" y="80" width="13" height="26" rx="2"/>
+  <rect class="accs" x="268" y="80" width="13" height="26" rx="2"/>
+  <rect class="accs" x="282" y="80" width="13" height="26" rx="2"/>
+  <rect class="accs" x="296" y="80" width="13" height="26" rx="2"/>
+  <rect class="accs" x="318" y="80" width="13" height="26" rx="2"/>
+  <rect class="accs" x="332" y="80" width="13" height="26" rx="2"/>
+  <rect class="accs" x="346" y="80" width="13" height="26" rx="2"/>
+  <rect class="accs" x="360" y="80" width="13" height="26" rx="2"/>
+  <rect class="accs" x="374" y="80" width="13" height="26" rx="2"/>
+  <rect class="accs" x="388" y="80" width="13" height="26" rx="2"/>
+  <rect class="accs" x="402" y="80" width="13" height="26" rx="2"/>
+  <rect class="accs" x="416" y="80" width="13" height="26" rx="2"/>
+  <rect class="accs" x="430" y="80" width="13" height="26" rx="2"/>
+  <rect class="accs" x="444" y="80" width="13" height="26" rx="2"/>
+  <rect class="accs" x="458" y="80" width="13" height="26" rx="2"/>
+  <rect class="accs" x="472" y="80" width="13" height="26" rx="2"/>
+  <rect class="accs" x="486" y="80" width="13" height="26" rx="2"/>
+  <rect class="accs" x="500" y="80" width="13" height="26" rx="2"/>
+  <rect class="accs" x="514" y="80" width="13" height="26" rx="2"/>
+  <rect class="accs" x="528" y="80" width="13" height="26" rx="2"/>
+  <rect class="accs" x="542" y="80" width="13" height="26" rx="2"/>
+  <rect class="accs" x="556" y="80" width="13" height="26" rx="2"/>
+  <rect class="accs" x="570" y="80" width="13" height="26" rx="2"/>
+  <rect class="accs" x="584" y="80" width="13" height="26" rx="2"/>
+  <line class="dash" x1="313" y1="74" x2="313" y2="114"/>
+  <text class="s" x="170" y="128" text-anchor="middle">encoder 20 層</text>
+  <text class="s" x="458" y="128" text-anchor="middle">decoder 20 層</text>
+  <rect class="bads" x="30" y="142" width="14" height="14" rx="2"/><text x="50" y="154">滑動窗口（前 2 層）</text>
+  <rect class="accs" x="200" y="142" width="14" height="14" rx="2"/><text x="220" y="154">Compressed Sparse Attention 2（其餘層）</text>
+  <text class="s" x="30" y="176">另有 Hierarchical Sparse Indexer、Single-Pass mHC；KV cache 為前代的 1/4 HBM、1/8 SSD</text>
+  <line class="rule" x1="14" y1="194" x2="626" y2="194"/>
+  <text class="b" x="14" y="224">Kimi K3：93 層，69 層 KDA ＋ 24 層 Gated MLA（約 3:1）</text>
+  <rect class="goods" x="20.0" y="242" width="5" height="26" rx="1"/>
+  <rect class="goods" x="26.4" y="242" width="5" height="26" rx="1"/>
+  <rect class="goods" x="32.8" y="242" width="5" height="26" rx="1"/>
+  <rect class="accs" x="39.2" y="238" width="5" height="34" rx="1"/>
+  <rect class="goods" x="45.6" y="242" width="5" height="26" rx="1"/>
+  <rect class="goods" x="52.0" y="242" width="5" height="26" rx="1"/>
+  <rect class="goods" x="58.4" y="242" width="5" height="26" rx="1"/>
+  <rect class="accs" x="64.8" y="238" width="5" height="34" rx="1"/>
+  <rect class="goods" x="71.2" y="242" width="5" height="26" rx="1"/>
+  <rect class="goods" x="77.6" y="242" width="5" height="26" rx="1"/>
+  <rect class="goods" x="84.0" y="242" width="5" height="26" rx="1"/>
+  <rect class="accs" x="90.4" y="238" width="5" height="34" rx="1"/>
+  <rect class="goods" x="96.8" y="242" width="5" height="26" rx="1"/>
+  <rect class="goods" x="103.2" y="242" width="5" height="26" rx="1"/>
+  <rect class="goods" x="109.6" y="242" width="5" height="26" rx="1"/>
+  <rect class="accs" x="116.0" y="238" width="5" height="34" rx="1"/>
+  <rect class="goods" x="122.4" y="242" width="5" height="26" rx="1"/>
+  <rect class="goods" x="128.8" y="242" width="5" height="26" rx="1"/>
+  <rect class="goods" x="135.2" y="242" width="5" height="26" rx="1"/>
+  <rect class="accs" x="141.6" y="238" width="5" height="34" rx="1"/>
+  <rect class="goods" x="148.0" y="242" width="5" height="26" rx="1"/>
+  <rect class="goods" x="154.4" y="242" width="5" height="26" rx="1"/>
+  <rect class="goods" x="160.8" y="242" width="5" height="26" rx="1"/>
+  <rect class="accs" x="167.2" y="238" width="5" height="34" rx="1"/>
+  <rect class="goods" x="173.6" y="242" width="5" height="26" rx="1"/>
+  <rect class="goods" x="180.0" y="242" width="5" height="26" rx="1"/>
+  <rect class="goods" x="186.4" y="242" width="5" height="26" rx="1"/>
+  <rect class="accs" x="192.8" y="238" width="5" height="34" rx="1"/>
+  <rect class="goods" x="199.2" y="242" width="5" height="26" rx="1"/>
+  <rect class="goods" x="205.6" y="242" width="5" height="26" rx="1"/>
+  <rect class="goods" x="212.0" y="242" width="5" height="26" rx="1"/>
+  <rect class="accs" x="218.4" y="238" width="5" height="34" rx="1"/>
+  <rect class="goods" x="224.8" y="242" width="5" height="26" rx="1"/>
+  <rect class="goods" x="231.2" y="242" width="5" height="26" rx="1"/>
+  <rect class="goods" x="237.6" y="242" width="5" height="26" rx="1"/>
+  <rect class="accs" x="244.0" y="238" width="5" height="34" rx="1"/>
+  <rect class="goods" x="250.4" y="242" width="5" height="26" rx="1"/>
+  <rect class="goods" x="256.8" y="242" width="5" height="26" rx="1"/>
+  <rect class="goods" x="263.2" y="242" width="5" height="26" rx="1"/>
+  <rect class="accs" x="269.6" y="238" width="5" height="34" rx="1"/>
+  <rect class="goods" x="276.0" y="242" width="5" height="26" rx="1"/>
+  <rect class="goods" x="282.4" y="242" width="5" height="26" rx="1"/>
+  <rect class="goods" x="288.8" y="242" width="5" height="26" rx="1"/>
+  <rect class="accs" x="295.2" y="238" width="5" height="34" rx="1"/>
+  <rect class="goods" x="301.6" y="242" width="5" height="26" rx="1"/>
+  <rect class="goods" x="308.0" y="242" width="5" height="26" rx="1"/>
+  <rect class="goods" x="314.4" y="242" width="5" height="26" rx="1"/>
+  <rect class="accs" x="320.8" y="238" width="5" height="34" rx="1"/>
+  <rect class="goods" x="327.2" y="242" width="5" height="26" rx="1"/>
+  <rect class="goods" x="333.6" y="242" width="5" height="26" rx="1"/>
+  <rect class="goods" x="340.0" y="242" width="5" height="26" rx="1"/>
+  <rect class="accs" x="346.4" y="238" width="5" height="34" rx="1"/>
+  <rect class="goods" x="352.8" y="242" width="5" height="26" rx="1"/>
+  <rect class="goods" x="359.2" y="242" width="5" height="26" rx="1"/>
+  <rect class="goods" x="365.6" y="242" width="5" height="26" rx="1"/>
+  <rect class="accs" x="372.0" y="238" width="5" height="34" rx="1"/>
+  <rect class="goods" x="378.4" y="242" width="5" height="26" rx="1"/>
+  <rect class="goods" x="384.8" y="242" width="5" height="26" rx="1"/>
+  <rect class="goods" x="391.2" y="242" width="5" height="26" rx="1"/>
+  <rect class="accs" x="397.6" y="238" width="5" height="34" rx="1"/>
+  <rect class="goods" x="404.0" y="242" width="5" height="26" rx="1"/>
+  <rect class="goods" x="410.4" y="242" width="5" height="26" rx="1"/>
+  <rect class="goods" x="416.8" y="242" width="5" height="26" rx="1"/>
+  <rect class="accs" x="423.2" y="238" width="5" height="34" rx="1"/>
+  <rect class="goods" x="429.6" y="242" width="5" height="26" rx="1"/>
+  <rect class="goods" x="436.0" y="242" width="5" height="26" rx="1"/>
+  <rect class="goods" x="442.4" y="242" width="5" height="26" rx="1"/>
+  <rect class="accs" x="448.8" y="238" width="5" height="34" rx="1"/>
+  <rect class="goods" x="455.2" y="242" width="5" height="26" rx="1"/>
+  <rect class="goods" x="461.6" y="242" width="5" height="26" rx="1"/>
+  <rect class="goods" x="468.0" y="242" width="5" height="26" rx="1"/>
+  <rect class="accs" x="474.4" y="238" width="5" height="34" rx="1"/>
+  <rect class="goods" x="480.8" y="242" width="5" height="26" rx="1"/>
+  <rect class="goods" x="487.2" y="242" width="5" height="26" rx="1"/>
+  <rect class="goods" x="493.6" y="242" width="5" height="26" rx="1"/>
+  <rect class="accs" x="500.0" y="238" width="5" height="34" rx="1"/>
+  <rect class="goods" x="506.4" y="242" width="5" height="26" rx="1"/>
+  <rect class="goods" x="512.8" y="242" width="5" height="26" rx="1"/>
+  <rect class="goods" x="519.2" y="242" width="5" height="26" rx="1"/>
+  <rect class="accs" x="525.6" y="238" width="5" height="34" rx="1"/>
+  <rect class="goods" x="532.0" y="242" width="5" height="26" rx="1"/>
+  <rect class="goods" x="538.4" y="242" width="5" height="26" rx="1"/>
+  <rect class="goods" x="544.8" y="242" width="5" height="26" rx="1"/>
+  <rect class="accs" x="551.2" y="238" width="5" height="34" rx="1"/>
+  <rect class="goods" x="557.6" y="242" width="5" height="26" rx="1"/>
+  <rect class="goods" x="564.0" y="242" width="5" height="26" rx="1"/>
+  <rect class="accs" x="570.4" y="238" width="5" height="34" rx="1"/>
+  <rect class="goods" x="576.8" y="242" width="5" height="26" rx="1"/>
+  <rect class="goods" x="583.2" y="242" width="5" height="26" rx="1"/>
+  <rect class="accs" x="589.6" y="238" width="5" height="34" rx="1"/>
+  <rect class="goods" x="596.0" y="242" width="5" height="26" rx="1"/>
+  <rect class="goods" x="602.4" y="242" width="5" height="26" rx="1"/>
+  <rect class="accs" x="608.8" y="238" width="5" height="34" rx="1"/>
+  <text class="s" x="320" y="292" text-anchor="middle">示意：實際交錯順序本文未查到，只確定 69:24 的數量</text>
+  <rect class="goods" x="30" y="306" width="14" height="14" rx="2"/><text x="50" y="318">KDA：固定大小狀態，成本接近線性</text>
+  <rect class="accs" x="330" y="303" width="14" height="20" rx="2"/><text x="350" y="318">Gated MLA：全域、可精確檢索</text>
+  <text class="s" x="30" y="342">另有 Attention Residuals（AttnRes）改善深層訊號衰減</text>
+  <text class="s" x="320" y="370" text-anchor="middle">DeepSeek 壓縮每一層的 KV；Kimi 讓多數層不保留完整 KV，再定期插入全域層補回精確檢索</text>
+</svg>
