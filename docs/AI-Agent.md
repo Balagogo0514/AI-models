@@ -1,6 +1,6 @@
 # AI Agent：運作模式、記憶規劃、Skill 與 MCP／RAG／Subagent／Hook／Plugin／CLAUDE.md／Memory／Workflow／Command／Rule／Settings／Tool／Prompt／Agent／Model／Context／Instruction
 
-> 資料日期：2026-12-06（第 1 到 53 節）；2026-12-07（第 54 到 58 節）；2026-12-10（第 59 到 63 節）；2026-12-16（第 64 到 73 節）；2026-12-17（第 74 到 103 節）  
+> 資料日期：2026-12-06（第 1 到 53 節）；2026-12-07（第 54 到 58 節）；2026-12-10（第 59 到 63 節）；2026-12-16（第 64 到 73 節）；2026-12-17（第 74 到 103 節）；2026-12-20（第 19.3 節）  
 > 不涵蓋：產品與平行工作方式見 [Claude-Agent](Claude-Agent.md)；硬體記憶體（GPU／RAM）的容量估算見 [Enterprise-AI-Integration](Enterprise-AI-Integration.md) §7.5 與 [Transformer-Attention](Transformer-Attention.md)。  
 > 讀法：**【論文】** 取自論文的搜尋結果摘要（**我沒有開啟論文全文**）；**【官方】** 取自 Anthropic、MCP 規格網站或 OpenAI 官方文件的搜尋結果摘錄（**沒有開啟完整頁面**；Claude Code 的 workflows、skills、commands、memory、plugins-reference、settings、permissions、tools-reference、tool use 概覽、cli-reference、memory、how Claude Code works、Agent SDK、兩篇 Anthropic 工程部落格、skill 撰寫最佳實務、model-config、sub-agents、context window、costs 與 output styles 頁面例外，見第 104.10、104.11、104.12、104.13、104.14、104.15、104.16、104.17、104.18、104.19 節），或 claude-api 技能文件；**【第三方】** 取自 OWASP、Snyk、BeyondTrust、Palo Alto Networks、PromptArmor、Red Hat 與部落格等非廠商文章的搜尋結果摘要（**沒有開啟全文**）；**【本庫】** 取自本庫已整理的文件；**【實測】** 是在本庫工作區真的跑過的指令與輸出（只有第 2.2 節的例子）；**【整理】** 是我的歸納與比較；**【建議】** 是我的設計建議，**沒有實測**；**【推論】** 是我的類推；**【未驗證】** 是我憑記憶寫的，沒有查證。  
 > ⚠️ **限制**：本文是整理，不是實驗，沒有實測。各主題哪些官方頁面只讀到摘要、哪些沒查到、哪些是我的推論或設計建議，見第 104 節「驗證說明與限制」（依主題分為第 104.1 到 104.19 節）。官方產品功能與欄位變動快，請以現行官方頁面為準；論文數字是當時模型與基準的結果，不能直接搬到現在的模型；「所有模式」做不到，運作模式只收常被命名的。  
@@ -53,6 +53,7 @@
 
 - **Skill 給「怎麼做」的知識與流程，MCP 給「能連到什麼」的連線與能力**；兩者最後都變成 context 裡的內容（第 18 節）。
 - **載入方式不同**：Skill 的描述常駐、本文按需載入、腳本在 context 外執行；MCP 在 Claude Code 是工具名稱常駐、完整 schema 延後，回傳進 context（第 19 節）。
+- **自動觸發的 skill 由 LLM 決定**：harness 準備候選清單（名稱與描述）並執行 `Skill` 工具，LLM 讀描述判斷要不要用；harness 能保證的只有「不出現在清單上」，一定要發生的事放 hook（第 19.3 節）。
 - **常一起用**：MCP 提供連線，Skill 記錄怎麼用；**一定要發生的事，靠 hook 或權限設定，不是靠這兩者**（第 21 節）。
 - **兩者都是注入面**：第三方 skill、MCP 的工具描述與回傳都要當不可信輸入（第 22 節）。
 
@@ -661,6 +662,37 @@ Anthropic 的 Skills 概覽把兩者並列：Skills 是**按需載入的任務�
 - **傳輸**：本機 server 通常用 stdio；遠端常用 Streamable HTTP（HTTP POST，可用 SSE 串流）。HTTP 傳輸適用授權框架；stdio 的憑證通常從環境取得（【官方】搜尋摘要）。
 - **Claude Code 的做法**（【本庫】）：`claude mcp add --transport http <name> <url>` 加入遠端 server（見 [Claude-Code-CLI](Claude-Code-CLI.md) 十八）；啟動時只載工具名稱與 server 指示，完整 schema 延後載入（tool search 預設開啟），工具回傳的內容進 context（見 [Claude-Context](Claude-Context.md) §6.2）；`/context all` 看每個 MCP 工具用了多少 tokens，`/mcp` 看 server 狀態。
 - **規格有多個版本**：搜尋摘要列出 2025-11-25、2026-07-28 與草案，並提到各版本對「有狀態 session」與「無狀態」的描述不同（【官方】，我沒有逐版核對）。**實作前請以[規格網站](https://modelcontextprotocol.io/specification)的現行版本為準。**
+
+### 19.3 自動觸發的 skill：誰決定
+
+**簡短回答：LLM 決定要不要用；harness 決定 LLM 能選哪些，並負責實際載入。** 這裡的「agent」指 LLM 加上外面那層程式的整體，外面那層程式稱為 **harness**，以 Claude Code 為例。
+
+![圖：自動觸發的 skill 由誰決定：harness 準備候選清單並執行 Skill 工具；LLM 判斷要不要用並照本文做；使用者輸入斜線指令時由人決定；一定要發生的事放 hook、CI 或權限](figures/agent-skill-trigger-who.svg)
+
+| 步驟 | 誰做 | 做什麼 | 依據 |
+|---|---|---|---|
+| ① 準備候選清單 | **harness** | 把可用 skill 的名稱與描述放進 context。哪些上清單，取決於啟用了哪些 plugin、有沒有設 `disable-model-invocation`、`paths` 是否符合，以及清單預算（約為 context 的 1%，超出時從最少用的開始丟描述，名稱仍保留） | 【本庫】[Claude-Plugin-Internal](Claude-Plugin-Internal.md) §8.1、§8.6；[Enterprise-AI-Integration](Enterprise-AI-Integration.md) §6.9 |
+| ② 判斷要不要用 | **LLM** | 讀使用者的請求與 skill 描述，自己判斷有沒有相關的 skill | 【官方】第 19.1 節「模型靠描述判斷要不要用」 |
+| ③ 載入 | LLM 發出、harness 執行 | LLM 呼叫 `Skill` 工具，harness 把 `SKILL.md` 本文放進對話 | 【本庫】第 85.3 節 |
+| ④ 照著做 | **LLM** | 本文留在對話裡，影響後面每一輪；怎麼詮釋、做到什麼程度，由模型決定 | 【本庫】第 20 節「不能保證行為；內容由模型詮釋」 |
+
+- **例外**：使用者直接輸入 `/名稱`（plugin 的 skill 是 `/plugin名:skill名`）時，是**人**決定的，跳過第 ② 步。
+- **比對是模型的推理**：本庫整理的官方說法都是「模型依描述判斷」；官方頁面沒有提到 harness 另外做關鍵字比對或向量檢索來挑 skill（【整理】）。
+
+**對設計 skill 的意義**（【建議】）：
+
+- **描述就是觸發條件**：模型只看得到名稱與描述，模糊或彼此重疊就會選錯或漏選。描述寫「做什麼、什麼時候用、不要用在哪」，觸發條件放最前面。
+- **harness 能保證的只有「不出現在清單上」**：不想被自動觸發，就設 `disable-model-invocation: true` 或用 `paths` 限制；沒有設定能保證「一定會觸發」。
+- **一定要發生的事不要只靠 skill**：放進 hook（由 harness 在固定事件執行，不經過模型判斷，見第 35 節）、CI 或權限設定。
+- **要驗證觸發，就得呼叫模型**：準備「提問、預期的 skill」測試組，改描述後重跑（[Enterprise-AI-Integration](Enterprise-AI-Integration.md) §6.9）；只做格式檢查（`claude plugin validate`）測不到這一層。
+
+| 機制 | 誰決定要不要用 |
+|---|---|
+| Skill（自動觸發） | LLM 依描述判斷 |
+| Skill（`/名稱` 叫用） | 使用者 |
+| MCP 工具 | LLM 決定要不要呼叫、傳什麼參數；工具本身的行為由程式決定（第 20 節） |
+| Hook | harness 在固定事件執行，不經過模型（第 35 節） |
+| `CLAUDE.md` | harness 依位置自動載入，每個 session 都在（第 45 節） |
 
 ---
 
@@ -3826,6 +3858,7 @@ Codex 的設定核心是 `config.toml`；【本庫】[CodeX-CLI](CodeX-CLI.md) �
 - **規格與功能變動快。** MCP 規格有 2025-11-25、2026-07-28 與草案多個版本，各版本對 session 與狀態的描述不同；Claude Code 的 skill 欄位與 MCP 行為請以現行官方文件為準。本庫 [Claude-Context](Claude-Context.md) 的細節（上限數字、tool search）標 ✅ 的是官方文件在當時的內容。
 - **Codex 部分只讀到搜尋摘要**，與 Anthropic 的 `SKILL.md` 格式是否相容未核對。
 - **第三方文章提到的 skill 字數與行數上限**沒有在官方頁面確認，不寫入。
+- **第 19.3 節（誰決定觸發）沒有新查官方頁面**：取自本文第 19.1、20、35、85.3 節與 [Claude-Plugin-Internal](Claude-Plugin-Internal.md)、[Enterprise-AI-Integration](Enterprise-AI-Integration.md) §6.9 已整理的官方內容；「harness 沒有另做關鍵字或向量篩選」是依這些說法的整理，官方頁面沒有直接寫出；`paths` 怎麼影響清單的實作細節沒有查證。
 - **不涵蓋**：MCP 的授權流程細節（OAuth 等）、server 的開發方法、`mcp-scan` 等掃描工具的實測、Claude API 的 MCP connector 與 Managed Agents 對 skill 的支援。
 
 ### 104.4 RAG 與 Skill（第 24 到 28 節）
