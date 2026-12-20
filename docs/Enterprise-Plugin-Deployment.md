@@ -1,15 +1,17 @@
 # 企業如何架 Claude Code plugin：marketplace、managed settings 與 MCP server
 
 > 資料日期：2026-12-20  
-> 範圍：企業內部發佈與強制啟用 Claude Code plugin 需要哪些元件、要不要架伺服器、部署步驟、依部門啟用、鎖定與管控，以及何時需要自己的 MCP server。  
+> 範圍：企業內部發佈與強制啟用 Claude Code plugin 需要哪些元件、要不要架伺服器、部署步驟、依部門啟用、鎖定與管控、何時需要自己的 MCP server，以及沒有網域名稱時用 IP 或內部 DNS（第 9 節）。  
 > 依據：本庫〈[Claude-Plugin-Internal](Claude-Plugin-Internal.md)〉（官方文件 2026-11-11 讀取）、〈[Claude-Code-Skills](Claude-Code-Skills.md)〉第 12 節、〈[Enterprise-AI-Integration](Enterprise-AI-Integration.md)〉第 6.10 到 6.12 節；這份是把三份的部署相關內容集中整理，沒有新查官方頁面。  
-> 標記：✅ 官方文件明載（取自上述本庫文件）　🛠 建議做法，非官方流程　⚠️ 未驗證
+> 第 9 節（用 IP 內部部署）是另外查的：只讀到官方頁面的搜尋摘要，沒有開啟完整頁面。  
+> 標記：✅ 官方文件明載（取自上述本庫文件）　🔎 官方頁面的搜尋摘要，沒有開啟完整頁面　🛠 建議做法，非官方流程　⚠️ 未驗證，或來自社群回報
 
 ## 1. 先給答案
 
 - **plugin 本身不用架伺服器** ✅：marketplace 是一個含 `.claude-plugin/marketplace.json` 的 git repo，放在公司現有的 GitHub 或 GitLab 即可，可以是私有 repo。
 - **派發與強制啟用用 managed settings** ✅：`extraKnownMarketplaces` 加 `enabledPlugins`，沿用公司既有的派發管道。
 - **真正要部署成服務的，只有 plugin 帶的 MCP server**：plugin 要查內部系統或大量文件時才需要；多人共用建議部署成遠端 HTTP server，加統一認證 🛠。
+- **沒有網域名稱也可以** 🔎：Claude Code 從使用者電腦直接連內部的 git 與 MCP server，可以用 IP；用 HTTPS 時要讓 Claude Code 信任內部 CA，建議另設內部 DNS 名稱（第 9 節）。
 
 ## 2. 架構元件
 
@@ -121,14 +123,78 @@ plugin 的 `.mcp.json` 連遠端 server，token 用 `userConfig` 的 `sensitive`
 - claude.ai 與 Cowork 支援的元件較少 ✅：有 `bin/` 的 plugin 不會安裝；本機 stdio MCP 不能在 claude.ai 使用，要改用遠端 `https://` 網址。
 - ⚠️ claude.ai 組織後台怎麼統一派發 plugin，本庫筆記沒有整理，這裡也沒有查證。主要用 claude.ai 的公司，要另外查官方的組織管理文件。
 
-## 9. 沒有驗證的
+## 9. 沒有網域名稱：用 IP 或內部 DNS
+
+本節依據官方頁面的**搜尋摘要**（標 🔎），我沒有開啟完整頁面，也沒有實際用 IP 測過。
+
+**可以用 IP。** Claude Code 跑在使用者自己的電腦上，是從使用者電腦**直接連**公司內部的 git 與 MCP server；只要內網連得到，不需要公開的網域名稱。
+
+### 9.1 marketplace（git repo）
+
+- marketplace 可以放在任何 git host，包括 GitLab、Bitbucket 與自架的伺服器；使用者電腦要有 `git`，且連得到那台主機 🔎。
+- **網址要以 `.git` 結尾** 🔎：Claude Code 靠 `.git` 結尾分辨「git repo」與「直接指向 `marketplace.json` 的網址」（GitHub issue #27526 也回報這個行為）。
+- git 本身接受 IP 形式的網址；Claude Code 用 IP 加 `.git` 的寫法我沒有實測 ⚠️。
+
+```bash
+claude plugin marketplace add https://10.0.0.20/platform/acme-marketplace.git
+```
+
+managed settings 的寫法，官方繁中頁面示範的是 `"source": "url"` 加 `.git` 網址 🔎：
+
+```json
+{
+  "extraKnownMarketplaces": {
+    "acme-marketplace": {
+      "source": { "source": "url", "url": "https://10.0.0.20/platform/acme-marketplace.git" }
+    }
+  }
+}
+```
+
+另有 `"source": "git"` 類型 🔎，但它在 `extraKnownMarketplaces` 裡的確切欄位名稱沒查到 ⚠️，用之前請對照官方 settings 參考文件。
+
+### 9.2 遠端 MCP server
+
+`.mcp.json` 的 `url` 可以直接寫 IP，例如 `https://10.0.0.30:8443/mcp`。要處理的是憑證：
+
+| 情況 | 要做什麼 |
+|---|---|
+| HTTPS 加 IP | 憑證由公司內部 CA 簽發，且要包含這個 IP（IP SAN）；這是 TLS 的一般規則，不是 Claude Code 特有的 |
+| 讓 Claude Code 信任內部 CA | 設 `NODE_EXTRA_CA_CERTS` 指向公司 CA 的 PEM 檔；連遠端 MCP server（包括登入請求）也會套用 🔎 |
+| 較新版本 | 也能讀作業系統的憑證庫：原生安裝版都支援，npm 安裝版需要 Node 22.15 以上 🔎 |
+| HTTP 不加密 | 技術上連得通，但 token 會以明文在內網傳送，不建議 🛠；OAuth 登入對 HTTP 有沒有限制沒有查證 ⚠️ |
+
+```bash
+export NODE_EXTRA_CA_CERTS=/path/to/company-ca.pem
+```
+
+社群回報的坑（⚠️ GitHub issue，未驗證）：寫在 `settings.json` 的 `env` 不一定生效，用 shell 的 export 較可靠；Windows 上有版本不吃這個變數；桌面版不會把這個變數傳給它啟動的 CLI。
+
+### 9.3 建議：用內部 DNS 🛠
+
+不需要買網域，在公司內部 DNS 設內部名稱即可，例如 `git.corp.internal`、`kb.corp.internal`：
+
+- IP 換了只要改 DNS，不用改 managed settings、`.mcp.json`，也不用重發所有 plugin。
+- 憑證可以用名稱簽發，比用 IP 好管理。
+
+直接用 IP 也能運作；內部 DNS 是為了之後好維護。
+
+### 9.4 要先確認的兩件事
+
+- **Claude Code 還是要連得到模型服務**：除非改用 Bedrock、Vertex 等雲端供應商，否則要能連到 Anthropic 的 API；內部部署的只有 marketplace 與 MCP，不包括模型。有公司 proxy 要另外設定（官方 corporate proxy 頁面）🔎。
+- **claude.ai 與 Cowork 的連線方式不同** ⚠️：我的理解是 claude.ai 的遠端連接器從 Anthropic 的雲端連過去，而不是從使用者電腦，因此連不到內網 IP；這點沒有查證。只用 Claude Code 沒有這個問題。
+
+## 10. 沒有驗證的
 
 - 這份是整理，沒有在企業環境實際部署過；第 4 節的 JSON 格式取自本庫已整理的官方範例，`examples/large-scale-knowledge` 只用 `claude plugin validate` 與本機安裝驗證過 marketplace 與 plugin，managed settings 沒有實際發佈測試。
 - `strictKnownMarketplaces` 的細節只讀到索引表的摘要，沒有核對完整頁面 ⚠️。
 - `strictPluginOnlyCustomization` 的實際影響要在測試環境先驗證 ⚠️。
+- **第 9 節（用 IP）**：只讀到官方頁面的搜尋摘要；沒有實際用 IP 安裝 marketplace 或連 MCP server；`"source": "git"` 的欄位名稱、OAuth 對 HTTP 的限制、claude.ai 連接器從哪裡連線都沒有查證；`NODE_EXTRA_CA_CERTS` 的問題來自社群回報。
 - 官方產品功能與設定鍵變動快，上線前請以現行官方文件為準。
 
-## 10. 參考
+## 11. 參考
 
 - 本庫：[Claude-Plugin-Internal](Claude-Plugin-Internal.md)（第三、六、十一節）、[Claude-Code-Skills](Claude-Code-Skills.md)（第 12 節）、[Enterprise-AI-Integration](Enterprise-AI-Integration.md)（第 6.9 到 6.12 節）、[examples/internal-marketplace](../examples/internal-marketplace/README.md)、[examples/large-scale-knowledge](../examples/large-scale-knowledge/README.md)。
 - 官方：[Create a marketplace](https://code.claude.com/docs/en/plugins/marketplace-reference.md)、[Manage plugins for your organization](https://code.claude.com/docs/en/plugins/org.md)、[Plugin manifest reference](https://code.claude.com/docs/en/plugins/manifest-reference.md)。
+- 第 9 節（🔎 只讀到搜尋摘要）：[Host a marketplace](https://code.claude.com/docs/en/plugins/host-marketplace)、[Discover plugins](https://code.claude.com/docs/en/discover-plugins.md)、[Plugin marketplaces（繁中）](https://docs.claude.com/zh-TW/docs/claude-code/plugin-marketplaces)、[Claude Desktop：Plugin marketplaces](https://claude.com/docs/third-party/claude-desktop/plugin-marketplaces.md)、[Network config](https://code.claude.com/docs/en/network-config)、[Corporate proxy](https://code.claude.com/docs/en/corporate-proxy)。
+- 第 9 節（⚠️ 社群）：[GitHub issue #27526](https://github.com/anthropics/claude-code/issues/27526)、[#22559](https://github.com/anthropics/claude-code/issues/22559)、[codanna：自簽 HTTPS 的 MCP 設定](https://docs.rs/crate/codanna/0.5.8/source/mcp-https-self-signed.md)。
