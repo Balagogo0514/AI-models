@@ -1,0 +1,134 @@
+# 企業如何架 Claude Code plugin：marketplace、managed settings 與 MCP server
+
+> 資料日期：2026-12-20  
+> 範圍：企業內部發佈與強制啟用 Claude Code plugin 需要哪些元件、要不要架伺服器、部署步驟、依部門啟用、鎖定與管控，以及何時需要自己的 MCP server。  
+> 依據：本庫〈[Claude-Plugin-Internal](Claude-Plugin-Internal.md)〉（官方文件 2026-11-11 讀取）、〈[Claude-Code-Skills](Claude-Code-Skills.md)〉第 12 節、〈[Enterprise-AI-Integration](Enterprise-AI-Integration.md)〉第 6.10 到 6.12 節；這份是把三份的部署相關內容集中整理，沒有新查官方頁面。  
+> 標記：✅ 官方文件明載（取自上述本庫文件）　🛠 建議做法，非官方流程　⚠️ 未驗證
+
+## 1. 先給答案
+
+- **plugin 本身不用架伺服器** ✅：marketplace 是一個含 `.claude-plugin/marketplace.json` 的 git repo，放在公司現有的 GitHub 或 GitLab 即可，可以是私有 repo。
+- **派發與強制啟用用 managed settings** ✅：`extraKnownMarketplaces` 加 `enabledPlugins`，沿用公司既有的派發管道。
+- **真正要部署成服務的，只有 plugin 帶的 MCP server**：plugin 要查內部系統或大量文件時才需要；多人共用建議部署成遠端 HTTP server，加統一認證 🛠。
+
+## 2. 架構元件
+
+![圖：企業部署 plugin 的架構：plugin 修改以 PR 提交、CI 驗證、合併進放在公司 git host 的 marketplace repo，不用架伺服器；IT 依群組發佈 managed settings，使用者機器的 Claude Code 自動註冊並用自己的 git 認證 clone；選用的遠端 MCP server 依登入身分過濾、唯讀並記錄稽核，再查內部系統或文件索引](figures/enterprise-plugin-deploy-arch.svg)
+
+| 元件 | 是什麼 | 要不要架伺服器 |
+|---|---|---|
+| **marketplace** | 含 `.claude-plugin/marketplace.json` 的 git repo ✅ | 不用，放在公司現有的 git host |
+| **plugin** | marketplace repo 裡的資料夾，或各自的 repo ✅ | 不用 |
+| **派發與強制啟用** | managed settings：`extraKnownMarketplaces` 加 `enabledPlugins` ✅ | 不用新伺服器，沿用既有派發管道 |
+| **MCP server**（選用） | 查內部系統或大量文件 | **要**；多人共用建議遠端 HTTP 加統一認證 🛠 |
+| **CI**（建議） | 跑 `claude plugin validate`、測試、文件同步 🛠 | 用公司現有的 CI |
+
+使用者端安裝 plugin 時，是在自己的機器上用自己已存的 git 認證 clone ✅，所以私有 repo 要讓每個使用者都有讀取權限。
+
+## 3. 部署步驟（建議順序）🛠
+
+1. **建 marketplace repo**：例如 `your-org/acme-marketplace`，先放 1 到 2 個 plugin。名稱要選別人不太會用的，因為使用者不能有兩個同名的 marketplace ✅。條目的 `name` 要和 plugin 的 `plugin.json` 一致 ✅。
+2. **在 CI 驗證**：每次 PR 對整個 marketplace 和每個 plugin 跑格式檢查。
+3. **發佈 managed settings**：由 IT 發到每台機器，讓 marketplace 自動註冊、plugin 自動安裝並啟用（第 4 節）。
+4. **依部門啟用**：把不同的 managed settings 分別發給各群組（第 5 節）。
+5. **需要時才架 MCP server**：遠端 HTTP、角色取自登入身分、先只做唯讀工具（第 6 節）。
+6. **最後才鎖定來源**：等前面都穩定再開，否則現有的專案 skill 會失效（第 7 節）。
+
+CI 的格式檢查指令：
+
+```bash
+claude plugin validate ./acme-marketplace --strict
+```
+
+## 4. managed settings 範例 ✅
+
+```json
+{
+  "extraKnownMarketplaces": {
+    "acme-marketplace": {
+      "source": { "source": "github", "repo": "your-org/acme-marketplace" },
+      "autoUpdate": true
+    }
+  },
+  "enabledPlugins": {
+    "acme-core@acme-marketplace": true
+  }
+}
+```
+
+- 使用者在自己的設定裡停用也擋不住，managed 優先 ✅。
+- managed settings 依 server-managed、MDM、設定檔的順序檢查，**只有一個來源生效**；要合併多個來源，設 `managedSourcesBehavior: "merge"` ✅。
+- 只針對**單一 repo**：在該 repo 的 `.claude/settings.json` 設同樣兩個鍵，但 `enabledPlugins` **不會自動安裝**，每位貢獻者還要自己安裝 ✅：
+
+```bash
+claude plugin install acme-core@acme-marketplace --scope project
+```
+
+## 5. 依部門啟用
+
+- **官方沒有「依使用者或部門」的單一開關** ✅：所有 plugin 相關設定都套用到收到設定的每個人。
+- 做法：把不同的 managed settings 分別發給各群組，例如全員一份（只啟用 `acme-core`）、計費團隊一份（`acme-core` 加 `acme-billing`）。
+- 拆 plugin 的方式 🛠：共同的 `acme-core`（導航、通用規範）加每個領域一個 plugin；不要把所有領域放進同一個 plugin 再全員啟用，否則每個人都會背著全部的 skill 描述。
+
+範例檔見本庫 [`examples/large-scale-knowledge/managed-settings/`](../examples/large-scale-knowledge/managed-settings/)。
+
+## 6. 什麼時候需要自己的 MCP server
+
+| 需要 | 不需要 |
+|---|---|
+| 要**依使用者身分過濾**（權限只能在服務端做） | 文件放在 git repo，而且大家都能看全部：clone 下來用 `Read`、`Grep` |
+| **多個 AI 應用要共用**同一份知識 | 只是流程、規定、檢查清單：skill、`CLAUDE.md`、rules |
+| **claude.ai 或 Cowork 使用者**也要查（他們讀不到本機檔案） | 已有好用的內部 CLI：直接用 `Bash`，官方 costs 頁面說這比 MCP 更省 context ✅ |
+| 量大到檔名與 `grep` 找不到，需要排序或語意搜尋 | 已有現成的 MCP server：先評估，不要重做 |
+| 常改、要稽核誰查了什麼 | 只想分發 skill 與 markdown：git、plugin、內部 marketplace |
+
+架的話 🛠：
+
+- **部署成遠端 HTTP**：一處部署、一處維護；本機 stdio server 在 claude.ai 不能用 ✅。
+- **角色取自登入身分**（SSO、OAuth），不是讓使用者自己填。
+- **先做唯讀**：工具少而精（例如 `search`、`get_doc`、`list_domains`），輸出有數量與長度上限。
+- **MCP 只是介面**：搜尋品質取決於後面的索引；不要讓模型一份一份讀大量文件。
+- **間接注入** ✅：工具結果會進 context，文件內容可能夾帶惡意指示，要控管來源。
+
+plugin 的 `.mcp.json` 連遠端 server，token 用 `userConfig` 的 `sensitive` 欄位收 ✅：
+
+```json
+{
+  "mcpServers": {
+    "kb": {
+      "type": "http",
+      "url": "${user_config.kb_url}",
+      "headers": { "Authorization": "Bearer ${user_config.kb_token}" }
+    }
+  }
+}
+```
+
+## 7. 鎖定與管控 ✅
+
+| 目的 | 設定 | 注意 |
+|---|---|---|
+| 只允許公司的 marketplace | `strictKnownMarketplaces`（允許清單）加 `disableSideloadFlags` | 允許清單漏掉 `{ "source": "skills-dir" }`，使用者放在 `.claude/skills/` 的目錄型 plugin 會停止載入 |
+| 不准專案或個人另外放 skill | `strictPluginOnlyCustomization`，可只鎖 `["skills"]` | 會讓現有的專案 skill 失效，最後才開 |
+| 封鎖特定 plugin | managed `enabledPlugins` 設成 `false` | 所有 scope 都擋，且從 marketplace 列表隱藏 |
+| 隱藏某個 skill | `skillOverrides` | **不影響 plugin 的 skill**；plugin 要用 `/plugin` 或 `enabledPlugins: false` |
+| 管控 MCP server | `allowedMcpServers`、`deniedMcpServers`、`managedMcpServers` | — |
+| 稽核 | OpenTelemetry 的 `plugin_installed`、`plugin_loaded` 事件 | — |
+
+## 8. 平台差異
+
+- 以上是 **Claude Code** 的做法。
+- claude.ai 與 Cowork 支援的元件較少 ✅：有 `bin/` 的 plugin 不會安裝；本機 stdio MCP 不能在 claude.ai 使用，要改用遠端 `https://` 網址。
+- ⚠️ claude.ai 組織後台怎麼統一派發 plugin，本庫筆記沒有整理，這裡也沒有查證。主要用 claude.ai 的公司，要另外查官方的組織管理文件。
+
+## 9. 沒有驗證的
+
+- 這份是整理，沒有在企業環境實際部署過；第 4 節的 JSON 格式取自本庫已整理的官方範例，`examples/large-scale-knowledge` 只用 `claude plugin validate` 與本機安裝驗證過 marketplace 與 plugin，managed settings 沒有實際發佈測試。
+- `strictKnownMarketplaces` 的細節只讀到索引表的摘要，沒有核對完整頁面 ⚠️。
+- `strictPluginOnlyCustomization` 的實際影響要在測試環境先驗證 ⚠️。
+- 官方產品功能與設定鍵變動快，上線前請以現行官方文件為準。
+
+## 10. 參考
+
+- 本庫：[Claude-Plugin-Internal](Claude-Plugin-Internal.md)（第三、六、十一節）、[Claude-Code-Skills](Claude-Code-Skills.md)（第 12 節）、[Enterprise-AI-Integration](Enterprise-AI-Integration.md)（第 6.9 到 6.12 節）、[examples/internal-marketplace](../examples/internal-marketplace/README.md)、[examples/large-scale-knowledge](../examples/large-scale-knowledge/README.md)。
+- 官方：[Create a marketplace](https://code.claude.com/docs/en/plugins/marketplace-reference.md)、[Manage plugins for your organization](https://code.claude.com/docs/en/plugins/org.md)、[Plugin manifest reference](https://code.claude.com/docs/en/plugins/manifest-reference.md)。

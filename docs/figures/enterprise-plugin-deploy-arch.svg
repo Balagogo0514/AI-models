@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 450" role="img" aria-labelledby="t d">
+  <title id="t">企業部署 Claude Code plugin 的架構</title>
+  <desc id="d">第一列：plugin 的修改以 PR 提交，CI 執行 claude plugin validate --strict，合併進放在公司 git host 的 marketplace repo，這一段不用架伺服器。第二列：IT 依群組發佈 managed settings，設定 extraKnownMarketplaces 與 enabledPlugins，使用者機器上的 Claude Code 依設定自動註冊 marketplace 並安裝 plugin，用使用者自己的 git 認證從 marketplace repo clone。第三列是選用的部分：plugin 的 .mcp.json 以 HTTPS 加 token 連到公司部署的遠端 MCP server，server 依登入身分過濾、只做唯讀工具並記錄稽核，再查內部系統或文件索引。只有 MCP server 需要部署成服務。</desc>
+  <style>
+    svg { --bg:#ffffff; --fg:#1c2330; --muted:#5b6678; --line:#c9cfda; --accent:#2f5fd0; --warn:#b4531a; --good:#1f7a4d; }
+    @media (prefers-color-scheme: dark) {
+      svg { --bg:#161b22; --fg:#e6e9ef; --muted:#9aa4b5; --line:#39414f; --accent:#8fb0ff; --warn:#e5a06a; --good:#5cc796; }
+    }
+    text { font-family: "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif; fill: var(--fg); font-size: 12.5px; }
+    .m { fill: var(--muted); }
+    .s { fill: var(--muted); font-size: 11px; }
+    .b { font-weight: 700; }
+    .t { font-size: 15px; font-weight: 700; }
+    .frame { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+    .box { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+    .acc { fill: var(--accent); fill-opacity: .12; stroke: var(--accent); stroke-width: 1.2; }
+    .accs { fill: var(--accent); fill-opacity: .55; stroke: var(--accent); stroke-width: 1; }
+    .bad { fill: var(--warn); fill-opacity: .12; stroke: var(--warn); stroke-width: 1.2; }
+    .bads { fill: var(--warn); fill-opacity: .55; stroke: var(--warn); stroke-width: 1; }
+    .good { fill: var(--good); fill-opacity: .12; stroke: var(--good); stroke-width: 1.2; }
+    .goods { fill: var(--good); fill-opacity: .55; stroke: var(--good); stroke-width: 1; }
+    .ln { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+    .ar { fill: var(--muted); }
+    .rule { stroke: var(--line); stroke-width: 1; }
+    .dash { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 5 4; }
+  </style>
+  <defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="ar" d="M0,0 L8,4 L0,8 z"/></marker></defs>
+  <rect class="frame" x="0.6" y="0.6" width="638.8" height="448.8" rx="12"/>
+  <text class="t" x="320" y="28" text-anchor="middle">企業部署 plugin：哪裡要伺服器</text>
+  <text class="s" x="20" y="54">發佈（平台團隊）：不用架伺服器</text>
+  <rect class="box" x="20" y="62" width="170" height="60" rx="8"/>
+  <text class="b" x="105.0" y="88.0" text-anchor="middle">plugin 修改</text>
+  <text class="m" x="105.0" y="104.0" text-anchor="middle">以 PR 提交</text>
+  <rect class="acc" x="235" y="62" width="170" height="60" rx="8"/>
+  <text class="b" x="320.0" y="88.0" text-anchor="middle">CI</text>
+  <text class="m" x="320.0" y="104.0" text-anchor="middle">plugin validate --strict</text>
+  <rect class="acc" x="450" y="62" width="170" height="60" rx="8"/>
+  <text class="b" x="535.0" y="88.0" text-anchor="middle">marketplace repo</text>
+  <text class="m" x="535.0" y="104.0" text-anchor="middle">放在公司 git host</text>
+  <line class="ln" x1="190" y1="92" x2="233" y2="92" marker-end="url(#a)"/>
+  <line class="ln" x1="405" y1="92" x2="448" y2="92" marker-end="url(#a)"/>
+  <text class="s" x="20" y="158">派發（IT）：沿用既有管道</text>
+  <rect class="acc" x="20" y="166" width="255" height="64" rx="8"/>
+  <text class="b" x="147.5" y="186.0" text-anchor="middle">managed settings（依群組）</text>
+  <text class="m" x="147.5" y="202.0" text-anchor="middle">extraKnownMarketplaces</text>
+  <text class="m" x="147.5" y="218.0" text-anchor="middle">＋ enabledPlugins</text>
+  <rect class="good" x="365" y="166" width="255" height="64" rx="8"/>
+  <text class="b" x="492.5" y="194.0" text-anchor="middle">使用者機器的 Claude Code</text>
+  <text class="m" x="492.5" y="210.0" text-anchor="middle">自動註冊 marketplace、安裝 plugin</text>
+  <line class="ln" x1="275" y1="198" x2="363" y2="198" marker-end="url(#a)"/>
+  <line class="ln" x1="535" y1="122" x2="535" y2="164" marker-end="url(#a)"/>
+  <text class="s" x="527" y="148" text-anchor="end">用使用者自己的 git 認證 clone</text>
+  <line class="rule" x1="14" y1="252" x2="626" y2="252"/>
+  <text class="s" x="20" y="276">選用：plugin 要查內部系統或大量文件時</text>
+  <rect class="bad" x="365" y="286" width="255" height="70" rx="8"/>
+  <text class="b" x="492.5" y="309.0" text-anchor="middle">遠端 MCP server（要部署）</text>
+  <text class="m" x="492.5" y="325.0" text-anchor="middle">依登入身分過濾、唯讀</text>
+  <text class="m" x="492.5" y="341.0" text-anchor="middle">輸出有上限、記錄稽核</text>
+  <rect class="box" x="20" y="286" width="255" height="70" rx="8"/>
+  <text class="b" x="147.5" y="317.0" text-anchor="middle">內部系統、文件索引</text>
+  <text class="m" x="147.5" y="333.0" text-anchor="middle">（檢索品質取決於索引）</text>
+  <line class="ln" x1="492" y1="230" x2="492" y2="284" marker-end="url(#a)"/>
+  <text class="s" x="484" y="272" text-anchor="end">.mcp.json：HTTPS ＋ token</text>
+  <line class="ln" x1="363" y1="321" x2="277" y2="321" marker-end="url(#a)"/>
+  <line class="rule" x1="14" y1="376" x2="626" y2="376"/>
+  <text class="s" x="320" y="398" text-anchor="middle">marketplace 是 git repo，不是伺服器；私有 repo 要讓每個使用者都有讀取權限</text>
+  <text class="s" x="320" y="416" text-anchor="middle">官方沒有依部門的單一開關：把不同的 managed settings 分別發給各群組</text>
+  <text class="s" x="320" y="434" text-anchor="middle">本機 stdio MCP 在 claude.ai 不能用；多人共用建議遠端 HTTP 加統一認證</text>
+</svg>
