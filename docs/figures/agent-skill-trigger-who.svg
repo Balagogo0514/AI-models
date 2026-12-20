@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" role="img" aria-labelledby="t d">
+  <title id="t">自動觸發的 skill：誰決定</title>
+  <desc id="d">兩條泳道：上方是 harness（例如 Claude Code），下方是 LLM。第一步 harness 準備候選清單：把可用 skill 的名稱與描述放進 context，並依啟用的 plugin、disable-model-invocation、paths 與清單預算決定哪些上清單。第二步 LLM 讀請求與描述，判斷要不要用。第三步 LLM 呼叫 Skill 工具，harness 執行並把 SKILL.md 本文放進對話。第四步 LLM 照本文做，內容由模型詮釋。例外：使用者輸入斜線指令時由人決定，跳過第二步。一定要發生的事放 hook、CI 或權限，由 harness 或系統執行，不經過模型判斷。</desc>
+  <style>
+    svg { --bg:#ffffff; --fg:#1c2330; --muted:#5b6678; --line:#c9cfda; --accent:#2f5fd0; --warn:#b4531a; --good:#1f7a4d; }
+    @media (prefers-color-scheme: dark) {
+      svg { --bg:#161b22; --fg:#e6e9ef; --muted:#9aa4b5; --line:#39414f; --accent:#8fb0ff; --warn:#e5a06a; --good:#5cc796; }
+    }
+    text { font-family: "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif; fill: var(--fg); font-size: 12.5px; }
+    .m { fill: var(--muted); }
+    .s { fill: var(--muted); font-size: 11px; }
+    .b { font-weight: 700; }
+    .t { font-size: 15px; font-weight: 700; }
+    .frame { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+    .box { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+    .acc { fill: var(--accent); fill-opacity: .12; stroke: var(--accent); stroke-width: 1.2; }
+    .accs { fill: var(--accent); fill-opacity: .55; stroke: var(--accent); stroke-width: 1; }
+    .bad { fill: var(--warn); fill-opacity: .12; stroke: var(--warn); stroke-width: 1.2; }
+    .bads { fill: var(--warn); fill-opacity: .55; stroke: var(--warn); stroke-width: 1; }
+    .good { fill: var(--good); fill-opacity: .12; stroke: var(--good); stroke-width: 1.2; }
+    .goods { fill: var(--good); fill-opacity: .55; stroke: var(--good); stroke-width: 1; }
+    .ln { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+    .ar { fill: var(--muted); }
+    .rule { stroke: var(--line); stroke-width: 1; }
+    .dash { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 5 4; }
+  </style>
+  <defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="ar" d="M0,0 L8,4 L0,8 z"/></marker></defs>
+  <rect class="frame" x="0.6" y="0.6" width="638.8" height="398.8" rx="12"/>
+  <text class="t" x="320" y="28" text-anchor="middle">自動觸發的 skill：誰決定</text>
+  <text class="b" x="18" y="66">harness</text><text class="s" x="18" y="82">如 Claude</text><text class="s" x="18" y="96">Code</text>
+  <text class="b" x="18" y="186">LLM</text>
+  <line class="rule" x1="14" y1="130" x2="626" y2="130"/>
+  <rect class="acc" x="96" y="48" width="252" height="70" rx="8"/>
+  <text class="b" x="222.0" y="71.0" text-anchor="middle">① 準備候選清單</text>
+  <text class="m" x="222.0" y="87.0" text-anchor="middle">名稱＋描述放進 context</text>
+  <text class="m" x="222.0" y="103.0" text-anchor="middle">依 plugin、手動設定、paths、預算篩選</text>
+  <rect class="acc" x="370" y="48" width="250" height="70" rx="8"/>
+  <text class="b" x="495.0" y="79.0" text-anchor="middle">③ 執行 Skill 工具</text>
+  <text class="m" x="495.0" y="95.0" text-anchor="middle">把 SKILL.md 本文放進對話</text>
+  <rect class="bad" x="96" y="150" width="252" height="70" rx="8"/>
+  <text class="b" x="222.0" y="181.0" text-anchor="middle">② 判斷要不要用</text>
+  <text class="m" x="222.0" y="197.0" text-anchor="middle">讀請求與描述，自己推理</text>
+  <rect class="bad" x="370" y="150" width="250" height="70" rx="8"/>
+  <text class="b" x="495.0" y="181.0" text-anchor="middle">④ 照本文做</text>
+  <text class="m" x="495.0" y="197.0" text-anchor="middle">怎麼詮釋、做到哪由模型決定</text>
+  <line class="ln" x1="222" y1="118" x2="222" y2="148" marker-end="url(#a)"/>
+  <path class="ln" d="M348,185 L358,185 L358,100 L368,100" marker-end="url(#a)"/>
+  <text class="s" x="364" y="144">呼叫 Skill 工具</text>
+  <line class="ln" x1="495" y1="118" x2="495" y2="148" marker-end="url(#a)"/>
+  <line class="rule" x1="14" y1="240" x2="626" y2="240"/>
+  <rect class="box" x="20" y="256" width="290" height="60" rx="8"/>
+  <text class="b" x="165.0" y="282.0" text-anchor="middle">例外：使用者輸入 /名稱</text>
+  <text class="m" x="165.0" y="298.0" text-anchor="middle">由人決定，跳過 ②</text>
+  <rect class="good" x="330" y="256" width="290" height="60" rx="8"/>
+  <text class="b" x="475.0" y="282.0" text-anchor="middle">一定要發生的事</text>
+  <text class="m" x="475.0" y="298.0" text-anchor="middle">放 hook、CI、權限，不經過模型判斷</text>
+  <text class="s" x="320" y="342" text-anchor="middle">harness 能保證的只有「不出現在清單上」（disable-model-invocation、paths）；沒有設定能保證「一定會觸發」</text>
+  <text class="s" x="320" y="362" text-anchor="middle">描述就是觸發條件：模型只看得到名稱與描述，模糊或重疊就會選錯或漏選</text>
+  <text class="s" x="320" y="382" text-anchor="middle">依據：本文第 19.1 節、Claude-Plugin-Internal、Enterprise-AI-Integration §6.9（官方文件整理）</text>
+</svg>
