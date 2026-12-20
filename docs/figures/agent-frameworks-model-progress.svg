@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" role="img" aria-labelledby="t d">
+  <title id="t">模型進步之後：哪些變了、哪些沒變</title>
+  <desc id="d">左欄是模型進步有幫助的部分，屬於流程中間：分析、推理與工具呼叫更準；寫串接程式更快，自己開發的成本下降；可以少用固定步驟的條件判斷節點。右欄是模型進步沒解決的部分，屬於外層系統工程：事件觸發、排隊與重試；憑證、權限與稽核；每案成本上限、去重與一定要執行的檢查；誰維護、出事誰處理。下方結論：要不要 n8n 看誰維護、要串多少系統、誰要改流程，不看模型強不強；不論選哪個，分析迴圈都放在自己能控制的程式裡。這是整理與建議，沒有實測。</desc>
+  <style>
+    svg { --bg:#ffffff; --fg:#1c2330; --muted:#5b6678; --line:#c9cfda; --accent:#2f5fd0; --warn:#b4531a; --good:#1f7a4d; }
+    @media (prefers-color-scheme: dark) {
+      svg { --bg:#161b22; --fg:#e6e9ef; --muted:#9aa4b5; --line:#39414f; --accent:#8fb0ff; --warn:#e5a06a; --good:#5cc796; }
+    }
+    text { font-family: "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif; fill: var(--fg); font-size: 12.5px; }
+    .m { fill: var(--muted); }
+    .s { fill: var(--muted); font-size: 11px; }
+    .b { font-weight: 700; }
+    .t { font-size: 15px; font-weight: 700; }
+    .frame { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+    .box { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+    .acc { fill: var(--accent); fill-opacity: .12; stroke: var(--accent); stroke-width: 1.2; }
+    .accs { fill: var(--accent); fill-opacity: .55; stroke: var(--accent); stroke-width: 1; }
+    .bad { fill: var(--warn); fill-opacity: .12; stroke: var(--warn); stroke-width: 1.2; }
+    .bads { fill: var(--warn); fill-opacity: .55; stroke: var(--warn); stroke-width: 1; }
+    .good { fill: var(--good); fill-opacity: .12; stroke: var(--good); stroke-width: 1.2; }
+    .goods { fill: var(--good); fill-opacity: .55; stroke: var(--good); stroke-width: 1; }
+    .ln { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+    .ar { fill: var(--muted); }
+    .rule { stroke: var(--line); stroke-width: 1; }
+    .dash { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 5 4; }
+  </style>
+  <defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="ar" d="M0,0 L8,4 L0,8 z"/></marker></defs>
+  <rect class="frame" x="0.6" y="0.6" width="638.8" height="398.8" rx="12"/>
+  <text class="t" x="320" y="28" text-anchor="middle">模型進步之後：哪些變了、哪些沒變</text>
+  <rect class="good" x="20" y="50" width="290" height="230" rx="10"/>
+  <text class="b" x="165" y="78" text-anchor="middle">模型進步有幫助（流程中間）</text>
+  <rect class="box" x="34" y="96" width="262" height="32" rx="6"/>
+  <text x="165" y="117" text-anchor="middle">分析、推理、工具呼叫更準</text>
+  <rect class="box" x="34" y="140" width="262" height="32" rx="6"/>
+  <text x="165" y="161" text-anchor="middle">寫串接程式更快，自己開發的成本下降</text>
+  <rect class="box" x="34" y="184" width="262" height="32" rx="6"/>
+  <text x="165" y="205" text-anchor="middle">可以少用固定步驟的條件判斷節點</text>
+  <rect class="bad" x="330" y="50" width="290" height="230" rx="10"/>
+  <text class="b" x="475" y="78" text-anchor="middle">模型進步沒解決（外層系統工程）</text>
+  <rect class="box" x="344" y="96" width="262" height="32" rx="6"/>
+  <text x="475" y="117" text-anchor="middle">事件觸發、排隊、失敗重試</text>
+  <rect class="box" x="344" y="140" width="262" height="32" rx="6"/>
+  <text x="475" y="161" text-anchor="middle">憑證、權限、稽核紀錄</text>
+  <rect class="box" x="344" y="184" width="262" height="32" rx="6"/>
+  <text x="475" y="205" text-anchor="middle">每案成本上限、去重、一定要執行的檢查</text>
+  <rect class="box" x="344" y="228" width="262" height="32" rx="6"/>
+  <text x="475" y="249" text-anchor="middle">誰維護、出事誰處理</text>
+  <rect class="acc" x="20" y="298" width="600" height="58" rx="10"/>
+  <text class="b" x="320" y="322" text-anchor="middle">要不要 n8n：看誰維護、要串多少系統、誰要改流程，不看模型強不強</text>
+  <text class="m" x="320" y="342" text-anchor="middle">不論選哪個，分析迴圈都放在自己能控制的程式裡</text>
+  <text class="s" x="320" y="384" text-anchor="middle">整理與建議，沒有實測；n8n 的功能描述只來自搜尋摘要</text>
+</svg>
