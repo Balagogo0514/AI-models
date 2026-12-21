@@ -5,6 +5,7 @@
     python3 -m venv .venv && .venv/bin/pip install -r tools/requirements.txt
     .venv/bin/python tools/build_site.py            # 輸出到 _site/
     .venv/bin/python tools/build_site.py --out /tmp/site
+    .venv/bin/python tools/build_site.py --single DeepSeek-Kimi   # 只輸出單一 HTML 檔（樣式與圖內嵌）
 
 新增文件：把 .md 放進 docs/ 即可，會自動出現在首頁的「其他」分類；
 想放進特定分類，編輯下方的 CATS。
@@ -297,6 +298,55 @@ class Site:
             print(f"{slug:26s} {p.stat().st_size // 1024:5d} KB  {self.stats[slug][1]:3d} 節  {self.stats[slug][2]:5d} 行")
         print("OK ->", self.out)
 
+    # ---- 單一 HTML 檔 ----
+    @staticmethod
+    def inline_svg(path: pathlib.Path, prefix: str) -> str:
+        """讀 SVG 並替 id 加前綴，避免同一頁多張圖的 id（title、desc、marker）互相衝突。"""
+        svg = re.sub(r"<\?xml[^>]*\?>\s*", "", path.read_text(encoding="utf-8"))
+        for old_id in set(re.findall(r'\bid="([^"]+)"', svg)):
+            new_id = f"{prefix}-{old_id}"
+            svg = svg.replace(f'id="{old_id}"', f'id="{new_id}"')
+            svg = svg.replace(f"url(#{old_id})", f"url(#{new_id})")
+            svg = svg.replace(f'href="#{old_id}"', f'href="#{new_id}"')
+            svg = re.sub(r'(aria-labelledby="[^"]*)', lambda m: re.sub(rf"(?<![\w-]){re.escape(old_id)}(?![\w-])", new_id, m.group(1)), svg)
+        return svg
+
+    def standalone(self, slug):
+        """輸出不依賴其他檔案的單一 HTML：內嵌 style.css 與 figures/ 的 SVG，站內連結改指向 GitHub。"""
+        if slug not in self.order:
+            raise SystemExit(f"找不到 docs/{slug}.md")
+        self.out.mkdir(parents=True, exist_ok=True)
+        if slug in CUSTOM_PAGES and (ASSETS / f"{slug}.src.html").exists():
+            self.custom_page(slug)
+        else:
+            self.page(slug)
+        path = self.out / f"{slug}.html"
+        doc = path.read_text(encoding="utf-8")
+        css = (ASSETS / "style.css").read_text(encoding="utf-8")
+        doc = doc.replace('<link rel="stylesheet" href="style.css">', f"<style>\n{css}\n</style>")
+
+        count = 0
+
+        def sub_img(m):
+            nonlocal count
+            f = SRC / m.group(1)
+            if not f.is_file():
+                return m.group(0)
+            count += 1
+            return self.inline_svg(f, f"fig{count}")
+
+        doc = re.sub(r'<img [^>]*\bsrc="(figures/[^"]+\.svg)"[^>]*>', sub_img, doc)
+        blob = GITHUB + "/blob/master/"
+        doc = doc.replace('href="index.html"', f'href="{GITHUB}"')
+        doc = re.sub(
+            r'href="([A-Za-z0-9._-]+)\.html(#[^"]*)?"',
+            lambda m: f'href="{GITHUB_DOCS}{m.group(1)}.md"' if m.group(1) in self.order else m.group(0),
+            doc,
+        )
+        doc = re.sub(r'href="\.\./([^"#]+)"', lambda m: f'href="{blob}{m.group(1)}"', doc)
+        path.write_text(doc, encoding="utf-8")
+        print(f"{slug}: {path}（{path.stat().st_size // 1024} KB，內嵌 {count} 張圖）")
+
 
 SPY = """<script>
 (function () {
@@ -331,5 +381,12 @@ document.querySelectorAll('.math').forEach(function (el) {
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description="docs/*.md -> 靜態網頁")
     ap.add_argument("--out", default=str(REPO / "_site"), help="輸出目錄（預設 _site/）")
+    ap.add_argument("--single", nargs="+", metavar="NAME",
+                    help="只輸出這幾篇（檔名不含 .md），每篇一個內嵌樣式與圖的 HTML 檔，不產生首頁")
     args = ap.parse_args()
-    Site(pathlib.Path(args.out)).build()
+    site = Site(pathlib.Path(args.out))
+    if args.single:
+        for name in args.single:
+            site.standalone(name)
+    else:
+        site.build()
