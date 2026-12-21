@@ -32,7 +32,7 @@ AI 模型、Agent 工程與開發工具的中文筆記集，涵蓋模型原理�
 | [Claude Code Context 組成](docs/Claude-Context.md) | 送給 LLM 的 context 如何組成、記憶（CLAUDE.md／auto memory／逐字稿）放在哪、彼此是否取代 |
 | [偵錯送給 LLM 的 Context：Claude Code 與 Codex](docs/Context-Debugging.md) | 我們能不能看到最後送給模型的 context：四個層次（組成與用量、逐字稿與 log、結構化事件、請求本體），Claude Code 的 `/context`、`--debug-file`、OpenTelemetry 與 `OTEL_LOG_RAW_API_BODIES`，Codex 的 `debug prompt-input` 與 `[otel]`，兩者共通的 logging proxy，以及隱私風險；Codex 官方頁面未能開啟，只用搜尋摘要與本庫內容 |
 | [建立公司內部 plugin](docs/Claude-Plugin-Internal.md) | 把 skill、agent、MCP、local knowledge 包成內部 plugin：結構、manifest、測試、發佈與全公司強制啟用 |
-| [企業如何架 plugin](docs/Enterprise-Plugin-Deployment.md) | 企業發佈與強制啟用 plugin：marketplace 是 git repo 不用架伺服器、managed settings 派發與依群組啟用、鎖定與管控設定、何時需要自己的遠端 MCP server、沒有網域名稱時用 IP 或內部 DNS、claude.ai 的差異；集中整理本庫三份文件，沒有實際部署測試 |
+| [企業如何架 plugin](docs/Enterprise-Plugin-Deployment.md) | 企業發佈與強制啟用 plugin：marketplace 是 git repo 不用架伺服器、managed settings 派發與依群組啟用、鎖定與管控設定、何時需要自己的遠端 MCP server（含內部統一控管的技術文件）、沒有網域名稱時用 IP 或內部 DNS、claude.ai 的差異；集中整理本庫三份文件，沒有實際部署測試 |
 | [企業整合模型：RAG、MCP、流程與資源判斷](docs/Enterprise-AI-Integration.md) | 六個整合層次、八階段流程、RAG 與 MCP 怎麼接內部資料與系統、權限階梯、公司大量 skill 與 markdown 的管理與何時需要自己的 MCP server、內部 marketplace、API／自架／微調的資源與成本判斷 |
 | [企業知識庫：依知識型態分層的架構與選型](docs/Enterprise-Knowledge-Base.md) | 公司內有多個不同功能的知識庫（功能開發、issue 排查）時：依知識型態選機制（RAG、LLM Wiki＋案件資料庫、MCP／API 工具、程式碼搜尋、資料庫）、統一入口與閘道層、LLM Wiki 經驗層的運作與建好之後的分工、共同 metadata 與生命週期、知識回饋整理（收集、分類、審核、寫回、驗證）、導入順序與要避免的事；設計建議，不指定產品 |
 | [Claude × React 本機開發](docs/Claude-React.md) | 在本機用 Claude Code 開發 React：CLAUDE.md、權限、dev server 與測試、Chrome 整合與 Playwright MCP、hooks、worktree 與 `/batch`、CI，以及用 Codex 做同樣的事（AGENTS.md、sandbox、Browser plugin）；區分官方功能與建議做法 |

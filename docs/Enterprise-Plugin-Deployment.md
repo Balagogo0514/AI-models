@@ -1,7 +1,7 @@
 # 企業如何架 Claude Code plugin：marketplace、managed settings 與 MCP server
 
-> 資料日期：2026-12-20  
-> 範圍：企業內部發佈與強制啟用 Claude Code plugin 需要哪些元件、要不要架伺服器、部署步驟、依部門啟用、鎖定與管控、何時需要自己的 MCP server，以及沒有網域名稱時用 IP 或內部 DNS（第 9 節）。  
+> 資料日期：2026-12-20；第 6.1 節為 2026-12-21  
+> 範圍：企業內部發佈與強制啟用 Claude Code plugin 需要哪些元件、要不要架伺服器、部署步驟、依部門啟用、鎖定與管控、何時需要自己的 MCP server（含內部統一控管的技術文件，第 6.1 節），以及沒有網域名稱時用 IP 或內部 DNS（第 9 節）。  
 > 依據：本庫〈[Claude-Plugin-Internal](Claude-Plugin-Internal.md)〉（官方文件 2026-11-11 讀取）、〈[Claude-Code-Skills](Claude-Code-Skills.md)〉第 12 節、〈[Enterprise-AI-Integration](Enterprise-AI-Integration.md)〉第 6.10 到 6.12 節；這份是把三份的部署相關內容集中整理，沒有新查官方頁面。  
 > 第 9 節（用 IP 內部部署）是另外查的：只讀到官方頁面的搜尋摘要，沒有開啟完整頁面。  
 > 標記：✅ 官方文件明載（取自上述本庫文件）　🔎 官方頁面的搜尋摘要，沒有開啟完整頁面　🛠 建議做法，非官方流程　⚠️ 未驗證，或來自社群回報
@@ -11,6 +11,7 @@
 - **plugin 本身不用架伺服器** ✅：marketplace 是一個含 `.claude-plugin/marketplace.json` 的 git repo，放在公司現有的 GitHub 或 GitLab 即可，可以是私有 repo。
 - **派發與強制啟用用 managed settings** ✅：`extraKnownMarketplaces` 加 `enabledPlugins`，沿用公司既有的派發管道。
 - **真正要部署成服務的，只有 plugin 帶的 MCP server**：plugin 要查內部系統或大量文件時才需要；多人共用建議部署成遠端 HTTP server，加統一認證 🛠。
+- **內部統一控管的技術文件，不一定要 MCP** 🛠：內容與更新控管靠 git repo 加 CI 同步就夠；有權限差異、要稽核、有 claude.ai 使用者要查，才加唯讀的檢索 MCP（第 6.1 節）。
 - **沒有網域名稱也可以** 🔎：Claude Code 從使用者電腦直接連內部的 git 與 MCP server，可以用 IP；用 HTTPS 時要讓 Claude Code 信任內部 CA，建議另設內部 DNS 名稱（第 9 節）。
 
 ## 2. 架構元件
@@ -106,6 +107,31 @@ plugin 的 `.mcp.json` 連遠端 server，token 用 `userConfig` 的 `sensitive`
 }
 ```
 
+### 6.1 內部統一控管的技術文件：要不要 MCP 🛠
+
+先分清楚「控管」指哪一種；多數情況先不用 MCP，等有需要再加。
+
+| 「控管」的意思 | git repo 加 plugin 夠嗎 | 要不要 MCP |
+|---|---|---|
+| **內容控管**：一份來源、有 owner、要審查、有版本、能追蹤誰改了什麼 | 夠：文件放一個 git repo，用 PR 審查，CODEOWNERS 指定負責人（CODEOWNERS 是 GitHub 的功能，不是 Claude Code 的） | 不用 |
+| **更新控管**：改了之後所有人都拿到最新版 | 大致夠：CI 把文件同步進 plugin，managed settings 設 `autoUpdate` 派發；但使用者要等 plugin 更新 | 要即時生效才需要 |
+| **存取控管**：不同的人看到不同的文件，例如財務文件只有財務能看 | 不夠：clone 下來的人看得到全部 | **要**，在服務端依登入身分過濾 |
+| **稽核控管**：要記錄誰查了哪份文件 | 不夠 | **要**，集中在服務端記錄 |
+
+**建議的做法：先不架，等有需要再加**
+
+1. **文件 repo 當唯一來源**：每份文件加 frontmatter，標明 owner、更新日期、適用範圍。
+2. **依功能分類**：必須遵守的規定放 managed `CLAUDE.md` 或專案 rules ✅（plugin 根目錄的 `CLAUDE.md` 不會載入）；常用的少數參考資料由 CI 同步進對應 skill 的 `references/`；其餘技術文件留在 repo，讓 Claude 用 `Read` 與 `Grep` 查。
+3. **出現下列任一項再加唯讀的檢索 MCP**：文件有權限差異；有 claude.ai 或 Cowork 使用者要查（他們讀不到本機檔案）；量大到 `grep` 找不到或找不準，需要排序或語意搜尋；文件常改、不想每次重發 plugin；要稽核誰查了什麼。
+
+**架的話，針對技術文件再加幾點**：
+
+- **回傳附出處**：文件 id、更新日期、owner，讓使用者能回頭查證。
+- **控管誰能寫入文件**：技術文件可能夾帶指令式文字，是間接注入的來源之一。
+- **權限在服務端做**，角色取自登入身分；使用者自己填的角色不是安全邊界。
+
+可執行的縮小版範例見 [examples/large-scale-knowledge](../examples/large-scale-knowledge/README.md)：文件 repo 加 frontmatter、路由腳本把 `reference` 同步進 skill、`corpus` 交給唯讀檢索 MCP 並依 audience 過濾。
+
 ## 7. 鎖定與管控 ✅
 
 | 目的 | 設定 | 注意 |
@@ -190,6 +216,7 @@ export NODE_EXTRA_CA_CERTS=/path/to/company-ca.pem
 - `strictKnownMarketplaces` 的細節只讀到索引表的摘要，沒有核對完整頁面 ⚠️。
 - `strictPluginOnlyCustomization` 的實際影響要在測試環境先驗證 ⚠️。
 - **第 9 節（用 IP）**：只讀到官方頁面的搜尋摘要；沒有實際用 IP 安裝 marketplace 或連 MCP server；`"source": "git"` 的欄位名稱、OAuth 對 HTTP 的限制、claude.ai 連接器從哪裡連線都沒有查證；`NODE_EXTRA_CA_CERTS` 的問題來自社群回報。
+- **第 6.1 節**：整理自本庫 Enterprise-AI-Integration §6.10、§6.11 與 `examples/large-scale-knowledge` 的設計，沒有新查官方頁面，也沒有在企業環境實際部署；「先不架 MCP」的判斷是建議，沒有實測 `Read`／`Grep` 在大量文件下找得準不準。
 - 官方產品功能與設定鍵變動快，上線前請以現行官方文件為準。
 
 ## 11. 參考
