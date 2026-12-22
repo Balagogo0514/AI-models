@@ -1,7 +1,7 @@
 # 企業如何架 Claude Code plugin：marketplace、managed settings 與 MCP server
 
-> 資料日期：2026-12-20；第 6.1 節為 2026-12-21  
-> 範圍：企業內部發佈與強制啟用 Claude Code plugin 需要哪些元件、要不要架伺服器、部署步驟、依部門啟用、鎖定與管控、何時需要自己的 MCP server（含內部統一控管的技術文件，第 6.1 節），以及沒有網域名稱時用 IP 或內部 DNS（第 9 節）。  
+> 資料日期：2026-12-20；第 6.1、6.2 節為 2026-12-21  
+> 範圍：企業內部發佈與強制啟用 Claude Code plugin 需要哪些元件、要不要架伺服器、部署步驟、依部門啟用、鎖定與管控、何時需要自己的 MCP server（含內部統一控管的技術文件，第 6.1 節；技術文件很多時怎麼找到相關資料，第 6.2 節），以及沒有網域名稱時用 IP 或內部 DNS（第 9 節）。  
 > 依據：本庫〈[Claude-Plugin-Internal](Claude-Plugin-Internal.md)〉（官方文件 2026-11-11 讀取）、〈[Claude-Code-Skills](Claude-Code-Skills.md)〉第 12 節、〈[Enterprise-AI-Integration](Enterprise-AI-Integration.md)〉第 6.10 到 6.12 節；這份是把三份的部署相關內容集中整理，沒有新查官方頁面。  
 > 第 9 節（用 IP 內部部署）是另外查的：只讀到官方頁面的搜尋摘要，沒有開啟完整頁面。  
 > 標記：✅ 官方文件明載（取自上述本庫文件）　🔎 官方頁面的搜尋摘要，沒有開啟完整頁面　🛠 建議做法，非官方流程　⚠️ 未驗證，或來自社群回報
@@ -12,6 +12,7 @@
 - **派發與強制啟用用 managed settings** ✅：`extraKnownMarketplaces` 加 `enabledPlugins`，沿用公司既有的派發管道。
 - **真正要部署成服務的，只有 plugin 帶的 MCP server**：plugin 要查內部系統或大量文件時才需要；多人共用建議部署成遠端 HTTP server，加統一認證 🛠。
 - **內部統一控管的技術文件，不一定要 MCP** 🛠：內容與更新控管靠 git repo 加 CI 同步就夠；有權限差異、要稽核、有 claude.ai 使用者要查，才加唯讀的檢索 MCP（第 6.1 節）。
+- **技術文件很多時，找得到靠文件整理，再靠搜尋** 🛠：先補好檔名、frontmatter、摘要與別名；用 `Grep` 加索引起步；命中率不夠再加檢索服務；用 30 到 50 個真實問題量測（第 6.2 節）。
 - **沒有網域名稱也可以** 🔎：Claude Code 從使用者電腦直接連內部的 git 與 MCP server，可以用 IP；用 HTTPS 時要讓 Claude Code 信任內部 CA，建議另設內部 DNS 名稱（第 9 節）。
 
 ## 2. 架構元件
@@ -132,6 +133,54 @@ plugin 的 `.mcp.json` 連遠端 server，token 用 `userConfig` 的 `sensitive`
 
 可執行的縮小版範例見 [examples/large-scale-knowledge](../examples/large-scale-knowledge/README.md)：文件 repo 加 frontmatter、路由腳本把 `reference` 同步進 skill、`corpus` 交給唯讀檢索 MCP 並依 audience 過濾。
 
+### 6.2 技術文件很多時，怎麼有效率找到相關的資料 🛠
+
+**找得到，七成靠文件本身整理得好，三成靠搜尋工具。** 這一節是建議，整理自本庫 [Enterprise-AI-Integration](Enterprise-AI-Integration.md)、[Enterprise-Knowledge-Base](Enterprise-Knowledge-Base.md) 與 `examples/large-scale-knowledge`，搜尋品質沒有在實際文件上量測。
+
+**① 先整理文件，最划算**
+
+| 做法 | 為什麼有效 |
+|---|---|
+| 檔名與標題要具體：`rollback-guide.md` 比 `notes2.md` 好 | `grep`、檔名比對與模型判讀都靠它 |
+| 每份文件加 frontmatter：id、標題、領域、類型、owner、更新日期、一句話摘要、關鍵字與別名 | 能依領域與類型縮小範圍，過期的能被找出來 |
+| 「什麼時候讀」寫成一句話 | 不開檔就能判斷相不相關 |
+| 別名與中英文對照，例如「回復／rollback／回滾」 | 最常見的找不到，是問法和文件用字不同 |
+| 一份文件一個主題，太長的拆成主題檔 | 整份讀入是純成本，也讓搜尋結果更準 |
+| 每個目錄一份索引（README 或目錄表） | 先讀索引再讀內容，比全庫搜尋快 |
+| 刪掉或標記過期文件 | 找到過期的內容比找不到更糟 |
+
+`examples/large-scale-knowledge` 的 `kb_route.py` 可以自動檢查欄位、對過期文件警告，並從 frontmatter 產生導覽表，避免索引過期。
+
+**② 搜尋分三層，由簡到繁**
+
+1. **文件放 git repo，讓 Claude 用 `Grep` 與 `Read` 找**：文件量不大、大家都能看全部時就夠；前提是上面的結構要好。
+2. **常用的少數文件掛在 skill 底下**（`references/`），附「什麼時候讀」的表：最常見的任務不用搜尋就拿到。
+3. **加檢索服務（MCP 或 RAG）**：量大到 `grep` 找不到、問法與用字差很多，或有權限差異、要稽核、有 claude.ai 使用者要查時再加（第 6.1 節）。
+
+檢索服務的做法：
+
+- **混合搜尋**：關鍵字（BM25）抓精確詞，例如錯誤碼、服務名；向量搜尋抓語意相近的說法。技術文件有很多精確詞，不要只用向量。
+- **中文要處理斷詞**：範例用兩字切分（bigram）示範，正式環境要用專門的分詞或搜尋引擎。
+- **回傳摘要與出處**（id、更新日期、owner），讓模型先看摘要再決定要不要讀全文，不要一次回傳整份文件。
+- **支援依領域、類型縮小範圍**，工具少而精：`search`、`get_doc`、`list_domains`。
+
+**③ 用資料決定，不要憑感覺**
+
+- 準備 30 到 50 個真實問題，每題標出正確答案在哪份文件。
+- 量兩個數字：**前 3 筆結果有沒有包含正確文件**，以及**模型最後有沒有引用到它**。
+- 每次改結構、換搜尋方法、改摘要就重跑；找不到的題目看原因：用字不同（補別名）、文件太長（拆檔）、文件不存在（補文件）、排序不好（換搜尋方法）。
+
+**④ 常見的坑**
+
+| 坑 | 為什麼不好 |
+|---|---|
+| 一開始就上向量資料庫 | 文件結構沒整理，向量搜尋只是把混亂搬進索引 |
+| 把全部文件塞進 context 或一個大 skill | 成本高，也找不準 |
+| 不處理過期內容 | 舊版文件排在前面，Claude 會用錯的資料回答 |
+| 只看搜尋結果漂亮 | 要看最後回答有沒有引用到正確文件 |
+
+**建議的順序**：盤點文件並補 frontmatter 與摘要；用 `Grep` 加索引測試，量前 3 筆命中率；常用的掛進 skill；命中率不夠或有權限需求，再加檢索服務。
+
 ## 7. 鎖定與管控 ✅
 
 | 目的 | 設定 | 注意 |
@@ -217,6 +266,7 @@ export NODE_EXTRA_CA_CERTS=/path/to/company-ca.pem
 - `strictPluginOnlyCustomization` 的實際影響要在測試環境先驗證 ⚠️。
 - **第 9 節（用 IP）**：只讀到官方頁面的搜尋摘要；沒有實際用 IP 安裝 marketplace 或連 MCP server；`"source": "git"` 的欄位名稱、OAuth 對 HTTP 的限制、claude.ai 連接器從哪裡連線都沒有查證；`NODE_EXTRA_CA_CERTS` 的問題來自社群回報。
 - **第 6.1 節**：整理自本庫 Enterprise-AI-Integration §6.10、§6.11 與 `examples/large-scale-knowledge` 的設計，沒有新查官方頁面，也沒有在企業環境實際部署；「先不架 MCP」的判斷是建議，沒有實測 `Read`／`Grep` 在大量文件下找得準不準。
+- **第 6.2 節**：整理自本庫的既有筆記與範例加上我的判斷，沒有新查官方頁面，也沒有在你們的文件上量測；「七成靠整理、三成靠搜尋」只是說明優先順序的比喻，不是量測結果；混合搜尋與中文斷詞是一般做法，範例的 BM25 只是示範，沒有評估過真實文件的搜尋品質。
 - 官方產品功能與設定鍵變動快，上線前請以現行官方文件為準。
 
 ## 11. 參考
