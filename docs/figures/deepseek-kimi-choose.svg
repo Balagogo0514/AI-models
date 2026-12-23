@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 474" role="img" aria-labelledby="t d">
   <title id="t">DeepSeek 與 Kimi 的選型決策圖</title>
-  <desc id="d">依三個問題決定。第一，資料能否送到這兩家的 API：否就自架開放權重，DeepSeek V4.1-Flash 的硬體門檻較低，Kimi 權重約 1.56 TB。第二，若可以送出，主要是長時間 agent、終端操作或長文件嗎：是就選 Kimi K3.1 Pro，理由是百萬 token 的 agent 強化學習與 Terminal-Bench 領先。第三，若不是，量大或對成本、延遲敏感嗎：是就選 DeepSeek V4.1-Flash，單次成本約七分之一、每 token 啟用量小；否則兩者都可，用自己的案例集比較準確率與成本。另外，對外提供模型服務要看授權：Kimi 的模型即服務營收超過兩千萬美元要另簽協議，DeepSeek 的授權本文未查到。這是方向性建議，不是實測結論。</desc>
+  <desc id="d">依三個問題決定。第一，資料能否送到這兩家的 API：否就自架開放權重，DeepSeek V4.1-Flash 權重約 510 GB、門檻較低，Kimi 權重約 1.56 TB。第二，若可以送出，主要是長時間 agent、終端操作或長文件嗎：是就選 Kimi K3.1 Pro，理由是百萬 token 的 agent 強化學習與 Terminal-Bench 領先。第三，若不是，量大或對成本、延遲敏感嗎：是就選 DeepSeek V4.1-Flash，單次成本約七分之一、每 token 啟用量小；否則兩者都可，用自己的案例集比較準確率與成本。另外，對外提供模型服務要看授權：Kimi 的模型即服務營收超過兩千萬美元要另簽協議，DeepSeek V4.1-Flash 為 MIT 授權。這是方向性建議，不是實測結論。</desc>
   <style>
     svg { --bg:#ffffff; --fg:#1c2330; --muted:#5b6678; --line:#c9cfda; --accent:#2f5fd0; --warn:#b4531a; --good:#1f7a4d; }
     @media (prefers-color-scheme: dark) {
@@ -32,7 +32,7 @@
   <text x="185.0" y="96.5" text-anchor="middle">（兩家都是中國公司，先過資料政策）</text>
   <rect class="good" x="400" y="52" width="220" height="64" rx="8"/>
   <text class="b" x="510.0" y="71.0" text-anchor="middle">否 → 自架開放權重</text>
-  <text x="510.0" y="88.0" text-anchor="middle">V4.1-Flash 門檻較低</text>
+  <text x="510.0" y="88.0" text-anchor="middle">V4.1-Flash 約 510 GB</text>
   <text x="510.0" y="105.0" text-anchor="middle">（Kimi 權重約 1.56 TB）</text>
   <line class="ln" x1="350" y1="84" x2="398" y2="84" marker-end="url(#a)"/>
   <text class="b" x="375.0" y="78" text-anchor="middle">否</text>
@@ -62,6 +62,6 @@
   <rect class="box" x="20" y="352" width="330" height="48" rx="8"/>
   <text x="185.0" y="380.0" text-anchor="middle">兩者都可：用自己的案例集比準確率與成本</text>
   <line class="rule" x1="14" y1="418" x2="626" y2="418"/>
-  <text class="s" x="320" y="438" text-anchor="middle">對外提供模型服務時另看授權：Kimi 的 MaaS 營收超過 $20M 要另簽協議；DeepSeek 的授權本文未查到</text>
+  <text class="s" x="320" y="438" text-anchor="middle">對外提供模型服務時另看授權：Kimi 的 MaaS 營收超過 $20M 要另簽協議；DeepSeek V4.1-Flash 為 MIT</text>
   <text class="s" x="320" y="456" text-anchor="middle">benchmark 多來自第三方、harness 不同，這張圖是方向性建議，不是實測結論</text>
 </svg>
