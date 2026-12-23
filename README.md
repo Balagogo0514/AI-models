@@ -2,7 +2,7 @@
 
 AI 模型、Agent 工程與開發工具的中文筆記集，涵蓋模型原理與訓練、Claude Code／Codex 等 Agent 工具的使用與選型。以繁體中文撰寫。
 
-> 共 25 篇筆記。點標題即可開啟對應文件。
+> 共 26 篇筆記。點標題即可開啟對應文件。
 
 ## 學習資源
 
@@ -21,6 +21,7 @@ AI 模型、Agent 工程與開發工具的中文筆記集，涵蓋模型原理�
 | [Claude 模型差異](docs/Claude-Model.md) | Sonnet／Opus／Fable 等模型的規格、價格與 API 差異 |
 | [OpenAI 模型比較](docs/OpenAI-Model.md) | OpenAI 模型（API 版）的場景建議與比較 |
 | [DeepSeek 與 Kimi](docs/DeepSeek-Kimi.md) | DeepSeek（V4、V4.1-Flash、V4-Pro）與 Kimi（K3、K3.1 Pro）的產品線、架構（每 token 啟用參數、注意力路線）、訓練、效能、價格、授權與自架門檻，以及怎麼選；全部來自搜尋摘要，價格與 benchmark 多為第三方，沒有實測 |
+| [中國模型比較](docs/China-Models.md) | 千問、DeepSeek、Kimi、GLM、MiniMax 的編程與 code review 能力、API 與月租價格（含台幣）、自架成本與小公司怎麼選；全部來自搜尋摘要，沒有實測 |
 
 ## Agent 與開發工具
 

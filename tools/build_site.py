@@ -39,6 +39,7 @@ CATS = [
         ("Claude-Model", "Sonnet／Opus／Fable 等模型的規格、價格與 API 差異"),
         ("OpenAI-Model", "OpenAI 模型（API 版）的場景建議與比較"),
         ("DeepSeek-Kimi", "DeepSeek 與 Kimi 的架構、訓練、效能、價格、授權與選型"),
+        ("China-Models", "千問、DeepSeek、Kimi、GLM、MiniMax 的編程能力、API 與月租價格、自架成本與選型"),
     ]),
     ("Agent 與開發工具", [
         ("Agentic-Engineering", "Graph Engineering：把 Agent 執行流程建模為節點、狀態與轉移"),
