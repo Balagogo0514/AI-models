@@ -1,6 +1,6 @@
 # DeepSeek 與 Kimi：架構、訓練、效能、價格與選型
 
-> 資料日期：2026-12-19  
+> 資料日期：2026-12-19；V4.1-Flash 的總參數、授權、權重大小與自架門檻為 2026-12-23 更新  
 > 範圍：比較 DeepSeek（V4、V4.1-Flash、V4-Pro）與 Moonshot 的 Kimi（K3、K3.1 Pro）兩個開放權重模型家族：產品線、架構、訓練、效能、價格、授權與自架門檻，以及怎麼選。**這是比較與選型筆記，不是實測。**  
 > 讀法：**✅** 來源是官方技術報告、模型卡或官方公告，但**我只讀到搜尋結果的摘要，沒有開啟原文**；**🔎** 來源是第三方（彙整網站、媒體、部落格）；**⚠️** 來源互相矛盾，或沒查到；**【推論】** 是我從已知數字推算，沒有直接依據。  
 > ⚠️ **這份筆記的所有內容都來自網路搜尋摘要**；我沒有開啟任何官方頁面，也沒有呼叫任何一家的 API。價格與 benchmark 多來自第三方彙整網站，各來源有出入，只能看方向。
@@ -34,7 +34,7 @@
 
 | 面向 | DeepSeek V4.1-Flash | Kimi K3／K3.1 Pro |
 |---|---|---|
-| 總參數 | 552B MoE（✅）；⚠️ 一份第三方說法再加上 196B 的 Engram 參數、共約 748B，阿里雲與 NVIDIA 都列 552B | 2.8T MoE（✅） |
+| 總參數 | 骨幹 552B MoE（✅）；另有約 196B 的 Engram 記憶參數，合計約 748B，Hugging Face 統計的儲存參數為 763B（🔎） | 2.8T MoE（✅） |
 | 每 token 啟用 | **輸入 8B、輸出 16B**（✅） | **104B**（✅）；⚠️ 一篇社群文章寫約 50B，與官方模型卡不符 |
 | 骨幹 | 40 層 Causal Encoder–Decoder：20 層 encoder ＋ 20 層 decoder（✅） | 93 層，其中 1 層 dense（✅） |
 | 專家配置 | ⚠️ 沒查到 | 896 個路由專家、每 token 選 16 個、2 個共享專家；Stable LatentMoE（✅） |
@@ -94,7 +94,7 @@ DeepSeek Flash 快，**不只是因為參數比較少**：從 Transformer 骨幹
 | 項目 | V4-Flash | V4-Pro | V4.1-Flash |
 |---|---|---|---|
 | 狀態 | 2026-09-10 停用，舊名稱導向 V4.1-Flash（✅） | 仍在 API（🔎 V4-Pro-0813） | 現行（✅） |
-| 總參數 | 284B（✅） | 1.6T（✅） | 552B（✅）；⚠️ 一份第三方說法加上 Engram 共約 748B |
+| 總參數 | 284B（✅） | 1.6T（✅） | 骨幹 552B（✅）；加上 Engram 約 748B（🔎） |
 | 每 token 啟用 | 13B（✅） | 49B（✅） | 輸入 8B、輸出 16B（✅） |
 | 上下文 | 1M（✅） | 1M（✅） | 1M（🔎 阿里雲） |
 | 架構 | MoE | MoE | MoE ＋ Causal Encoder–Decoder（✅） |
@@ -166,13 +166,13 @@ DeepSeek Flash 快，**不只是因為參數比較少**：從 Transformer 骨幹
 | 面向 | DeepSeek | Kimi |
 |---|---|---|
 | 開放權重 | 有，V4-Pro、V4-Flash 在 Hugging Face（✅） | 有（✅） |
-| 授權 | ⚠️ **沒查到**，要到官方模型頁確認 | 自訂授權（Kimi K3 License／Kimi K3.1 Pro License），**不是 Apache 2.0，也不是 MIT**（🔎）。條款接近 MIT，但模型即服務（MaaS）業務 12 個月營收超過 $20M 要另簽協議，內部使用豁免（🔎） |
-| 權重格式與大小 | ⚠️ V4.1-Flash 的精度沒查到 | MXFP4，約 1.56 TB（🔎） |
+| 授權 | V4.1-Flash 權重為 **MIT**（🔎 多個來源，其中一個引用模型卡的授權行） | 自訂授權（Kimi K3 License／Kimi K3.1 Pro License），**不是 Apache 2.0，也不是 MIT**（🔎）。條款接近 MIT，但模型即服務（MaaS）業務 12 個月營收超過 $20M 要另簽協議，內部使用豁免（🔎） |
+| 權重格式與大小 | V4.1-Flash：約 510 GB；專家權重 FP4，其餘多為 FP8，其中 Engram 表約 203 GB（🔎） | MXFP4，約 1.56 TB（🔎） |
 
 【推論】自架門檻：
 
 - **Kimi**：光權重就要 1.56 TB，單台 8 卡 H200（每卡 141 GB，共約 1.13 TB）放不下，還沒算 KV cache；需要多節點或更大記憶體的 GPU。
-- **DeepSeek V4.1-Flash**：552B 參數，用 FP4 約 276 GB、FP8 約 552 GB，單台 8 卡伺服器有機會放下。實際精度沒查到，這只是量級估算。
+- **DeepSeek V4.1-Flash**：權重約 510 GB，vLLM 建議至少約 614 GB 的 GPU 記憶體（🔎），單台 8 卡 H200 放得下；有來源說把 Engram 表移到主機記憶體後，4 張 H200 就夠（🔎）。門檻比 Kimi 低，但仍是資料中心等級，小公司的單卡或雙卡機器跑不動完整版。
 
 ---
 
@@ -185,8 +185,8 @@ DeepSeek Flash 快，**不只是因為參數比較少**：從 Transformer 骨幹
 | 大量、低成本的分類、摘要、初篩 | DeepSeek V4.1-Flash | 單次成本約 1/7（第 6 節），每 token 啟用量小 |
 | 長時間 agent、終端操作、多步驟工具 | Kimi K3.1 Pro | 百萬 token agent RL（第 3 節），Terminal-Bench 領先（第 5 節） |
 | 長文件、全庫程式碼閱讀 | Kimi | KDA ＋ Gated MLA 的混合架構，加上長任務訓練 |
-| 資料不能出公司、要自架 | DeepSeek V4.1-Flash 較實際 | 硬體門檻低；Kimi 需要多節點（第 7 節） |
-| 對外提供商業模型服務 | 先看授權 | Kimi 有營收門檻條款；DeepSeek 授權沒確認 |
+| 資料不能出公司、要自架 | 有 8 卡伺服器時選 DeepSeek V4.1-Flash | 單台放得下；Kimi 需要多節點（第 7 節）。只有單卡時兩者都不適合，改看 [China-Models](China-Models.md) 第 6 節的小模型 |
+| 對外提供商業模型服務 | 先看授權 | Kimi 有營收門檻條款；DeepSeek V4.1-Flash 是 MIT（🔎），上線前仍要看模型頁原文 |
 
 **套到本庫的 coredump 成本漏斗**（[Claude-Coredump-Agent](Claude-Coredump-Agent.md) 第 6.3 節，【建議】）：
 
@@ -202,7 +202,7 @@ DeepSeek Flash 快，**不只是因為參數比較少**：從 Transformer 骨幹
 - **版本混亂**：API 別名會轉向新版（V4-Flash 已轉向 V4.1-Flash），評測與正式環境要固定版本。
 - **benchmark 不可直接比**：多數比較來自彙整網站，harness、推理預算、嘗試次數都不同。
 - **價格未經官方確認**：第 6 節的數字都來自第三方，上線前要看官方定價頁。
-- **授權**：Kimi 的自訂授權對大型 MaaS 業者有條件；DeepSeek 的授權這次沒查到。
+- **授權**：Kimi 的自訂授權對大型 MaaS 業者有條件；DeepSeek V4.1-Flash 查到的是 MIT，但來源是第三方，要以模型頁為準。
 
 ---
 
@@ -210,8 +210,9 @@ DeepSeek Flash 快，**不只是因為參數比較少**：從 Transformer 骨幹
 
 - 資料日期 2026-12-19。**所有內容都來自網路搜尋摘要，我沒有開啟任何原文**，也沒有呼叫任何一家的 API 或自架模型。
 - 標 ✅ 的架構與訓練數字，來源是官方技術報告、模型卡、Hugging Face 模型卡或官方公告的摘要；標 🔎 的價格、benchmark、發佈日期與授權條款，來源是第三方。
-- **沒查到的項目**：DeepSeek 的授權條款、兩家的訓練成本、Kimi 的預訓練 token 數、V4.1-Flash 的權重精度與專家配置、V4-Pro 的架構細節、V4-Flash 速度的獨立實測、Kimi 官方定價頁。
-- **來源互相矛盾的項目**：V4.1-Flash 總參數（552B 或約 748B）、Engram 是否在原版 V4、Kimi K3 啟用參數（104B 或約 50B）、K3.1 Pro 權重開放日期、程式 benchmark 的勝負、Kimi 價格。
+- **沒查到的項目**：兩家的訓練成本、Kimi 的預訓練 token 數、V4.1-Flash 的專家配置、V4-Pro 的架構細節、V4-Flash 速度的獨立實測、Kimi 官方定價頁。
+- **2026-12-23 更正**：原本寫 DeepSeek 授權沒查到、V4.1-Flash 用 FP4 約 276 GB；後者只用 552B 骨幹推算，漏掉 Engram 與 FP8 的部分，實際權重約 510 GB。總參數 552B 與約 748B 的差別在有沒有計入 Engram，不是矛盾。更正內容同樣只讀到搜尋摘要。
+- **來源互相矛盾的項目**：Engram 是否在原版 V4、Kimi K3 啟用參數（104B 或約 50B）、K3.1 Pro 權重開放日期、程式 benchmark 的勝負、Kimi 價格。
 - 第 2.2、6、7 節的倍數、單次成本與硬體估算是我算的（【推論】），算式寫在各節。
 - 圖：四張圖都整理自本文既有內容；[deepseek-kimi-attention.svg](figures/deepseek-kimi-attention.svg) 裡 Kimi 的層交錯順序是示意，只確定 69:24 的數量。
 
@@ -223,5 +224,6 @@ DeepSeek Flash 快，**不只是因為參數比較少**：從 Transformer 骨幹
 - DeepSeek（✅，只讀到摘要）：[DeepSeek-V4 技術報告](https://arxiv.org/pdf/2606.19348)、[DeepSeek-V4.1-Flash 論文](https://arxiv.org/pdf/2609.19969)、[DeepSeek V4 模型卡](https://fe-static.deepseek.com/chat/transparency/deepseek-V4-model-card-EN.pdf)、[V4.1-Flash 官方公告](https://api-docs.deepseek.com/news/news260910.md)、[NVIDIA NIM：deepseek-v4.1-flash](https://docs.api.nvidia.com/nim/reference/nvidia-deepseek-v4_1-flash)、[NVIDIA NIM：DeepSeek-V4-Flash](https://docs.api.nvidia.com/nim/reference/deepseek-ai-deepseek-v4-flash)、[阿里雲 Model Studio：deepseek-v4.1-flash](https://www.alibabacloud.com/help/en/model-studio/deepseek-v4-1-flash)。
 - DeepSeek（🔎）：[NVIDIA 技術部落格](https://developer.nvidia.com/blog/build-with-deepseek-v4-using-nvidia-blackwell-and-gpu-accelerated-endpoints)、[LMSYS：DeepSeek V4 day-0 支援](https://www.lmsys.org/blog/2026-04-25-deepseek-v4)、[Hugging Face：V4-Pro 技術報告討論](https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro/discussions/129)、[Kili：DeepSeek V4 Guide](https://kili-technology.com/blog/data-story-deepseek-v4)、[WaveSpeed：DeepSeek V4](https://wavespeed.ai/blog/posts/deepseek-v4-everything-we-know-about-the-upcoming-coding-ai-model/)、[Morph：DeepSeek V4](https://www.morphllm.com/deepseek-v4)。
 - Kimi（✅，只讀到摘要）：[moonshotai/Kimi-K3 · Hugging Face](https://huggingface.co/moonshotai/Kimi-K3)、[Kimi K3 技術報告](https://raw.githubusercontent.com/MoonshotAI/Kimi-K3/main/k3_tech_report.pdf)。
+- DeepSeek V4.1-Flash 授權與硬體（🔎，2026-12-23）：[Sysart](https://sysart.consulting/insights/deepseek-v4-1-self-hosting/)、[Yotta Labs](https://www.yottalabs.ai/post/deepseek-v4-1-flash-hardware-requirements-gpu-memory-2026)、[Enzu](https://enzu.com/deepseek-v4-1-flash-gpu-requirements.php)、[Engram 量化論文](https://arxiv.org/pdf/2610.35985)。
 - Kimi（🔎）：[MarkTechPost：Kimi K3 發佈](https://www.marktechpost.com/2026/07/16/moonshot-ai-releases-kimi-k3-a-2-8-trillion-parameter-open-moe-model-with-kimi-delta-attention-and-1m-context/)、[Morph：Kimi K3.1](https://www.morphllm.com/kimi-k3-1)、[AICoder：K3.1 Pro 開放權重與授權](https://www.aicoder.com/news/news-20261104-kimi-k3-1-pro-open-weights-released-hugging-face-2-8t-mxfp4-license-20m-maas-clause)、[Geopolitechs：K3 權重與技術報告](https://www.geopolitechs.org/p/moonshot-released-kimi-k3-model-weights)。
 - 比較與價格（🔎）：[Gradually：V4.1-Flash vs Kimi K3](https://www.gradually.ai/en/llm-comparison/deepseek-v4.1-flash-vs-kimi-k3/)、[Gate.AI：K3.1 Pro vs V4.1-Flash](https://gate.ai/blog/kimi-k3.1-pro-vs-deepseek-v4.1-flash-performance-coding-api-costs)、[The Model Beat](https://themodelbeat.com/models/compare/deepseek-v4-1-flash-vs-kimi-k3)、[BenchLM：DeepSeek API Pricing](https://benchlm.ai/deepseek/api-pricing)、[Shattered.io：DeepSeek vs Kimi 價格](https://shattered.io/deepseek-api-pricing-vs-kimi-k3-1-pro-cached-input-0-006-vs-0-20-2026/)、[Fello AI：Kimi vs DeepSeek](https://felloai.com/kimi-vs-deepseek/)。
