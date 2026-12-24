@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 370" role="img" aria-labelledby="t d">
+  <title id="t">一個 MCP 入口，後面接 wiki 與 RAG</title>
+  <desc id="d">Claude 只呼叫一個 MCP server 的 search 與 get_doc。MCP server 依登入身分過濾權限、限制筆數與長度、標示結果的來源類型並記錄稽核。後面接兩個來源：先查 wiki，也就是整理並審核過的頁面；沒有再查 RAG，也就是原始文件切段後的索引。常被問到的問題由人審核後寫成 wiki 頁面。權限在 server 強制，wiki 與 RAG 套用同一套權限。這是設計建議，沒有實測。</desc>
+  <style>
+    svg { --bg:#ffffff; --fg:#1c2330; --muted:#5b6678; --line:#c9cfda; --accent:#2f5fd0; --warn:#b4531a; --good:#1f7a4d; }
+    @media (prefers-color-scheme: dark) {
+      svg { --bg:#161b22; --fg:#e6e9ef; --muted:#9aa4b5; --line:#39414f; --accent:#8fb0ff; --warn:#e5a06a; --good:#5cc796; }
+    }
+    text { font-family: "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif; fill: var(--fg); font-size: 12.5px; }
+    .m { fill: var(--muted); }
+    .s { fill: var(--muted); font-size: 11px; }
+    .b { font-weight: 700; }
+    .t { font-size: 15px; font-weight: 700; }
+    .frame { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+    .box { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+    .acc { fill: var(--accent); fill-opacity: .12; stroke: var(--accent); stroke-width: 1.2; }
+    .accs { fill: var(--accent); fill-opacity: .55; stroke: var(--accent); stroke-width: 1; }
+    .bad { fill: var(--warn); fill-opacity: .12; stroke: var(--warn); stroke-width: 1.2; }
+    .bads { fill: var(--warn); fill-opacity: .55; stroke: var(--warn); stroke-width: 1; }
+    .good { fill: var(--good); fill-opacity: .12; stroke: var(--good); stroke-width: 1.2; }
+    .goods { fill: var(--good); fill-opacity: .55; stroke: var(--good); stroke-width: 1; }
+    .ln { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+    .ar { fill: var(--muted); }
+    .rule { stroke: var(--line); stroke-width: 1; }
+    .dash { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 5 4; }
+  </style>
+  <defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="ar" d="M0,0 L8,4 L0,8 z"/></marker></defs>
+  <rect class="frame" x="0.6" y="0.6" width="638.8" height="368.8" rx="12"/>
+  <text class="t" x="320" y="28" text-anchor="middle">一個 MCP 入口，後面接 wiki 與 RAG</text>
+  <rect class="box" x="16" y="120" width="110" height="64" rx="8"/>
+  <text class="b" x="71.0" y="147.5" text-anchor="middle">Claude</text>
+  <text class="m" x="71.0" y="164.5" text-anchor="middle">search、get_doc</text>
+  <rect class="acc" x="176" y="84" width="170" height="136" rx="8"/>
+  <text class="b" x="261.0" y="122.0" text-anchor="middle">MCP server</text>
+  <text class="m" x="261.0" y="139.0" text-anchor="middle">依登入身分過濾權限</text>
+  <text class="m" x="261.0" y="156.0" text-anchor="middle">筆數與長度上限</text>
+  <text class="m" x="261.0" y="173.0" text-anchor="middle">結果標來源類型</text>
+  <text class="m" x="261.0" y="190.0" text-anchor="middle">稽核紀錄</text>
+  <rect class="good" x="400" y="60" width="224" height="76" rx="8"/>
+  <text class="b" x="512.0" y="85.0" text-anchor="middle">① 先查 wiki</text>
+  <text class="m" x="512.0" y="102.0" text-anchor="middle">整理並審核過的頁面</text>
+  <text class="m" x="512.0" y="119.0" text-anchor="middle">結論、常見問題、排查經驗</text>
+  <rect class="acc" x="400" y="168" width="224" height="76" rx="8"/>
+  <text class="b" x="512.0" y="193.0" text-anchor="middle">② 沒有再查 RAG</text>
+  <text class="m" x="512.0" y="210.0" text-anchor="middle">原始文件切段後的索引</text>
+  <text class="m" x="512.0" y="227.0" text-anchor="middle">規格、手冊、紀錄</text>
+  <path class="ln" d="M126,152 L174,152" marker-end="url(#a)"/>
+  <path class="ln" d="M346,152 L373,152 L373,98 L398,98" marker-end="url(#a)"/>
+  <path class="ln" d="M346,152 L373,152 L373,206 L398,206" marker-end="url(#a)"/>
+  <rect class="box" x="400" y="276" width="224" height="50" rx="8"/>
+  <text class="b" x="512.0" y="296.5" text-anchor="middle">常被問到的問題</text>
+  <text class="m" x="512.0" y="313.5" text-anchor="middle">人審核後寫成 wiki 頁面</text>
+  <path class="ln" d="M512,244 L512,274" marker-end="url(#a)"/>
+  <path class="ln" d="M624,301 L633,301 L633,98 L626,98" marker-end="url(#a)"/>
+  <rect class="bad" x="16" y="276" width="330" height="50" rx="8"/>
+  <text class="b" x="181.0" y="296.5" text-anchor="middle">權限在 server 強制，不靠提示詞</text>
+  <text class="m" x="181.0" y="313.5" text-anchor="middle">wiki 與 RAG 套用同一套權限</text>
+  <text class="s" x="320" y="352" text-anchor="middle">設計建議，沒有實測；本庫目前沒有三者合在一起的可執行範例</text>
+</svg>
