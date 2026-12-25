@@ -50,6 +50,7 @@ CATS = [
         ("Context-Debugging", "偵錯送給 LLM 的 context：Claude Code 與 Codex 各能看到什麼、OTEL_LOG_RAW_API_BODIES、debug prompt-input、logging proxy 與隱私風險"),
         ("Claude-Plugin-Internal", "把 skill、agent、MCP、local knowledge 包成內部 plugin：結構、測試、發佈與強制啟用"),
         ("Enterprise-Plugin-Deployment", "企業如何架 plugin：marketplace、managed settings 派發與依群組啟用、鎖定與管控、何時需要遠端 MCP server"),
+        ("FDE-Skills", "前線部署工程師（FDE）做什麼、需要哪些技能、怎麼練，以及小公司怎麼用這個角色"),
         ("Enterprise-AI-Integration", "六個整合層次、八階段流程、RAG 與 MCP 怎麼接內部資料與系統、權限階梯、公司大量 skill 與 markdown 的管理與何時需要自己的 MCP server、內部 marketplace、API／自架／微調的資源與成本判斷"),
         ("Enterprise-Knowledge-Base", "公司內有多個知識庫時的分層架構與選型：依知識型態選 RAG、LLM Wiki、MCP／API 工具、程式碼搜尋，統一入口、metadata 與生命週期、知識回饋整理"),
         ("Claude-React", "在本機用 Claude Code 與 Codex 開發 React：CLAUDE.md／AGENTS.md、權限、測試、瀏覽器驗證、hooks、worktree 與 /batch、CI"),
