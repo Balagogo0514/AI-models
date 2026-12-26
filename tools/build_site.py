@@ -66,10 +66,6 @@ CATS = [
     ]),
 ]
 
-# 這些頁面沿用手工設計的 HTML（含 SVG 圖），來源在 tools/site/<名稱>.src.html。
-# 注意：它不會隨 .md 自動更新，.md 改了之後要手動同步這份 HTML。
-CUSTOM_PAGES = {"Post-Training"}
-
 HEAD_COMMON = (
     '<meta charset="utf-8">\n'
     '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
@@ -236,24 +232,6 @@ class Site:
         (self.out / f"{slug}.html").write_text(doc, encoding="utf-8")
         return title, h2, lines
 
-    def custom_page(self, slug):
-        """沿用手工設計的 HTML：補上完整檔頭與返回首頁連結。"""
-        src = (ASSETS / f"{slug}.src.html").read_text(encoding="utf-8")
-        head, rest = src.split("<main>", 1)
-        reset = (
-            "<style>\n:root { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); color-scheme: light; }\n"
-            "html { color-scheme: light; }\n.backlink { font-size: 14px; color: var(--muted); text-decoration: none; }\n"
-            ".backlink:hover { color: var(--accent); }\n</style>\n"
-        )
-        page_html = (
-            '<!doctype html>\n<html lang="zh-Hant">\n<head>\n<meta charset="utf-8">\n'
-            '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
-            + head + reset
-            + '</head>\n<body style="margin:0">\n<main>\n<a class="backlink" href="index.html">← 首頁</a>\n'
-            + rest.replace("</main>", "</main>\n</body>\n</html>\n", 1)
-        )
-        (self.out / f"{slug}.html").write_text(page_html, encoding="utf-8")
-
     def index(self):
         cards = []
         for cat, items in self.cats:
@@ -288,12 +266,7 @@ class Site:
         if figures.is_dir():
             shutil.copytree(figures, self.out / "figures", dirs_exist_ok=True)
         for slug in self.order:
-            if slug in CUSTOM_PAGES and (ASSETS / f"{slug}.src.html").exists():
-                title, toc, _, _, lines = self.render(slug)
-                self.stats[slug] = (title, sum(1 for lvl, _, _ in toc if lvl == 2), lines)
-                self.custom_page(slug)
-            else:
-                self.stats[slug] = self.page(slug)
+            self.stats[slug] = self.page(slug)
         self.index()
         for slug in self.order:
             p = self.out / f"{slug}.html"
@@ -318,10 +291,7 @@ class Site:
         if slug not in self.order:
             raise SystemExit(f"找不到 docs/{slug}.md")
         self.out.mkdir(parents=True, exist_ok=True)
-        if slug in CUSTOM_PAGES and (ASSETS / f"{slug}.src.html").exists():
-            self.custom_page(slug)
-        else:
-            self.page(slug)
+        self.page(slug)
         path = self.out / f"{slug}.html"
         doc = path.read_text(encoding="utf-8")
         css = (ASSETS / "style.css").read_text(encoding="utf-8")
