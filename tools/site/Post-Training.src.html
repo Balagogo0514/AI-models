@@ -249,11 +249,12 @@ figure.dg figcaption { margin-top: 10px; font-size: 13.5px; color: var(--muted);
       <article class="method">
         <div class="tag">6</div>
         <h3>Distillation / 蒸餾</h3>
-        <p>讓大模型當老師、小模型當學生，把能力壓縮到更小、更快、更便宜的模型上。</p>
+        <p>讓大模型當老師、小模型當學生，把能力壓縮到更小、更快、更便宜的模型上。最常見的做法是用老師的答案做 SFT：準備題目、老師作答、篩掉錯的、訓練小模型、用沒看過的題目測試。</p>
+        <p><b>先看條款：</b>據第三方轉述，OpenAI、Anthropic、Google 都限制用輸出訓練競爭模型，Anthropic 另外禁止未經授權的蒸餾；DeepSeek-R1 的 MIT 授權允許。採用前要讀現行原文。</p>
         <div class="facts">
           <div class="fit"><h4>適合場景</h4><ul><li>邊緣部署</li><li>降低推論成本</li><li>需要高吞吐量的產品</li></ul></div>
           <div class="pro"><h4>優點</h4><ul><li>兼顧效果與效率</li><li>能保留部分大模型能力</li></ul></div>
-          <div class="con"><h4>限制</h4><ul><li>小模型仍有容量上限</li><li>蒸餾資料與 teacher 輸出品質很重要</li></ul></div>
+          <div class="con"><h4>限制</h4><ul><li>小模型仍有容量上限</li><li>蒸餾資料與 teacher 輸出品質很重要，老師的錯也會學到</li><li>只在教過的範圍可靠</li><li>常變的知識用 RAG，不要蒸餾</li></ul></div>
         </div>
       </article>
 

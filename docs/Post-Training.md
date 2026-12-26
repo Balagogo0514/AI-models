@@ -166,7 +166,30 @@ SFT（Supervised Fine-Tuning）是最常見的後訓練方法。做法是用高�
 
 ### 6. Distillation / 蒸餾
 
+> 本小節 2026-12-26 擴充。標 🔎 的來自搜尋摘要，沒有開啟原文；其餘是一般概念整理與建議，沒有實測。
+
 蒸餾是讓大模型當老師，小模型當學生，把能力壓縮到更小、更快、更便宜的模型上。
+
+![圖：模型蒸餾的流程：準備題目、大模型作答、篩掉錯的答案、訓練小模型、用沒看過的題目測試，夠好才上線；不夠好就補題目或加強篩選](figures/post-training-distillation.svg)
+
+**兩種常見方式**
+
+| | 學答案 | 學機率分布 |
+|---|---|---|
+| 學什麼 | 老師寫出來的文字，常包含推理過程 | 老師對每個字的把握程度 |
+| 需要 | 只要拿得到老師的輸出 | 通常要有老師的權重 |
+| 特點 | 簡單，本質上是「用老師的答案做 SFT」 | 資訊較多，門檻較高 |
+
+**實例**：DeepSeek 用 R1 產生約 80 萬筆資料，對 Qwen 與 Llama 的模型做 SFT（沒有做 RL），得到一批較小的推理模型 🔎。
+
+**和其他做法的差別**
+
+| 做法 | 改變什麼 |
+|---|---|
+| 蒸餾 | 訓練另一個較小的模型 |
+| 量化 | 同一個模型用較低精度儲存，較省記憶體 |
+| 微調 | 用資料調整模型；資料來自老師模型時就是蒸餾 |
+| RAG | 不改模型，作答時再查資料 |
 
 適合場景：
 
@@ -182,7 +205,24 @@ SFT（Supervised Fine-Tuning）是最常見的後訓練方法。做法是用高�
 限制：
 
 - 小模型仍有容量上限
-- 蒸餾資料與 teacher 輸出品質很重要
+- 蒸餾資料與 teacher 輸出品質很重要；老師的錯誤、偏見與編造的內容也會學到
+- 只在教過的範圍可靠，題目一換可能明顯變差
+- 知識會過時；常變的公司文件用 RAG，不要蒸餾進模型
+
+**開始之前先看條款** 🔎（第三方轉述，⚠️ 條款會變，採用前要讀現行原文；這裡不是法律意見）
+
+| 老師模型 | 轉述的限制 |
+|---|---|
+| OpenAI | 不可用輸出開發與其競爭的模型，部分用途有例外 |
+| Anthropic | 商業條款禁止訓練競爭模型；使用政策另外禁止**未經授權**用輸出訓練模型，包含蒸餾 |
+| Google Gemini API | 不可用來開發競爭模型 |
+| DeepSeek-R1 | MIT 授權，明文允許蒸餾；衍生的 Qwen、Llama 版本還要遵守原本基礎模型的授權 |
+
+開放權重不等於都能蒸餾，每個模型要各自看授權。
+
+**小公司需要嗎？** 多半不需要：便宜的小模型 API 已經很低價（見 [China-Models](China-Models.md) 第 4 節）。同時符合這三點才值得評估：任務固定（例如分類、擷取欄位）、量很大、資料不能送出公司或需要很快回應。先試現成小模型加好的提示詞，不夠再考慮。
+
+參考：[DeepSeek-R1 論文](https://arxiv.org/pdf/2501.12948)、[DeepSeek-R1 GitHub](https://github.com/deepseek-ai/deepseek-r1)、[各家條款整理](https://kontinent.ai/en/blog/distillation-terms-of-service-teacher-models)、[Anthropic 條款轉述](https://fourweekmba.com/ai-anthropic-terms-ban-training-rivals-user-says-claude-blocks/)、[OpenAI 與 Google 條款轉述](https://fourweekmba.com/ai-what-is-ai-model-distillation-and-why-labs-fight-it/)。
 
 ---
 
