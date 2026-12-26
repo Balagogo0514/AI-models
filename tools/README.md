@@ -30,7 +30,6 @@ python3 -m venv .venv
 | `build_site.py` | 轉換腳本 |
 | `requirements.txt` | 依賴（`markdown-it-py`，CommonMark 規則，與 GitHub 的巢狀清單判定一致） |
 | `site/style.css` | 共用樣式，色彩全用 token，淺色／深色各一組 |
-| `site/Post-Training.src.html` | Post-Training 的手工設計頁面（含 SVG 圖），見下方注意事項 |
 
 ## 新增文件
 
@@ -48,6 +47,5 @@ python3 -m venv .venv
 
 ## 注意事項
 
-- **Post-Training 頁面不會自動更新。** 它沿用手工設計的 HTML（`site/Post-Training.src.html`），`docs/Post-Training.md` 改了之後，需要手動同步這份 HTML，否則兩者會不一致。想改用純 Markdown 轉換，從 `build_site.py` 的 `CUSTOM_PAGES` 移除 `"Post-Training"` 即可（會失去手繪的圖）。
 - **頁面是轉換版**，原始 Markdown 以 repo 為準。
 - 網頁載入 Google Fonts（Noto Sans TC、JetBrains Mono）；離線時退回系統字型。
