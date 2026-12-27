@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 600" role="img" aria-labelledby="t d">
+  <title id="t">惡意內容植入的防禦流程</title>
+  <desc id="d">流程由上到下：外部內容一律當資料，不當指示。一，入口檢查，可疑就隔離，不直接刪除。二，模型讀取並提出動作，假設它可能已被騙。三，執行前檢查工具、參數與收件人是否在允許清單，不允許就拒絕並告警，檢查程式出錯也要拒絕。四，高風險動作要人工核准，畫面顯示實際參數。五，在隔離環境用最小權限執行。六，執行後檢查與稽核，異常就停用憑證、查影響、清衍生資料。前面的檢查能阻擋，執行後的只能發現與補救；沒有一層能保證擋下所有攻擊。</desc>
+  <style>
+    svg { --bg:#ffffff; --fg:#1c2330; --muted:#5b6678; --line:#c9cfda; --accent:#2f5fd0; --warn:#b4531a; --good:#1f7a4d; }
+    @media (prefers-color-scheme: dark) {
+      svg { --bg:#161b22; --fg:#e6e9ef; --muted:#9aa4b5; --line:#39414f; --accent:#8fb0ff; --warn:#e5a06a; --good:#5cc796; }
+    }
+    text { font-family: "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif; fill: var(--fg); font-size: 12.5px; }
+    .m { fill: var(--muted); }
+    .s { fill: var(--muted); font-size: 11px; }
+    .b { font-weight: 700; }
+    .t { font-size: 15px; font-weight: 700; }
+    .frame { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+    .box { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+    .acc { fill: var(--accent); fill-opacity: .12; stroke: var(--accent); stroke-width: 1.2; }
+    .accs { fill: var(--accent); fill-opacity: .55; stroke: var(--accent); stroke-width: 1; }
+    .bad { fill: var(--warn); fill-opacity: .12; stroke: var(--warn); stroke-width: 1.2; }
+    .bads { fill: var(--warn); fill-opacity: .55; stroke: var(--warn); stroke-width: 1; }
+    .good { fill: var(--good); fill-opacity: .12; stroke: var(--good); stroke-width: 1.2; }
+    .goods { fill: var(--good); fill-opacity: .55; stroke: var(--good); stroke-width: 1; }
+    .ln { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+    .ar { fill: var(--muted); }
+    .rule { stroke: var(--line); stroke-width: 1; }
+    .dash { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 5 4; }
+  </style>
+  <defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="ar" d="M0,0 L8,4 L0,8 z"/></marker></defs>
+  <rect class="frame" x="0.6" y="0.6" width="638.8" height="598.8" rx="12"/>
+  <text class="t" x="320" y="28" text-anchor="middle">惡意內容植入的防禦流程</text>
+  <rect class="box" x="20" y="48" width="290" height="46" rx="8"/>
+  <text class="b" x="165.0" y="66.5" text-anchor="middle">外部內容：文件、網頁、工具結果</text>
+  <text class="m" x="165.0" y="83.5" text-anchor="middle">一律當資料，不當指示</text>
+  <rect class="acc" x="20" y="122" width="290" height="46" rx="8"/>
+  <text class="b" x="165.0" y="140.5" text-anchor="middle">① 入口檢查</text>
+  <text class="m" x="165.0" y="157.5" text-anchor="middle">來源可信嗎？內容可疑嗎？</text>
+  <rect class="box" x="20" y="196" width="290" height="46" rx="8"/>
+  <text class="b" x="165.0" y="214.5" text-anchor="middle">② 模型讀取並提出動作</text>
+  <text class="m" x="165.0" y="231.5" text-anchor="middle">假設它可能已經被騙</text>
+  <rect class="acc" x="20" y="270" width="290" height="46" rx="8"/>
+  <text class="b" x="165.0" y="288.5" text-anchor="middle">③ 執行前檢查（可以擋）</text>
+  <text class="m" x="165.0" y="305.5" text-anchor="middle">工具、參數、收件人在允許清單嗎？</text>
+  <rect class="acc" x="20" y="344" width="290" height="46" rx="8"/>
+  <text class="b" x="165.0" y="362.5" text-anchor="middle">④ 高風險動作？</text>
+  <text class="m" x="165.0" y="379.5" text-anchor="middle">付款、刪除、對外傳送、改權限</text>
+  <rect class="good" x="20" y="418" width="290" height="46" rx="8"/>
+  <text class="b" x="165.0" y="436.5" text-anchor="middle">⑤ 在隔離環境用最小權限執行</text>
+  <text class="m" x="165.0" y="453.5" text-anchor="middle">限制可連的網路</text>
+  <rect class="acc" x="20" y="492" width="290" height="46" rx="8"/>
+  <text class="b" x="165.0" y="510.5" text-anchor="middle">⑥ 執行後檢查與 audit</text>
+  <text class="m" x="165.0" y="527.5" text-anchor="middle">遮蔽敏感資訊、記錄、偵測異常</text>
+  <path class="ln" d="M165.0,94 L165.0,120" marker-end="url(#a)"/>
+  <path class="ln" d="M165.0,168 L165.0,194" marker-end="url(#a)"/>
+  <path class="ln" d="M165.0,242 L165.0,268" marker-end="url(#a)"/>
+  <path class="ln" d="M165.0,316 L165.0,342" marker-end="url(#a)"/>
+  <path class="ln" d="M165.0,390 L165.0,416" marker-end="url(#a)"/>
+  <path class="ln" d="M165.0,464 L165.0,490" marker-end="url(#a)"/>
+  <text class="s" x="173.0" y="186" text-anchor="start">正常</text>
+  <text class="s" x="173.0" y="334" text-anchor="start">允許</text>
+  <text class="s" x="173.0" y="408" text-anchor="start">否</text>
+  <rect class="bad" x="376" y="122" width="248" height="46" rx="8"/>
+  <text class="b" x="500.0" y="140.5" text-anchor="middle">隔離，不直接刪除</text>
+  <text class="m" x="500.0" y="157.5" text-anchor="middle">停止讓 AI 讀到，保留原檔</text>
+  <path class="ln" d="M310,145 L374,145" marker-end="url(#a)"/>
+  <text class="s" x="343" y="139" text-anchor="middle">可疑</text>
+  <rect class="bad" x="376" y="270" width="248" height="46" rx="8"/>
+  <text class="b" x="500.0" y="288.5" text-anchor="middle">拒絕並告警</text>
+  <text class="m" x="500.0" y="305.5" text-anchor="middle">檢查程式出錯也要拒絕</text>
+  <path class="ln" d="M310,293 L374,293" marker-end="url(#a)"/>
+  <text class="s" x="343" y="287" text-anchor="middle">不允許</text>
+  <rect class="box" x="376" y="344" width="248" height="46" rx="8"/>
+  <text class="b" x="500.0" y="362.5" text-anchor="middle">人工核准</text>
+  <text class="m" x="500.0" y="379.5" text-anchor="middle">顯示實際參數，不只看摘要</text>
+  <path class="ln" d="M310,367 L374,367" marker-end="url(#a)"/>
+  <text class="s" x="343" y="361" text-anchor="middle">是</text>
+  <path class="ln" d="M500.0,390 L500.0,441 L312,441" marker-end="url(#a)"/>
+  <text class="s" x="508.0" y="418" text-anchor="start">核准</text>
+  <rect class="bad" x="376" y="492" width="248" height="46" rx="8"/>
+  <text class="b" x="500.0" y="510.5" text-anchor="middle">事件處理</text>
+  <text class="m" x="500.0" y="527.5" text-anchor="middle">停用憑證、查影響、清衍生資料</text>
+  <path class="ln" d="M310,515 L374,515" marker-end="url(#a)"/>
+  <text class="s" x="343" y="509" text-anchor="middle">異常</text>
+  <text class="s" x="320" y="566" text-anchor="middle">①③④ 在動作發生前，能阻擋；⑥ 在動作發生後，只能發現與補救</text>
+  <text class="s" x="320" y="584" text-anchor="middle">沒有一層能保證擋下所有攻擊，目標是被騙了也做不了大事</text>
+</svg>
